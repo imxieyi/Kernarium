@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-2.0-or-later
-"""Author the indirect-branch target cases of the A64 instruction corpus.
+"""Author the branch-target cases of the A64 instruction corpus.
 
 usage: control-target-corpus.py DUMP OUTPUT
 
@@ -20,8 +20,11 @@ change. The cases run through a cold site, so they hold the exit every engine
 must give; the cached sites of the gadget engine are the unit tests' work
 (arm64-pc-alignment-contract and arm64-gadget-indirect-links).
 
-Run it on the dump of the accepted pack and --repack the result. It replaces
-its own record, so a second run changes nothing.
+BC.cond has the same condition and relative destination as B.cond. Its
+consistency hint changes no architectural state. Derive its cases from the
+accepted B.cond observations, changing only the entry opcode and case label.
+
+Run it on the dump of the accepted pack and --repack the result.
 """
 from __future__ import annotations
 
@@ -181,6 +184,40 @@ def counts() -> dict[str, int]:
     }
 
 
+CONDITIONAL_PRODUCER = "arm64-base-control-conditional-branch"
+
+
+def consistent_record(original: dict) -> dict | None:
+    """Preserve the accepted B.cond state, fault and retirement observations."""
+    # A new producer export may already carry native BC.cond observations.
+    # Keep those and derive only the witnesses missing from this record.
+    names = {case["name"] for case in original["cases"]}
+    cases = []
+    for case in original["cases"]:
+        if case["name"].startswith("BASE-0035 B.cond "):
+            name = case["name"].replace("BASE-0035 B.cond", "BASE-0036 BC.cond", 1)
+            if name not in names:
+                cases.append(dict(case, name=name, ordinals=[0, 0]))
+    if not cases:
+        return None
+    programs = []
+    remap = {}
+    for index in sorted({case["program"] for case in cases}):
+        remap[index] = len(programs)
+        program = original["programs"][index]
+        words = dict(program["words"])
+        entry = program["entry"]
+        word = int(words[entry], 16)
+        if word & 0xff000010 != 0x54000000:
+            raise ValueError("expected a B.cond instruction at program entry")
+        words[entry] = f"{word | 0x10:08x}"
+        programs.append(dict(program, words=[[k, v] for k, v in words.items()]))
+    for case in cases:
+        case["program"] = remap[case["program"]]
+    return dict(original, site=SITE, record=original["record"] + "/consistent",
+                programs=programs, cases=cases)
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("dump", type=pathlib.Path)
@@ -189,12 +226,23 @@ def main() -> int:
     lines = options.dump.read_text(encoding="utf-8").splitlines()
     header = json.loads(lines[0])
     kept = []
+    consistent_count = 0
     for line in lines[1:]:
         if not line.strip():
             continue
-        if line.startswith('{"cases"') and \
-                json.loads(line)["producer"] == PRODUCER:
-            continue
+        if line.startswith('{"cases"'):
+            item = json.loads(line)
+            if item["producer"] == PRODUCER:
+                continue
+            if item["producer"] == CONDITIONAL_PRODUCER:
+                if item["site"] == SITE:
+                    continue
+                kept.append(line)
+                witness = consistent_record(item)
+                if witness is not None:
+                    kept.append(json.dumps(witness, sort_keys=True))
+                    consistent_count += len(witness["cases"])
+                continue
         kept.append(line)
     known = {match.group(1) for line in kept
              if (match := re.match(r'\{"blob": "([0-9a-f]{64})"', line))}
@@ -208,6 +256,7 @@ def main() -> int:
                 .hex()}, sort_keys=True))
     summary = counts()
     header["meta"]["control_target"] = {
+        "consistent_cases": consistent_count,
         "script": SITE,
         "sha256": hashlib.sha256(pathlib.Path(__file__).read_bytes())
         .hexdigest(), **summary,

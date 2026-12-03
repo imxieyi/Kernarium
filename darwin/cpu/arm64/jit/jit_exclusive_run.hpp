@@ -119,8 +119,8 @@ exclusive_run_word_kind(std::uint32_t word) noexcept {
                : ExclusiveRunWord::other;
   }
 
-  /* B.cond; BC.cond (bit 4) and the always conditions are not side exits. */
-  if ((word & 0xff00'0010U) == 0x5400'0000U)
+  /* B.cond and BC.cond, except the always conditions. */
+  if ((word & 0xff00'0000U) == 0x5400'0000U)
     return (word & 15U) < 14U ? ExclusiveRunWord::side_exit
                               : ExclusiveRunWord::other;
   /* CBZ, CBNZ, TBZ, TBNZ. */
@@ -163,7 +163,7 @@ static_assert(exclusive_run_word_kind(0x5400'0061U) ==
 static_assert(exclusive_run_word_kind(0x5400'006eU) ==
               ExclusiveRunWord::other); // b.al
 static_assert(exclusive_run_word_kind(0x5400'0071U) ==
-              ExclusiveRunWord::other); // bc.ne
+              ExclusiveRunWord::side_exit); // bc.ne
 static_assert(exclusive_run_word_kind(0x35ff'ff85U) ==
               ExclusiveRunWord::side_exit); // cbnz w5
 static_assert(exclusive_run_word_kind(0x3607'ff85U) ==

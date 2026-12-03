@@ -124,7 +124,7 @@
   ],
   "meta": {
     "absent_features": {
-      "added_cases": 3421,
+      "added_cases": 3414,
       "afp": {
         "added_requirement": 419,
         "controls": 2661,
@@ -189,7 +189,6 @@
         "sm4",
         "fprcvt",
         "cmpbr",
-        "hbc",
         "ssbs",
         "sme",
         "xs",
@@ -202,7 +201,7 @@
       },
       "input_sha256": "7b74bdb27b8faf17488472186b017c45da9b09f1aa67bf260f3a358c89dc1b60",
       "script": "tools/arm64-tests/absent-feature-corpus.py",
-      "sha256": "1b26b80dc7207e10c0fa3b4024b2dbc118e3ef119cc4b48dd18ade8a5d5c7e3a",
+      "sha256": "0ec313f1123765b5b6f97f13d832f8fee84a1e3d086d82cee70a6e2bf20f85af",
       "sme_table": {
         "file": "darwin/cpu/arm64/detail/sme_encodings.hpp",
         "sha256": "7f19856956b71484c327580b99547b0d5bba30c87f4b8d5097dd009e818509c8"
@@ -213,9 +212,10 @@
     "control_target": {
       "alignment_cases": 15,
       "cases": 35,
+      "consistent_cases": 98,
       "fetch_fault_cases": 20,
       "script": "tools/arm64-tests/control-target-corpus.py",
-      "sha256": "e435a94c8d535dae9f5875d3280a8c62f0da89bb0db2e644d843e5a43b14c978"
+      "sha256": "ac96206033fd1e547cc1044122be2804277713f360dd58fbb7cd06fe39ae3342"
     },
     "exclusive_lifetime": {
       "abandoned_cases": 2,
@@ -289,10 +289,10 @@
     "invalid_encoding": {
       "classifier": {
         "file": "tools/arm64-tests/invalid_encoding.py",
-        "sha256": "d21bdb72a5a5241e0690caed8b8698087eea6b19bd4c8872c89b29af90798332"
+        "sha256": "2f0ee5e8a6132c6c57aa909c5aede8bf304a4ee6e56cb3865cded1663b31025a"
       },
-      "decided_cases": 22517,
-      "illegal_cases": 31116,
+      "decided_cases": 22510,
+      "illegal_cases": 31109,
       "script": "tools/arm64-tests/invalid-encoding-corpus.py",
       "sha256": "97de0ee0af7ccf96143e32a5144b593fd20073a0151f54757672113b3b223d1a",
       "tables": [
@@ -790,7 +790,6 @@
     "arm64-absent-sm4.jsonl",
     "arm64-absent-fprcvt.jsonl",
     "arm64-absent-cmpbr.jsonl",
-    "arm64-absent-hbc.jsonl",
     "arm64-absent-ssbs.jsonl",
     "arm64-absent-sme.jsonl",
     "arm64-absent-xs.jsonl",
@@ -803,11 +802,11 @@
     "arm64-sm0-vl.jsonl",
     "arm64-tbi-memory.jsonl",
     "arm64-tbi-equivalence.jsonl",
-    "arm64-control-target.jsonl",
     "arm64-exclusive-mismatch.jsonl",
     "arm64-exclusive-lifetime.jsonl",
     "arm64-ordered-inline.jsonl",
-    "arm64-indirect-polymorphic.jsonl"
+    "arm64-indirect-polymorphic.jsonl",
+    "arm64-control-target.jsonl"
   ],
   "records": [
     {
@@ -1136,6 +1135,10 @@
     },
     {
       "name": "arm64-base-control-conditional-branch/arm64_base_control_test_support.hpp:247/4k",
+      "file": "arm64-base-control-conditional-branch.jsonl"
+    },
+    {
+      "name": "arm64-base-control-conditional-branch/arm64_base_control_test_support.hpp:247/4k/consistent",
       "file": "arm64-base-control-conditional-branch.jsonl"
     },
     {
@@ -4423,10 +4426,6 @@
       "file": "arm64-absent-cmpbr.jsonl"
     },
     {
-      "name": "arm64-absent-hbc",
-      "file": "arm64-absent-hbc.jsonl"
-    },
-    {
       "name": "arm64-absent-ssbs",
       "file": "arm64-absent-ssbs.jsonl"
     },
@@ -4535,10 +4534,6 @@
       "file": "arm64-tbi-equivalence.jsonl"
     },
     {
-      "name": "arm64-control-target/4k",
-      "file": "arm64-control-target.jsonl"
-    },
-    {
       "name": "arm64-exclusive-mismatch/4k",
       "file": "arm64-exclusive-mismatch.jsonl"
     },
@@ -4553,6 +4548,10 @@
     {
       "name": "arm64-indirect-polymorphic/4k",
       "file": "arm64-indirect-polymorphic.jsonl"
+    },
+    {
+      "name": "arm64-control-target/4k",
+      "file": "arm64-control-target.jsonl"
     }
   ]
 }

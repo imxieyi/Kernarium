@@ -207,8 +207,9 @@ appends them, so the steps run in this order, followed by one `--repack` and
 4. [native floating-point trap](#native-floating-point-trap-cases),
 5. [SM = 0 family](#sm--0-family-cases),
 6. [top-byte-ignore memory](#top-byte-ignore-memory-cases),
-7. [16 KiB retirement](#16-kib-retirement), and
-8. [invalid-encoding bits](#invalid-encoding-bits), always last.
+7. [16 KiB retirement](#16-kib-retirement),
+8. [branch targets](#branch-target-cases), and
+9. [invalid-encoding bits](#invalid-encoding-bits), always last.
 
 A hardware step's `--carry PACK` copies the pack's records for a request that
 is unchanged, so a regeneration that changes no request needs no host. Each
@@ -333,7 +334,19 @@ expectation is the architecture's, and
 `arm64-instruction-corpus-indirect-polymorphic` re-derives it with an
 interpreter of its own. Faulting targets are the next section's.
 
-## Indirect-branch target cases
+## Branch target cases
+
+The conditional-branch producer carries each accepted B.cond observation for
+BC.cond with the same condition and offset. The consistency hint preserves
+the branch destination, state and retirement count. The control-target step
+derives these witnesses from the B.cond entry words.
+
+The `hbc/feature-case` drop count in the absent-feature provenance describes
+the original export. Running `absent-feature-corpus.py --authored-only` on
+that pack retires its BC.cond undefined-instruction cases. A fresh export
+retains its native BC.cond observations.
+
+### Indirect-branch target cases
 
 BR, BLR, RET and the fused epilogue (LDP X29, X30, [SP], #16 ; RET) take their
 target from a register in any state, and a guest can branch to the all-ones

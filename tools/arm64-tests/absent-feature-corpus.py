@@ -15,7 +15,7 @@ and FEAT_D128, FEAT_LRCPC3, FEAT_LSCP, FEAT_LS64 with its _V and _ACCDATA
 forms, FEAT_LSFE, FEAT_LSUI, and FEAT_LOR, nor the FP/SIMD extensions FEAT_FP8
 with its dot-product, multiply-add, and matrix forms and FPMR,
 FEAT_F16F32DOT, FEAT_F16MM and FEAT_F16F32MM, FEAT_LUT, FEAT_FAMINMAX,
-FEAT_SM3, FEAT_SM4, and FEAT_FPRCVT, nor FEAT_CMPBR, FEAT_HBC, FEAT_SSBS,
+FEAT_SM3, FEAT_SM4, and FEAT_FPRCVT, nor FEAT_CMPBR, FEAT_SSBS,
 FEAT_XS, FEAT_WFxT, or any SVE or SME feature outside the SVE and SME
 profiles: their non-hint instructions are UNDEFINED, their hint-space
 instructions are NOPs, FPCR.EBF is RES0, and the ID registers report them
@@ -143,7 +143,7 @@ SITE = "tools/arm64-tests/absent-feature-corpus.py"
 DEFAULT_FEATURES = ("mte", "gcs", "cpa", "pauth", "ebf16", "lse128",
                     "the", "lrcpc3", "lscp", "ls64", "lsfe", "lsui", "lor",
                     "fp8", "f16f32dot", "f16mm", "lut", "faminmax", "sm3",
-                    "sm4", "fprcvt", "cmpbr", "hbc", "ssbs", "sme", "xs",
+                    "sm4", "fprcvt", "cmpbr", "ssbs", "sme", "xs",
                     "wfxt", "sve")
 SVC = 0xD400_0001
 # Native requirements that were only the producer JIT's host gates: both
@@ -311,10 +311,6 @@ FEATURES = {
     "cmpbr": Feature(
         tokens=("cmpbr",),
         conditions=("FEAT_CMPBR",),
-        fields=()),
-    "hbc": Feature(
-        tokens=("hbc",),
-        conditions=("FEAT_HBC",),
         fields=()),
     "ssbs": Feature(
         tokens=("ssbs",),
@@ -605,11 +601,6 @@ UNDEFINED = {
         ("CBHI W imm", 0x7542_8042), ("CBLO X imm", 0xF560_8043),
         ("CBLO W imm", 0x757F_A007),
         ("CBEQ W imm", 0x75C0_2004), ("CBNE X imm", 0xF5FF_9FFE),
-    ),
-    "hbc": (
-        ("BC.EQ", 0x5400_0030), ("BC.NE back", 0x54FF_FFF1),
-        ("BC.HS far", 0x547F_FFF2), ("BC.LT far back", 0x5480_001B),
-        ("BC.GT", 0x5400_005C), ("BC.AL", 0x5400_005E), ("BC.NV", 0x5400_005F),
     ),
     "ssbs": (
         ("MSR SSBS 0", 0xD503_403F), ("MSR SSBS 1", 0xD503_413F),
@@ -1096,6 +1087,9 @@ def authored_only(dump: pathlib.Path, output: pathlib.Path) -> int:
     step = header["meta"].get("absent_features")
     if step is None:
         corpus.fail(f"{dump}: not a dump the absent-feature step rewrote")
+    # A pre-HBC pack dropped its producer cases in the original rewrite.
+    # Preserve that historical count while retiring its UNDEFINED witnesses.
+    step["features"] = [name for name in step["features"] if name != "hbc"]
     fresh = [record for feature in step["features"]
              for record in undefined_records(feature)]
     kept = []

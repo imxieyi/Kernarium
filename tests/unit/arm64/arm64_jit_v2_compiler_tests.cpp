@@ -222,10 +222,9 @@ void these_words_are_left_to_the_legacy_backend()
 		Word{0xdac0'2000U, "abs x0, x0"},
 		Word{0xdac0'1800U, "ctz x0, x0"},
 		Word{0xdac0'1c00U, "cnt x0, x0"},
-		/* Authenticated branches and the BC.cond of FEAT_HBC. */
+		/* Authenticated branches. */
 		Word{0xd61f'0800U, "braaz x0"},
 		Word{0xd65f'0bffU, "retaa"},
-		Word{0x5400'0010U, "bc.eq ."},
 		Word{0xd69f'03e0U, "eret"},
 		/* FJCVTZS, FCADD and FCMLA are the legacy backend's. */
 		Word{0x1e7e'0000U, "fjcvtzs w0, d0"},
@@ -701,15 +700,17 @@ void conditional_branches_leave_by_the_exit_their_condition_picks()
 {
 	Runner runner;
 	constexpr std::uint32_t add = 0x9100'0400U;
-	/* add; add; b.eq +0x20 */
-	for (const bool equal : {true, false}) {
-		auto cpu = state();
-		cpu.nzcv = equal ? 0x4000'0000U : 0U;
-		const auto outcome = runner.run({add, add, 0x5400'0100U}, cpu);
-		require(outcome.event == Event::continued && outcome.retired == 3);
-		require(cpu.registers[0] == 0x1002);
-		require(cpu.pc == (equal ? unit_pc + 8 + 0x20 : unit_pc + 12));
-		require(cpu.nzcv == (equal ? 0x4000'0000U : 0U));
+	/* The hint in BC.eq uses the same host branch on every host. */
+	for (const auto branch : {0x5400'0100U, 0x5400'0110U}) {
+		for (const bool equal : {true, false}) {
+			auto cpu = state();
+			cpu.nzcv = equal ? 0x4000'0000U : 0U;
+			const auto outcome = runner.run({add, add, branch}, cpu);
+			require(outcome.event == Event::continued && outcome.retired == 3);
+			require(cpu.registers[0] == 0x1002);
+			require(cpu.pc == (equal ? unit_pc + 8 + 0x20 : unit_pc + 12));
+			require(cpu.nzcv == (equal ? 0x4000'0000U : 0U));
+		}
 	}
 	/* cbz / cbnz / tbz / tbnz on a frame register and on xzr. */
 	struct Case {

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-2.0-or-later
-"""Check the A64 instruction corpus's indirect-branch target records.
+"""Check the A64 instruction corpus's indirect and conditional branch targets.
 
 tools/arm64-tests/control-target-corpus.py writes the cases that branch
 through BR, BLR, RET and the fused epilogue to the all-ones address, one word
@@ -16,6 +16,9 @@ re-derives the contract from the current script and hand-written values:
   its pair and advances SP, and nothing else changes; and
 - the targets the unit tests of the gadget engine's cached sites rely on are
   all present.
+
+For each derived BC.cond case, the B.cond observation supplies the complete
+outcome and program. The two entry words differ only in the consistency bit.
 
 build-unit-corpus.py --check already refuses a pack whose recorded script
 hash is stale.
@@ -145,6 +148,45 @@ def check_record(gen, record: dict, meta: dict) -> int:
     return len(record["cases"])
 
 
+def check_consistent(gen, branches, meta) -> int:
+    originals = [record for record in branches if record["site"] != gen.SITE]
+    if not originals:
+        raise SystemExit("conditional-branch producer has no original records")
+    derived = {record["record"]: record for record in branches
+               if record["site"] == gen.SITE}
+    count = 0
+    for original in originals:
+        native = {case["name"]: case for case in original["cases"]}
+        expected = {name.replace("BASE-0035 B.cond", "BASE-0036 BC.cond", 1): case
+                    for name, case in native.items() if name.startswith("BASE-0035 B.cond ")}
+        for name in native:
+            expected.pop(name, None)
+        record = derived.pop(original["record"] + "/consistent", None)
+        actual = record["cases"] if record else []
+        if len(actual) != len(expected) or {case["name"] for case in actual} != expected.keys():
+            raise SystemExit("missing or duplicate BC.cond witnesses")
+        for case in actual:
+            source = expected[case["name"]]
+            observation = dict(source, name=case["name"],
+                               program=case["program"], ordinals=[0, 0])
+            if case != observation:
+                raise SystemExit(f"{case['name']}: states or producer ordinals differ")
+            baseline = original["programs"][source["program"]]
+            target = record["programs"][case["program"]]
+            entry = baseline["entry"]
+            words = dict(target["words"])
+            word = int(words[entry], 16)
+            if word & 0xff000010 != 0x54000010:
+                raise SystemExit(f"{case['name']}: entry is not BC.cond")
+            words[entry] = f"{word & ~0x10:08x}"
+            if target["entry"] != entry or words != dict(baseline["words"]):
+                raise SystemExit(f"{case['name']}: differs beyond the consistency bit")
+        count += len(actual)
+    if derived or count != meta.get("consistent_cases"):
+        raise SystemExit("unexpected BC.cond record or witness count")
+    return count
+
+
 def main() -> int:
     gen = load_generator()
     builder = gen.corpus
@@ -154,8 +196,11 @@ def main() -> int:
     if len(ours) != 1:
         raise SystemExit(f"{len(ours)} arm64-control-target records, "
                          "expected one")
-    cases = check_record(gen, ours[0], corpus.meta.get("control_target", {}))
-    print(f"indirect-branch target records: {cases} cases")
+    meta = corpus.meta.get("control_target", {})
+    cases = check_record(gen, ours[0], meta)
+    branches = list(builder.dump_records(corpus, [gen.CONDITIONAL_PRODUCER]))
+    consistent = check_consistent(gen, branches, meta)
+    print(f"branch target records: {cases} indirect and {consistent} consistent cases")
     return 0
 
 

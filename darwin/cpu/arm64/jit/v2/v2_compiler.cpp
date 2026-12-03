@@ -195,8 +195,8 @@ struct Decoded final {
 		return Decoded{(word & 0x8000'0000U) != 0 ? Kind::branch_link
 							  : Kind::branch,
 			       {}};
-	/* B.cond; BC.cond (bit 4) is FEAT_HBC. */
-	if ((word & 0xff00'0010U) == 0x5400'0000U)
+	/* The consistency hint on BC.cond does not change its condition or target. */
+	if ((word & 0xff00'0000U) == 0x5400'0000U)
 		return Decoded{Kind::branch_conditional, {}};
 	/* CBZ, CBNZ. */
 	if ((word & 0x7e00'0000U) == 0x3400'0000U)
@@ -258,7 +258,7 @@ struct Decoded final {
  * ends after it as it does after B. */
 [[nodiscard]] constexpr bool always_taken(std::uint32_t word) noexcept
 {
-	return (word & 0xff00'0010U) == 0x5400'0000U && (word & 14U) == 14U;
+	return (word & 0xff00'0000U) == 0x5400'0000U && (word & 14U) == 14U;
 }
 
 /* The conditional branches a unit takes: the unit ends after the last, so
@@ -475,7 +475,7 @@ void lower_branch(UnitBuilder &unit, std::uint32_t word, const Decoded &decoded,
 	std::uint32_t word, std::uint32_t index) noexcept
 {
 	std::int64_t displacement;
-	if ((word & 0xff00'0010U) == 0x5400'0000U ||
+	if ((word & 0xff00'0000U) == 0x5400'0000U ||
 	    (word & 0x7e00'0000U) == 0x3400'0000U)
 		displacement = detail::sign_extend((word >> 5) & 0x7ffffU, 19);
 	else if ((word & 0x7e00'0000U) == 0x3600'0000U)
