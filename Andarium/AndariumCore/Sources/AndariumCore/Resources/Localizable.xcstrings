@@ -629,7 +629,7 @@
         "es" : {
           "stringUnit": {
             "state": "translated",
-            "value": "El núcleo de Android se cerró inesperadamente"
+            "value": "Fallo inesperado del núcleo de Android"
           }
         },
         "ja" : {

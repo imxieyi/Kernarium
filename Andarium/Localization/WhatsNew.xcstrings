@@ -239,7 +239,7 @@
         "es" : {
           "stringUnit": {
             "state": "translated",
-            "value": "Android reduce la frecuencia de fotogramas solo cuando el dispositivo se calienta demasiado. Para mantenerla en ese caso, ve a Rendimiento › Si aumenta la temperatura y elige Fotogramas sin límite."
+            "value": "Android reduce la frecuencia de fotogramas solo cuando el dispositivo se calienta demasiado. Para mantenerla en ese caso, ve a Rendimiento › Si aumenta la temperatura y elige Sin límite térmico."
           }
         },
         "ja" : {
@@ -1544,7 +1544,7 @@
         "es" : {
           "stringUnit": {
             "state": "translated",
-            "value": "En Inicio puedes elegir la resolución de la máquina virtual hasta el máximo que admite la pantalla del dispositivo."
+            "value": "En Inicio puedes elegir la resolución de la máquina virtual hasta la resolución nativa de la pantalla."
           }
         },
         "ja" : {
@@ -1979,7 +1979,7 @@
         "es" : {
           "stringUnit": {
             "state": "translated",
-            "value": "Comparte la ubicación de este dispositivo con la máquina virtual. Activa la función en Inicio › Funciones."
+            "value": "Comparte la ubicación de este dispositivo con la máquina virtual. Está desactivada de forma predeterminada. Puedes activarla en Inicio › Funciones."
           }
         },
         "ja" : {

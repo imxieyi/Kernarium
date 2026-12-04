@@ -7371,7 +7371,7 @@
         "es" : {
           "stringUnit": {
             "state": "translated",
-            "value": "Fotogramas sin límite"
+            "value": "Sin límite térmico"
           }
         },
         "ja" : {
@@ -17849,7 +17849,7 @@
         "es" : {
           "stringUnit": {
             "state": "translated",
-            "value": "El dispositivo está caliente. La frecuencia de fotogramas sigue sin límite."
+            "value": "El dispositivo está caliente. La frecuencia de fotogramas no se reduce por temperatura."
           }
         },
         "ja" : {
