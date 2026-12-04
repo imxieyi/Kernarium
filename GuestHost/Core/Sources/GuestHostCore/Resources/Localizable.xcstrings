@@ -231,7 +231,7 @@
         "es" : {
           "stringUnit": {
             "state": "translated",
-            "value": "Instala con la misma aplicación o computadora y el mismo ID de Apple que antes."
+            "value": "Instálalo con la misma app o el mismo equipo y la misma cuenta de Apple que usaste antes."
           }
         },
         "ja" : {
@@ -513,7 +513,7 @@
         "es" : {
           "stringUnit": {
             "state": "translated",
-            "value": "Actualización con %@"
+            "value": "Actualizar con %@"
           }
         },
         "ja" : {
@@ -569,7 +569,7 @@
         "es" : {
           "stringUnit": {
             "state": "translated",
-            "value": "Utilice el mismo Apple ID y aplicación que antes para mantener su máquina virtual."
+            "value": "Usa la misma cuenta de Apple y la misma aplicación que antes para conservar tu máquina virtual."
           }
         },
         "ja" : {

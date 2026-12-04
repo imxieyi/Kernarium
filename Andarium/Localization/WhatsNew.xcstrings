@@ -36,7 +36,7 @@
         "es" : {
           "stringUnit": {
             "state": "translated",
-            "value": "Una grabación de cámara ahora termina y se guarda cuando usted sale de Andarium"
+            "value": "Al salir de Andarium, la grabación de la cámara se detiene y se guarda"
           }
         },
         "ja" : {
@@ -65,7 +65,7 @@
         "es" : {
           "stringUnit": {
             "state": "translated",
-            "value": "Una aplicación terminal en este dispositivo ahora puede conectarse a ADB en red"
+            "value": "Una app de terminal en este dispositivo ya puede conectarse mediante ADB por red"
           }
         },
         "ja" : {
@@ -152,7 +152,7 @@
         "es" : {
           "stringUnit": {
             "state": "translated",
-            "value": "Andarium ahora trabaja con VoiceOver. Para escuchar la pantalla de Android, encienda TalkBack, lector de pantalla de Android, bajo Accesibilidad."
+            "value": "Andarium ya es compatible con VoiceOver. Para escuchar lo que aparece en la pantalla de Android, activa TalkBack, el lector de pantalla de Android, en Accesibilidad."
           }
         },
         "ja" : {
@@ -181,7 +181,7 @@
         "es" : {
           "stringUnit": {
             "state": "translated",
-            "value": "Android ahora puede recibir un mensaje de texto que usted escribe. Elija Enviar mensaje de texto... en Ajustes mientras Android se ejecuta, y llega como un texto entrante."
+            "value": "Android ya puede recibir los mensajes de texto que escribas. Mientras Android está en ejecución, elige Enviar mensaje de texto… en Configuración. El mensaje aparecerá como recibido en Android."
           }
         },
         "ja" : {
@@ -239,7 +239,7 @@
         "es" : {
           "stringUnit": {
             "state": "translated",
-            "value": "Android ahora reduce la frecuencia de fotogramas solo cuando el dispositivo se calienta demasiado. Para mantenerla en ese caso, selecciona la frecuencia máxima en el ajuste de temperatura de Rendimiento."
+            "value": "Android reduce la frecuencia de fotogramas solo cuando el dispositivo se calienta demasiado. Para mantenerla en ese caso, ve a Rendimiento › Si aumenta la temperatura y elige Fotogramas sin límite."
           }
         },
         "ja" : {
@@ -268,7 +268,7 @@
         "es" : {
           "stringUnit": {
             "state": "translated",
-            "value": "Android comienza más rápido"
+            "value": "Android se inicia más rápido"
           }
         },
         "ja" : {
@@ -297,7 +297,7 @@
         "es" : {
           "stringUnit": {
             "state": "translated",
-            "value": "Las bibliotecas del sistema de Android ahora se ejecutan desde el código traducido por adelantado, por lo que Android funciona más rápido."
+            "value": "Las bibliotecas del sistema Android usan código traducido de antemano para que Android funcione más rápido."
           }
         },
         "ja" : {
@@ -355,7 +355,7 @@
         "es" : {
           "stringUnit": {
             "state": "translated",
-            "value": "Examine el almacenamiento interno de la máquina virtual, e importar o exportar archivos y carpetas."
+            "value": "Explora el almacenamiento interno de la máquina virtual e importa o exporta archivos y carpetas."
           }
         },
         "ja" : {
@@ -413,7 +413,7 @@
         "es" : {
           "stringUnit": {
             "state": "translated",
-            "value": "Escribe al desarrollador desde el menú Información en Inicio o desde Ajustes mientras se ejecuta la máquina virtual. Puedes adjuntar capturas y un informe de errores."
+            "value": "Escribe al desarrollador desde Información en Inicio o desde Configuración mientras se ejecuta la máquina virtual. Puedes adjuntar capturas y un informe de errores."
           }
         },
         "ja" : {
@@ -529,7 +529,7 @@
         "es" : {
           "stringUnit": {
             "state": "translated",
-            "value": "Android no se inicia en algunos dispositivos con iOS 26"
+            "value": "Se corrigió un problema de arranque de Android en algunos dispositivos con iOS 26"
           }
         },
         "ja" : {
@@ -558,7 +558,7 @@
         "es" : {
           "stringUnit": {
             "state": "translated",
-            "value": "Android fija que pierde la ubicación mientras este dispositivo permanece"
+            "value": "Se corrigió la pérdida de ubicación en Android cuando el dispositivo permanecía inmóvil"
           }
         },
         "ja" : {
@@ -674,7 +674,7 @@
         "es" : {
           "stringUnit": {
             "state": "translated",
-            "value": "Aplicaciones fijas que no llegan a los servidores por un tiempo después de que la red regrese"
+            "value": "Se corrigió un problema que impedía temporalmente que las apps se conectaran a sus servidores al volver la red"
           }
         },
         "ja" : {
@@ -732,7 +732,7 @@
         "es" : {
           "stringUnit": {
             "state": "translated",
-            "value": "Conexiones fijas después de que este dispositivo se mueva de Wi-Fi a datos celulares"
+            "value": "Se corrigió un problema que bloqueaba las conexiones al pasar de Wi-Fi a datos móviles"
           }
         },
         "ja" : {
@@ -761,7 +761,7 @@
         "es" : {
           "stringUnit": {
             "state": "translated",
-            "value": "Estrecho fijo en algunos juegos 3D y aplicaciones"
+            "value": "Se corrigieron cierres inesperados en algunos juegos y apps 3D"
           }
         },
         "ja" : {
@@ -790,7 +790,7 @@
         "es" : {
           "stringUnit": {
             "state": "translated",
-            "value": "Escaneos faciales fijos que fallan en algunas aplicaciones que usan la cámara frontal"
+            "value": "Se corrigieron fallos de escaneo facial en algunas apps que usan la cámara frontal"
           }
         },
         "ja" : {
@@ -819,7 +819,7 @@
         "es" : {
           "stringUnit": {
             "state": "translated",
-            "value": "Uso fijo de alta CPU y calor después de una conexión de red gotas"
+            "value": "Se corrigieron el alto uso de CPU y el calentamiento tras perder la conexión de red"
           }
         },
         "ja" : {
@@ -877,7 +877,7 @@
         "es" : {
           "stringUnit": {
             "state": "translated",
-            "value": "Arregla algunas aplicaciones de 32 bits que se cierran tan pronto como se abren"
+            "value": "Se corrigió el cierre al abrir algunas apps de 32 bits"
           }
         },
         "ja" : {
@@ -935,7 +935,7 @@
         "es" : {
           "stringUnit": {
             "state": "translated",
-            "value": "Arreglado la vista previa de la cámara rezagado en modo de vídeo"
+            "value": "Se corrigió el retraso de la vista previa de la cámara en modo de video"
           }
         },
         "ja" : {
@@ -964,7 +964,7 @@
         "es" : {
           "stringUnit": {
             "state": "translated",
-            "value": "Arregla el inicio de una grabación de vídeo sin sonido"
+            "value": "Se corrigió la falta de sonido al principio de las grabaciones de video"
           }
         },
         "ja" : {
@@ -993,7 +993,7 @@
         "es" : {
           "stringUnit": {
             "state": "translated",
-            "value": "Arreglado la máquina virtual que se estrella en muchos iPhones"
+            "value": "Se corrigió un cierre inesperado de la máquina virtual en muchos modelos de iPhone"
           }
         },
         "ja" : {
@@ -1022,7 +1022,7 @@
         "es" : {
           "stringUnit": {
             "state": "translated",
-            "value": "Arreglado la máquina virtual no comenzando con más de 4 GiB de RAM"
+            "value": "Se corrigió un problema que impedía iniciar la máquina virtual con más de 4 GiB de RAM"
           }
         },
         "ja" : {
@@ -1051,7 +1051,7 @@
         "es" : {
           "stringUnit": {
             "state": "translated",
-            "value": "Arreglado el Wi-Fi de la máquina virtual cayendo brevemente cuando regresas a Andarium"
+            "value": "Se corrigió una interrupción breve del Wi-Fi de la máquina virtual al volver a Andarium"
           }
         },
         "ja" : {
@@ -1080,7 +1080,7 @@
         "es" : {
           "stringUnit": {
             "state": "translated",
-            "value": "Arreglado la máquina virtual Wi-Fi no reconectándose después de que caiga"
+            "value": "Se corrigió un problema que impedía que la máquina virtual volviera a conectarse al Wi-Fi"
           }
         },
         "ja" : {
@@ -1109,7 +1109,7 @@
         "es" : {
           "stringUnit": {
             "state": "translated",
-            "value": "Arreglos y mejoras"
+            "value": "Correcciones y mejoras"
           }
         },
         "ja" : {
@@ -1544,7 +1544,7 @@
         "es" : {
           "stringUnit": {
             "state": "translated",
-            "value": "En Inicio, elija la resolución de la pantalla de la máquina virtual, hasta la resolución nativa de su pantalla."
+            "value": "En Inicio puedes elegir la resolución de la máquina virtual hasta el máximo que admite la pantalla del dispositivo."
           }
         },
         "ja" : {
@@ -1660,7 +1660,7 @@
         "es" : {
           "stringUnit": {
             "state": "translated",
-            "value": "En iPhone y iPad con iOS 27, poner un icono de la aplicación Android en la pantalla principal, y abrir la aplicación desde allí, desde Shortcuts o con Siri."
+            "value": "En iPhone y iPad con la versión 27 del sistema, puedes añadir el icono de una app de Android a la pantalla de inicio y abrirla desde allí, desde Atajos o con Siri."
           }
         },
         "ja" : {
@@ -1892,7 +1892,7 @@
         "es" : {
           "stringUnit": {
             "state": "translated",
-            "value": "Guardar los datos de la máquina virtual y restaurarlo más tarde, desde Home."
+            "value": "Guarda los datos de la máquina virtual y restáuralos más tarde desde Inicio."
           }
         },
         "ja" : {
@@ -1979,7 +1979,7 @@
         "es" : {
           "stringUnit": {
             "state": "translated",
-            "value": "Comparta la ubicación de este dispositivo con la máquina virtual. Se apaga hasta que se enciende en Capacidades en Inicio."
+            "value": "Comparte la ubicación de este dispositivo con la máquina virtual. Activa la función en Inicio › Funciones."
           }
         },
         "ja" : {
@@ -2095,7 +2095,7 @@
         "es" : {
           "stringUnit": {
             "state": "translated",
-            "value": "Los botones laterales se atenúan en reposo. Puedes ajustar la opacidad en Ajustes."
+            "value": "Los botones laterales se atenúan en reposo. Puedes ajustar la opacidad en Configuración."
           }
         },
         "ja" : {
@@ -2153,7 +2153,7 @@
         "es" : {
           "stringUnit": {
             "state": "translated",
-            "value": "Utilice Instalar APK para instalar una aplicación construida para una versión mucho más antigua de Android. Andarium le advierte primero que la aplicación puede no funcionar correctamente."
+            "value": "Usa Instalar APK para instalar una aplicación diseñada para una versión mucho más antigua de Android. Andarium te avisa antes de instalarla de que podría no funcionar correctamente."
           }
         },
         "ja" : {
@@ -2182,7 +2182,7 @@
         "es" : {
           "stringUnit": {
             "state": "translated",
-            "value": "Utilice un teclado de hardware y controladores de juego con la máquina virtual, y en iPad un ratón o trackpad también."
+            "value": "Usa un teclado físico y controles de videojuegos con la máquina virtual. En el iPad también puedes usar un ratón o un trackpad."
           }
         },
         "ja" : {
@@ -2298,7 +2298,7 @@
         "es" : {
           "stringUnit": {
             "state": "translated",
-            "value": "Cuando Android pide la ubicación mientras la ubicación está apagada, se ofrece un aviso para encenderlo"
+            "value": "Si Android solicita la ubicación cuando esta función está desactivada, aparece un aviso para activarla"
           }
         },
         "ja" : {
@@ -2356,7 +2356,7 @@
         "es" : {
           "stringUnit": {
             "state": "translated",
-            "value": "Con root on, Home puede iniciar Android en modo seguro y reinstalar la aplicación Magisk"
+            "value": "Con el acceso root activado, puedes iniciar Android en modo seguro y reinstalar la app de Magisk desde Inicio"
           }
         },
         "ja" : {

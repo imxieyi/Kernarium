@@ -210,7 +210,7 @@
         "es" : {
           "stringUnit": {
             "state": "translated",
-            "value": "El CPU o la memoria cambió. Cerrar Andarium, luego abrirlo desde StikDebug."
+            "value": "Cambió la configuración de CPU o memoria. Cierra Andarium y vuelve a abrirlo desde StikDebug."
           }
         },
         "ja" : {

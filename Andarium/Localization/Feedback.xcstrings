@@ -152,7 +152,7 @@
         "es" : {
           "stringUnit": {
             "state": "translated",
-            "value": "%lld fueron sacados de la lista. Compruebe la lista, y luego enviar de nuevo."
+            "value": "Se quitaron %lld elementos de la lista. Revísala y vuelve a enviar el mensaje."
           }
         },
         "ja" : {
@@ -268,7 +268,7 @@
         "es" : {
           "stringUnit": {
             "state": "translated",
-            "value": "Un archivo no se puede leer. Compruebe que todavía está en Archivos y descargado, luego vuelva a intentarlo."
+            "value": "No se pudo leer un archivo. Comprueba que sigue en Archivos y que está descargado. Luego, inténtalo de nuevo."
           }
         },
         "ja" : {
@@ -355,7 +355,7 @@
         "es" : {
           "stringUnit": {
             "state": "translated",
-            "value": "Añadir una cuenta de correo en Ajustes › Aplicaciones › Correo › Cuentas de correo, y luego volver."
+            "value": "Añade una cuenta en Ajustes › Apps › Mail › Cuentas de Mail y vuelve a Andarium."
           }
         },
         "ja" : {
@@ -384,7 +384,7 @@
         "es" : {
           "stringUnit": {
             "state": "translated",
-            "value": "Agregar una foto o un archivo"
+            "value": "Añadir una foto o un archivo"
           }
         },
         "ja" : {
@@ -413,7 +413,7 @@
         "es" : {
           "stringUnit": {
             "state": "translated",
-            "value": "Agregar archivos"
+            "value": "Añadir archivos"
           }
         },
         "ja" : {
@@ -442,7 +442,7 @@
         "es" : {
           "stringUnit": {
             "state": "translated",
-            "value": "Agregar fotos o vídeos"
+            "value": "Añadir fotos o videos"
           }
         },
         "ja" : {
@@ -616,7 +616,7 @@
         "es" : {
           "stringUnit": {
             "state": "translated",
-            "value": "Adjunta"
+            "value": "Adjuntado"
           }
         },
         "ja" : {
@@ -645,7 +645,7 @@
         "es" : {
           "stringUnit": {
             "state": "translated",
-            "value": "Adjunción no disponible"
+            "value": "Archivo adjunto no disponible"
           }
         },
         "ja" : {
@@ -877,7 +877,7 @@
         "es" : {
           "stringUnit": {
             "state": "translated",
-            "value": "Daños, no mostrados"
+            "value": "Dañado. No se puede mostrar."
           }
         },
         "ja" : {
@@ -1254,7 +1254,7 @@
         "es" : {
           "stringUnit": {
             "state": "translated",
-            "value": "Llenar en la línea Problema y describir lo que pasó, luego enviar de nuevo."
+            "value": "Completa el campo Problema, describe qué ocurrió y vuelve a enviar el mensaje."
           }
         },
         "ja" : {
@@ -1399,7 +1399,7 @@
         "es" : {
           "stringUnit": {
             "state": "translated",
-            "value": "Ocultar detalles de aplicaciones y dispositivos"
+            "value": "Ocultar detalles de la aplicación y el dispositivo"
           }
         },
         "ja" : {
@@ -1486,7 +1486,7 @@
         "es" : {
           "stringUnit": {
             "state": "translated",
-            "value": "No se puede copiar. Compruebe el espacio libre en este %@, y luego vuelva a intentarlo."
+            "value": "No se pudo copiar el archivo. Comprueba el espacio libre en este %@ y vuelve a intentarlo."
           }
         },
         "ja" : {
@@ -1544,7 +1544,7 @@
         "es" : {
           "stringUnit": {
             "state": "translated",
-            "value": "Sigue editando"
+            "value": "Seguir editando"
           }
         },
         "ja" : {
@@ -1689,7 +1689,7 @@
         "es" : {
           "stringUnit": {
             "state": "translated",
-            "value": "Los servicios de correo rechazan los archivos APK. Pruebe un enlace de descarga en los detalles."
+            "value": "Los servicios de correo rechazan los archivos APK. Pega un enlace de descarga en Detalles."
           }
         },
         "ja" : {
@@ -1805,7 +1805,7 @@
         "es" : {
           "stringUnit": {
             "state": "translated",
-            "value": "No apoyado, no mostrado"
+            "value": "Formato incompatible. No se puede mostrar."
           }
         },
         "ja" : {
@@ -1834,7 +1834,7 @@
         "es" : {
           "stringUnit": {
             "state": "translated",
-            "value": "No texto, no se muestra"
+            "value": "El archivo no es de texto. No se puede mostrar."
           }
         },
         "ja" : {
@@ -1892,7 +1892,7 @@
         "es" : {
           "stringUnit": {
             "state": "translated",
-            "value": "No se agregó un artículo"
+            "value": "No se añadió un elemento"
           }
         },
         "ja" : {
@@ -1979,7 +1979,7 @@
         "es" : {
           "stringUnit": {
             "state": "translated",
-            "value": "Opcional. Elija la herramienta con la que instaló Andarium."
+            "value": "Opcional. Elige la herramienta con la que instalaste Andarium."
           }
         },
         "ja" : {
@@ -2211,7 +2211,7 @@
         "es" : {
           "stringUnit": {
             "state": "translated",
-            "value": "Quitar el informe de errores"
+            "value": "Quitar informe de errores"
           }
         },
         "ja" : {
@@ -2240,7 +2240,7 @@
         "es" : {
           "stringUnit": {
             "state": "translated",
-            "value": "Eliminar el archivo"
+            "value": "Quitar archivo"
           }
         },
         "ja" : {
@@ -2269,7 +2269,7 @@
         "es" : {
           "stringUnit": {
             "state": "translated",
-            "value": "Quitar la foto"
+            "value": "Quitar foto"
           }
         },
         "ja" : {
@@ -2327,7 +2327,7 @@
         "es" : {
           "stringUnit": {
             "state": "translated",
-            "value": "Eliminar el registro de inicio"
+            "value": "Quitar registro de arranque"
           }
         },
         "ja" : {
@@ -2356,7 +2356,7 @@
         "es" : {
           "stringUnit": {
             "state": "translated",
-            "value": "Eliminar el vídeo"
+            "value": "Quitar video"
           }
         },
         "ja" : {
@@ -2385,7 +2385,7 @@
         "es" : {
           "stringUnit": {
             "state": "translated",
-            "value": "¿Denunciando un comienzo lento?"
+            "value": "¿Quieres informar de un arranque lento?"
           }
         },
         "ja" : {
@@ -2559,7 +2559,7 @@
         "es" : {
           "stringUnit": {
             "state": "translated",
-            "value": "¿Enviar sin un informe de error?"
+            "value": "¿Enviar sin un informe de errores?"
           }
         },
         "ja" : {
@@ -2588,7 +2588,7 @@
         "es" : {
           "stringUnit": {
             "state": "translated",
-            "value": "Enviar sin informe de error"
+            "value": "Enviar sin informe de errores"
           }
         },
         "ja" : {
@@ -2704,7 +2704,7 @@
         "es" : {
           "stringUnit": {
             "state": "translated",
-            "value": "Muestra el registro de inicio"
+            "value": "Muestra el registro de arranque"
           }
         },
         "ja" : {
@@ -2733,7 +2733,7 @@
         "es" : {
           "stringUnit": {
             "state": "translated",
-            "value": "Muestra lo que el informe del fallo contiene"
+            "value": "Muestra el contenido del informe de errores"
           }
         },
         "ja" : {
@@ -2965,7 +2965,7 @@
         "es" : {
           "stringUnit": {
             "state": "translated",
-            "value": "El archivo no se podía leer."
+            "value": "No se pudo leer el archivo."
           }
         },
         "ja" : {
@@ -3081,7 +3081,7 @@
         "es" : {
           "stringUnit": {
             "state": "translated",
-            "value": "No pudieron ser copiados. Revise el espacio libre en este %@, luego inténtelo de nuevo."
+            "value": "No se pudieron copiar los archivos. Comprueba el espacio libre en este %@ y vuelve a intentarlo."
           }
         },
         "ja" : {
@@ -3371,7 +3371,7 @@
         "es" : {
           "stringUnit": {
             "state": "translated",
-            "value": "¿Qué hiciste, y qué pasó?"
+            "value": "¿Qué hiciste y qué pasó?"
           }
         },
         "ja" : {
@@ -3487,7 +3487,7 @@
         "es" : {
           "stringUnit": {
             "state": "translated",
-            "value": "Sin uno, es muy probable que un problema no se arregle. Omita una sugerencia o una pregunta, o si prefiere no compartirlo."
+            "value": "Sin el informe, es poco probable que podamos solucionar el problema. Puedes omitirlo si vas a enviar una sugerencia o pregunta, o si prefieres no compartirlo."
           }
         },
         "ja" : {
@@ -3516,7 +3516,7 @@
         "es" : {
           "stringUnit": {
             "state": "translated",
-            "value": "Escribe lo que salió mal en la línea Problema, y luego envía de nuevo."
+            "value": "Describe el error en el campo Problema y vuelve a enviar el mensaje."
           }
         },
         "ja" : {

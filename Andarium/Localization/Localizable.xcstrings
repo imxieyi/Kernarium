@@ -204,7 +204,7 @@
         "es" : {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ se instala en la máquina virtual."
+            "value": "%@ está instalada en la máquina virtual."
           }
         },
         "ja" : {
@@ -289,7 +289,7 @@
         "es" : {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ es salvar lo que tiene y cerrar."
+            "value": "%@ está guardando sus datos antes de apagarse."
           }
         },
         "ja" : {
@@ -1414,7 +1414,7 @@
         "es" : {
           "stringUnit": {
             "state": "translated",
-            "value": "Una copia firmada por otra persona está instalada. Desinstalarlo en Android primero."
+            "value": "Ya hay una copia instalada con una firma distinta. Desinstálala primero desde Android."
           }
         },
         "ja" : {
@@ -1666,7 +1666,7 @@
         "es" : {
           "stringUnit": {
             "state": "translated",
-            "value": "Una restauración no terminó. Comenzando lo termina."
+            "value": "La restauración quedó incompleta. Se completará al iniciar la máquina virtual."
           }
         },
         "ja" : {
@@ -1694,7 +1694,7 @@
         "es" : {
           "stringUnit": {
             "state": "translated",
-            "value": "Una restauración instantánea no terminó, y Andarium no puede leer cuál."
+            "value": "La restauración quedó incompleta y Andarium no puede identificar la instantánea."
           }
         },
         "ja" : {
@@ -1722,7 +1722,7 @@
         "es" : {
           "stringUnit": {
             "state": "translated",
-            "value": "Una recuperación instantánea no terminó, y su instantánea está desaparecida o dañada."
+            "value": "La restauración quedó incompleta. La instantánea no está disponible o está dañada."
           }
         },
         "ja" : {
@@ -1835,7 +1835,7 @@
         "es" : {
           "stringUnit": {
             "state": "translated",
-            "value": "El ADB sobre la red no pudo empezar."
+            "value": "No se pudo iniciar ADB por red."
           }
         },
         "ja" : {
@@ -1863,7 +1863,7 @@
         "es" : {
           "stringUnit": {
             "state": "translated",
-            "value": "Añada un nombre"
+            "value": "Añade un nombre"
           }
         },
         "ja" : {
@@ -2171,7 +2171,7 @@
         "es" : {
           "stringUnit": {
             "state": "translated",
-            "value": "Un mensaje anterior puede no haber llegado a Android. Compruebe antes de enviarlo de nuevo."
+            "value": "Es posible que un mensaje anterior no haya llegado a Android. Compruébalo antes de volver a enviarlo."
           }
         },
         "ja" : {
@@ -2258,7 +2258,7 @@
         "es" : {
           "stringUnit": {
             "state": "translated",
-            "value": "Andarium contiene código de máquina traducido de las bibliotecas del sistema Android que funciona, para que esas bibliotecas comiencen y funcionen más rápido. El código traducido se deriva de las bibliotecas originales y se mantiene bajo sus licencias: Apache License 2.0 para el Android Open Source Project y LineageOS, y el BSD, MIT, zlib y otras licencias de las bibliotecas que incluyen."
+            "value": "Andarium incluye código máquina generado a partir de las bibliotecas del sistema Android que ejecuta, para que se carguen y funcionen más rápido. El código generado deriva de las bibliotecas originales y conserva sus licencias: Apache License 2.0 para Android Open Source Project y LineageOS, y BSD, MIT, zlib y otras licencias de las bibliotecas incluidas. Consulta todos los avisos aplicables en Bibliotecas del sistema traducidas."
           }
         },
         "ja" : {
@@ -2286,7 +2286,7 @@
         "es" : {
           "stringUnit": {
             "state": "translated",
-            "value": "Andarium no podía hacer espacio para la copia."
+            "value": "Andarium no pudo liberar espacio para la copia."
           }
         },
         "ja" : {
@@ -2342,7 +2342,7 @@
         "es" : {
           "stringUnit": {
             "state": "translated",
-            "value": "Andarium es incompleta"
+            "value": "Faltan componentes de Andarium"
           }
         },
         "ja" : {
@@ -2370,7 +2370,7 @@
         "es" : {
           "stringUnit": {
             "state": "translated",
-            "value": "Andarium no está permitido utilizar Bluetooth. Activando las ofertas para abrir Ajustes."
+            "value": "Andarium no tiene permiso para usar Bluetooth. Al activar esta opción, puedes abrir Ajustes."
           }
         },
         "ja" : {
@@ -2398,7 +2398,7 @@
         "es" : {
           "stringUnit": {
             "state": "translated",
-            "value": "Andarium no se permite utilizar la cámara. Activando las ofertas para abrir Ajustes."
+            "value": "Andarium no tiene permiso para usar la cámara. Al activar esta opción, puedes abrir Ajustes."
           }
         },
         "ja" : {
@@ -2426,7 +2426,7 @@
         "es" : {
           "stringUnit": {
             "state": "translated",
-            "value": "Andarium no se permite utilizar la ubicación. Activando las ofertas para abrir Ajustes."
+            "value": "Andarium no tiene permiso para acceder a la ubicación. Al activar esta opción, puedes abrir Ajustes."
           }
         },
         "ja" : {
@@ -2454,7 +2454,7 @@
         "es" : {
           "stringUnit": {
             "state": "translated",
-            "value": "Andarium no se permite utilizar el micrófono. Activando las ofertas para abrir Ajustes."
+            "value": "Andarium no tiene permiso para usar el micrófono. Al activar esta opción, puedes abrir Ajustes."
           }
         },
         "ja" : {
@@ -2595,7 +2595,7 @@
         "es" : {
           "stringUnit": {
             "state": "translated",
-            "value": "Android lo pidió. Permitir Ubicación para Andarium en Ajustes."
+            "value": "Android solicitó tu ubicación. Concede a Andarium acceso a la ubicación en Ajustes."
           }
         },
         "ja" : {
@@ -2653,7 +2653,7 @@
         "es" : {
           "stringUnit": {
             "state": "translated",
-            "value": "Android pidió su ubicación. Encienda en Ajustes, bajo Privacidad & Seguridad."
+            "value": "Android solicitó tu ubicación. Activa la localización en Ajustes › Privacidad y seguridad."
           }
         },
         "ja" : {
@@ -2709,7 +2709,7 @@
         "es" : {
           "stringUnit": {
             "state": "translated",
-            "value": "Android no puede decir si el mensaje llegó. Compruebe antes de enviarlo de nuevo."
+            "value": "Android no puede confirmar si el mensaje llegó. Compruébalo antes de volver a enviarlo."
           }
         },
         "ja" : {
@@ -2737,7 +2737,7 @@
         "es" : {
           "stringUnit": {
             "state": "translated",
-            "value": "Android no puede ser apagado"
+            "value": "No se pudo apagar Android"
           }
         },
         "ja" : {
@@ -2765,7 +2765,7 @@
         "es" : {
           "stringUnit": {
             "state": "translated",
-            "value": "Android no apagado."
+            "value": "Android no se apagó."
           }
         },
         "ja" : {
@@ -2793,7 +2793,7 @@
         "es" : {
           "stringUnit": {
             "state": "translated",
-            "value": "Android no aceptó la clave de Andarium. Reinicie Android e inténtelo de nuevo."
+            "value": "Android no aceptó la clave de Andarium. Reinicia Android e inténtalo de nuevo."
           }
         },
         "ja" : {
@@ -2962,7 +2962,7 @@
         "es" : {
           "stringUnit": {
             "state": "translated",
-            "value": "Android está fuera de línea. Permitir datos inalámbricos para Andarium en Ajustes."
+            "value": "Android no tiene conexión. Permite el uso de datos inalámbricos para Andarium en Ajustes."
           }
         },
         "ja" : {
@@ -2991,7 +2991,7 @@
         "es" : {
           "stringUnit": {
             "state": "translated",
-            "value": "Android está fuera de línea. Encienda los datos celulares para Andarium en Ajustes."
+            "value": "Android no tiene conexión. Activa los datos móviles para Andarium en Ajustes."
           }
         },
         "ja" : {
@@ -3047,7 +3047,7 @@
         "es" : {
           "stringUnit": {
             "state": "translated",
-            "value": "Android se detiene por falta de espacio."
+            "value": "Android está en pausa por falta de espacio."
           }
         },
         "ja" : {
@@ -3159,7 +3159,7 @@
         "es" : {
           "stringUnit": {
             "state": "translated",
-            "value": "Android todavía está empezando"
+            "value": "Android todavía se está iniciando"
           }
         },
         "ja" : {
@@ -3216,7 +3216,7 @@
         "es" : {
           "stringUnit": {
             "state": "translated",
-            "value": "Android sigue corriendo en una pequeña ventana. Cerrar para pausar Android."
+            "value": "Android sigue en ejecución en una ventana pequeña. Ciérrala para pausarlo."
           }
         },
         "ja" : {
@@ -3302,7 +3302,7 @@
         "es" : {
           "stringUnit": {
             "state": "translated",
-            "value": "Android lo recibe como un texto entrante."
+            "value": "Android lo recibe como un mensaje de texto entrante."
           }
         },
         "ja" : {
@@ -3474,7 +3474,7 @@
         "es" : {
           "stringUnit": {
             "state": "translated",
-            "value": "Android toma todos los bordes y se le dice dónde está la cámara."
+            "value": "Android ocupa toda la pantalla y recibe la posición de la cámara."
           }
         },
         "ja" : {
@@ -3502,7 +3502,7 @@
         "es" : {
           "stringUnit": {
             "state": "translated",
-            "value": "Android tomó demasiado tiempo. Pruébalo de nuevo, o ábrelo de la pantalla de Android."
+            "value": "Android tardó demasiado. Inténtalo de nuevo o abre la aplicación desde la pantalla de inicio de Android."
           }
         },
         "ja" : {
@@ -3558,7 +3558,7 @@
         "es" : {
           "stringUnit": {
             "state": "translated",
-            "value": "Android no fue apagado la última vez. Comience y cierre desde Android primero."
+            "value": "Android no se apagó la última vez. Inícialo y apágalo desde el propio Android antes de continuar."
           }
         },
         "ja" : {
@@ -4008,7 +4008,7 @@
         "es" : {
           "stringUnit": {
             "state": "translated",
-            "value": "Aplicación instalada, algunos datos que faltan"
+            "value": "Aplicación instalada con datos incompletos"
           }
         },
         "ja" : {
@@ -4179,7 +4179,7 @@
         "es" : {
           "stringUnit": {
             "state": "translated",
-            "value": "Las aplicaciones que permite en Magisk pueden leer y cambiar todo en la máquina virtual, incluyendo los datos de otras aplicaciones. Algunas aplicaciones no se ejecutan en un dispositivo rooted. Puedes apagar la raíz cuando se detenga la máquina virtual."
+            "value": "Las aplicaciones a las que concedas permisos en Magisk pueden leer y modificar todo en la máquina virtual, incluidos los datos de otras aplicaciones. Algunas aplicaciones no funcionan con acceso root. Puedes desactivar el acceso root cuando la máquina virtual esté detenida."
           }
         },
         "ja" : {
@@ -4237,7 +4237,7 @@
         "es" : {
           "stringUnit": {
             "state": "translated",
-            "value": "Pide que apague el límite de la tasa de marco"
+            "value": "Abre la confirmación para desactivar el límite de fotogramas"
           }
         },
         "ja" : {
@@ -4580,7 +4580,7 @@
         "es" : {
           "stringUnit": {
             "state": "translated",
-            "value": "Construido para Android antes de 4.0"
+            "value": "Diseñada para versiones anteriores a Android 4.0"
           }
         },
         "ja" : {
@@ -4776,7 +4776,7 @@
         "es" : {
           "stringUnit": {
             "state": "translated",
-            "value": "Importación total"
+            "value": "Cancelar importación"
           }
         },
         "ja" : {
@@ -4918,7 +4918,7 @@
         "es" : {
           "stringUnit": {
             "state": "translated",
-            "value": "Los datos celulares están apagados para Andarium"
+            "value": "Los datos móviles están desactivados para Andarium"
           }
         },
         "ja" : {
@@ -4976,7 +4976,7 @@
         "es" : {
           "stringUnit": {
             "state": "translated",
-            "value": "Resolución sobre el cambio"
+            "value": "Cambiar resolución"
           }
         },
         "ja" : {
@@ -5033,7 +5033,7 @@
         "es" : {
           "stringUnit": {
             "state": "translated",
-            "value": "Mira otra vez."
+            "value": "Volver a comprobar"
           }
         },
         "ja" : {
@@ -5117,7 +5117,7 @@
         "es" : {
           "stringUnit": {
             "state": "translated",
-            "value": "Elija qué hacer con la actualización a continuación. La aplicación se abre una vez que se inicie Android."
+            "value": "Elige qué hacer con la actualización. La aplicación se abrirá cuando Android termine de iniciarse."
           }
         },
         "ja" : {
@@ -5145,7 +5145,7 @@
         "es" : {
           "stringUnit": {
             "state": "translated",
-            "value": "Elija el elemento resaltado"
+            "value": "Selecciona el elemento resaltado"
           }
         },
         "ja" : {
@@ -5173,7 +5173,7 @@
         "es" : {
           "stringUnit": {
             "state": "translated",
-            "value": "Despejado"
+            "value": "Borrar selección"
           }
         },
         "ja" : {
@@ -5285,7 +5285,7 @@
         "es" : {
           "stringUnit": {
             "state": "translated",
-            "value": "Cerrar Lo nuevo"
+            "value": "Cerrar Novedades"
           }
         },
         "ja" : {
@@ -5369,7 +5369,7 @@
         "es" : {
           "stringUnit": {
             "state": "translated",
-            "value": "Informe de copia"
+            "value": "Copiar informe"
           }
         },
         "ja" : {
@@ -5397,7 +5397,7 @@
         "es" : {
           "stringUnit": {
             "state": "translated",
-            "value": "Copiar los datos de la aplicación..."
+            "value": "Copiando datos de la aplicación…"
           }
         },
         "ja" : {
@@ -5425,7 +5425,7 @@
         "es" : {
           "stringUnit": {
             "state": "translated",
-            "value": "Copiar archivo de datos %lld de %lld..."
+            "value": "Copiando archivo de datos %lld de %lld…"
           }
         },
         "ja" : {
@@ -5847,7 +5847,7 @@
         "es" : {
           "stringUnit": {
             "state": "translated",
-            "value": "Los datos actuales se sustituyen por esta instantánea de %@, y cualquier cosa que no esté en ella se elimina. Algunas aplicaciones pueden pedirle que inicie de nuevo."
+            "value": "La instantánea del %@ sustituirá los datos actuales. Se eliminará todo lo que no esté en ella. Es posible que algunas aplicaciones te pidan iniciar sesión de nuevo."
           }
         },
         "ja" : {
@@ -6606,7 +6606,7 @@
         "es" : {
           "stringUnit": {
             "state": "translated",
-            "value": "Introdúzcase de quién es el mensaje."
+            "value": "Indica quién envía el mensaje."
           }
         },
         "ja" : {
@@ -6947,7 +6947,7 @@
         "es" : {
           "stringUnit": {
             "state": "translated",
-            "value": "Terminar de configurar Android, luego abrir “%@” de nuevo."
+            "value": "Termina de configurar Android y vuelve a abrir «%@»."
           }
         },
         "ja" : {
@@ -7032,7 +7032,7 @@
         "es" : {
           "stringUnit": {
             "state": "translated",
-            "value": "Para aplicaciones antiguas que se bloquean: Android ejecuta la aplicación más como las versiones anteriores."
+            "value": "Si una app antigua se cierra inesperadamente, esta opción hace que Android la ejecute de forma similar a las versiones anteriores."
           }
         },
         "ja" : {
@@ -7145,7 +7145,7 @@
         "es" : {
           "stringUnit": {
             "state": "translated",
-            "value": "Libere espacio en este %@, luego toque Inicio."
+            "value": "Libera espacio en este %@ y toca Iniciar."
           }
         },
         "ja" : {
@@ -7798,7 +7798,7 @@
         "es" : {
           "stringUnit": {
             "state": "translated",
-            "value": "Si un módulo Magisk es el problema, comience en modo seguro; si la raíz es, comience una vez sin ella."
+            "value": "Si el problema es un módulo de Magisk, inicia en modo seguro. Si es el acceso root, inicia una vez sin él."
           }
         },
         "ja" : {
@@ -7827,7 +7827,7 @@
         "es" : {
           "stringUnit": {
             "state": "translated",
-            "value": "Si se bloquea, prueba la opción Compatibilidad con apps antiguas en Ajustes."
+            "value": "Si la app se cierra inesperadamente, prueba Compatibilidad con apps antiguas en Configuración."
           }
         },
         "ja" : {
@@ -7856,7 +7856,7 @@
         "es" : {
           "stringUnit": {
             "state": "translated",
-            "value": "Si la raíz es el problema, comience una vez sin ella."
+            "value": "Si el problema es el acceso root, inicia una vez sin él."
           }
         },
         "ja" : {
@@ -8053,7 +8053,7 @@
         "es" : {
           "stringUnit": {
             "state": "translated",
-            "value": "En la aplicación Shortcuts"
+            "value": "En la app Atajos"
           }
         },
         "ja" : {
@@ -8422,7 +8422,7 @@
         "es" : {
           "stringUnit": {
             "state": "translated",
-            "value": "iOS sólo da una ubicación aproximada. Activar la línea bajo el título para ver por qué."
+            "value": "iOS solo proporciona una ubicación aproximada. Toca la opción bajo el título para saber por qué."
           }
         },
         "ja" : {
@@ -8450,7 +8450,7 @@
         "es" : {
           "stringUnit": {
             "state": "translated",
-            "value": "iOS no permite que Andarium use Bluetooth. Encienda Bluetooth para Andarium en Ajustes, y luego vuelva a usarlo."
+            "value": "iOS no permite que Andarium use Bluetooth. Activa el permiso de Bluetooth para Andarium en Ajustes y vuelve a la app."
           }
         },
         "ja" : {
@@ -8704,7 +8704,7 @@
         "es" : {
           "stringUnit": {
             "state": "translated",
-            "value": "Su baldosa tiene el propio icono de la aplicación."
+            "value": "El atajo muestra el icono de la app."
           }
         },
         "ja" : {
@@ -9215,7 +9215,7 @@
         "es" : {
           "stringUnit": {
             "state": "translated",
-            "value": "Los servicios de localización están apagados en este dispositivo. Activar esto explica cómo activarlos."
+            "value": "Los servicios de localización están desactivados en este dispositivo. Toca esta opción para saber cómo activarlos."
           }
         },
         "ja" : {
@@ -9331,7 +9331,7 @@
         "es" : {
           "stringUnit": {
             "state": "translated",
-            "value": "Los módulos Magisk y Zygisk permanecen apagados hasta que los encienda en la aplicación Magisk. Las aplicaciones que instaló no abren hasta que Android reinicia."
+            "value": "Los módulos de Magisk y Zygisk seguirán desactivados hasta que los actives en la app Magisk. Las apps que instalaste no se abrirán hasta que reinicies Android."
           }
         },
         "ja" : {
@@ -9360,7 +9360,7 @@
         "es" : {
           "stringUnit": {
             "state": "translated",
-            "value": "Los módulos Magisk pueden romper esta actualización. Tome una instantánea primero para que pueda volver."
+            "value": "Los módulos de Magisk pueden impedir que se complete la actualización. Crea antes una instantánea para poder volver al estado anterior."
           }
         },
         "ja" : {
@@ -9645,7 +9645,7 @@
         "es" : {
           "stringUnit": {
             "state": "translated",
-            "value": "Muévete."
+            "value": "Mover hacia abajo"
           }
         },
         "ja" : {
@@ -9673,7 +9673,7 @@
         "es" : {
           "stringUnit": {
             "state": "translated",
-            "value": "Muévete al borde izquierdo"
+            "value": "Mover al borde izquierdo"
           }
         },
         "ja" : {
@@ -9701,7 +9701,7 @@
         "es" : {
           "stringUnit": {
             "state": "translated",
-            "value": "Muévete al borde derecho"
+            "value": "Mover al borde derecho"
           }
         },
         "ja" : {
@@ -9729,7 +9729,7 @@
         "es" : {
           "stringUnit": {
             "state": "translated",
-            "value": "Muévanse."
+            "value": "Mover hacia arriba"
           }
         },
         "ja" : {
@@ -9929,7 +9929,7 @@
         "es" : {
           "stringUnit": {
             "state": "translated",
-            "value": "Necesita una nueva versión Android."
+            "value": "Requiere una versión más reciente de Android."
           }
         },
         "ja" : {
@@ -10069,7 +10069,7 @@
         "es" : {
           "stringUnit": {
             "state": "translated",
-            "value": "Aún no hay aplicaciones Android"
+            "value": "Aún no hay aplicaciones de Android"
           }
         },
         "ja" : {
@@ -10183,7 +10183,7 @@
         "es" : {
           "stringUnit": {
             "state": "translated",
-            "value": "No hay datos de antes de que la actualización se deje para restaurar. Borrar la máquina virtual para empezar de nuevo."
+            "value": "Ya no hay datos anteriores a la actualización que se puedan restaurar. Borra la máquina virtual para empezar de nuevo."
           }
         },
         "ja" : {
@@ -10466,7 +10466,7 @@
         "es" : {
           "stringUnit": {
             "state": "translated",
-            "value": "Sin permiso en Configuración"
+            "value": "Sin permiso en Ajustes"
           }
         },
         "ja" : {
@@ -10494,7 +10494,7 @@
         "es" : {
           "stringUnit": {
             "state": "translated",
-            "value": "No confirmado. Envíelo de nuevo para comprobar; no llegará dos veces."
+            "value": "No se confirmó la entrega. Vuelve a enviarlo para comprobarlo. Android no lo recibirá dos veces."
           }
         },
         "ja" : {
@@ -10775,7 +10775,7 @@
         "es" : {
           "stringUnit": {
             "state": "translated",
-            "value": "No mientras la actualización de la imagen del sistema es inacabada. Terminar o utilizar Restore on Home."
+            "value": "No está disponible mientras la actualización de la imagen del sistema esté incompleta. Termina la actualización o usa Restaurar en Inicio."
           }
         },
         "ja" : {
@@ -11002,7 +11002,7 @@
         "es" : {
           "stringUnit": {
             "state": "translated",
-            "value": "En un ordenador de la misma red, ejecute:"
+            "value": "En un equipo conectado a la misma red, ejecuta:"
           }
         },
         "ja" : {
@@ -11114,7 +11114,7 @@
         "es" : {
           "stringUnit": {
             "state": "translated",
-            "value": "Sólo las aplicaciones en este dispositivo pueden conectarse hasta que este dispositivo se une a Wi-Fi."
+            "value": "Solo las apps de este dispositivo pueden conectarse hasta que el dispositivo se conecte a una red Wi-Fi."
           }
         },
         "ja" : {
@@ -11142,7 +11142,7 @@
         "es" : {
           "stringUnit": {
             "state": "translated",
-            "value": "Sólo los dispositivos Bluetooth Low Energy que no necesitan emparejar."
+            "value": "Solo dispositivos Bluetooth de bajo consumo que no requieran emparejamiento."
           }
         },
         "ja" : {
@@ -11227,7 +11227,7 @@
         "es" : {
           "stringUnit": {
             "state": "translated",
-            "value": "Abrir Configuración"
+            "value": "Abrir Ajustes"
           }
         },
         "ja" : {
@@ -11311,7 +11311,7 @@
         "es" : {
           "stringUnit": {
             "state": "translated",
-            "value": "Apertura “%@”"
+            "value": "Abriendo «%@»"
           }
         },
         "ja" : {
@@ -11339,7 +11339,7 @@
         "es" : {
           "stringUnit": {
             "state": "translated",
-            "value": "Apertura “%@”..."
+            "value": "Abriendo «%@»…"
           }
         },
         "ja" : {
@@ -11452,7 +11452,7 @@
         "es" : {
           "stringUnit": {
             "state": "translated",
-            "value": "Abre Power, volume, Back, Home y Ajustes"
+            "value": "Muestra los controles de encendido, volumen, Atrás, Inicio y Configuración"
           }
         },
         "ja" : {
@@ -11539,7 +11539,7 @@
         "es" : {
           "stringUnit": {
             "state": "translated",
-            "value": "Pausa después de un fallido comienzo"
+            "value": "En pausa tras un fallo de arranque"
           }
         },
         "ja" : {
@@ -11681,7 +11681,7 @@
         "es" : {
           "stringUnit": {
             "state": "translated",
-            "value": "Port %@ ya está en uso en este dispositivo."
+            "value": "El puerto %@ ya está en uso en este dispositivo."
           }
         },
         "ja" : {
@@ -11766,7 +11766,7 @@
         "es" : {
           "stringUnit": {
             "state": "translated",
-            "value": "Ubicación exacta está apagada, por lo que Android sólo ve su área. Enciende para Andarium en Ajustes."
+            "value": "La ubicación exacta está desactivada. Android solo recibe tu ubicación aproximada. Activa Ubicación exacta para Andarium en Ajustes."
           }
         },
         "ja" : {
@@ -11963,7 +11963,7 @@
         "es" : {
           "stringUnit": {
             "state": "translated",
-            "value": "Leer aplicaciones de Android..."
+            "value": "Leyendo las aplicaciones de Android…"
           }
         },
         "ja" : {
@@ -12388,7 +12388,7 @@
         "es" : {
           "stringUnit": {
             "state": "translated",
-            "value": "reiniciar Android normalmente para abrir “%@”."
+            "value": "Reinicia Android en modo normal para abrir «%@»."
           }
         },
         "ja" : {
@@ -12472,7 +12472,7 @@
         "es" : {
           "stringUnit": {
             "state": "translated",
-            "value": "Restaurar devuelve tus datos desde antes de la actualización."
+            "value": "Restaurar recupera los datos anteriores a la actualización."
           }
         },
         "ja" : {
@@ -12584,7 +12584,7 @@
         "es" : {
           "stringUnit": {
             "state": "translated",
-            "value": "Restaurar necesita un nuevo Andarium."
+            "value": "Para restaurarla, necesitas una versión más reciente de Andarium."
           }
         },
         "ja" : {
@@ -13630,7 +13630,7 @@
         "es" : {
           "stringUnit": {
             "state": "translated",
-            "value": "Apaga la máquina virtual y luego enciende la cámara en capacidades."
+            "value": "Apaga la máquina virtual y luego activa Cámara en Funciones."
           }
         },
         "ja" : {
@@ -13997,7 +13997,7 @@
         "es" : {
           "stringUnit": {
             "state": "translated",
-            "value": "Algunos de los archivos de datos de %@ no fueron copiados, por lo que puede que no funcione."
+            "value": "No se copiaron algunos archivos de datos de %@, por lo que la aplicación podría no funcionar."
           }
         },
         "ja" : {
@@ -14025,7 +14025,7 @@
         "es" : {
           "stringUnit": {
             "state": "translated",
-            "value": "Algunos de los archivos de datos de %@ no fueron copiados, por lo que puede que no funcione. Instalar el archivo de nuevo para copiarlos."
+            "value": "No se copiaron algunos archivos de datos de %@, por lo que la aplicación podría no funcionar. Vuelve a instalar el archivo para copiarlos."
           }
         },
         "ja" : {
@@ -14053,7 +14053,7 @@
         "es" : {
           "stringUnit": {
             "state": "translated",
-            "value": "Algunos de sus archivos están desaparecidos. Sólo se puede eliminar."
+            "value": "Faltan algunos archivos. Solo se puede eliminar."
           }
         },
         "ja" : {
@@ -14081,7 +14081,7 @@
         "es" : {
           "stringUnit": {
             "state": "translated",
-            "value": "Algunas partes de esta aplicación están desaparecidas. Elija un archivo .apks, .xapk o .apkm que contiene todos ellos."
+            "value": "Faltan algunos componentes de esta aplicación. Elige un archivo .apks, .xapk o .apkm que los incluya todos."
           }
         },
         "ja" : {
@@ -14260,7 +14260,7 @@
         "es" : {
           "stringUnit": {
             "state": "translated",
-            "value": "Comienza en modo seguro Prueba de nuevo con los módulos Magisk apagados."
+            "value": "El modo seguro inicia Android de nuevo con los módulos de Magisk desactivados."
           }
         },
         "ja" : {
@@ -14289,7 +14289,7 @@
         "es" : {
           "stringUnit": {
             "state": "translated",
-            "value": "¿Empieza en modo seguro?"
+            "value": "¿Iniciar en modo seguro?"
           }
         },
         "ja" : {
@@ -14317,7 +14317,7 @@
         "es" : {
           "stringUnit": {
             "state": "translated",
-            "value": "Comience la máquina virtual una vez primero. Hasta entonces no hay datos que guardar."
+            "value": "Inicia la máquina virtual al menos una vez. Hasta entonces no hay datos que guardar."
           }
         },
         "ja" : {
@@ -14459,7 +14459,7 @@
         "es" : {
           "stringUnit": {
             "state": "translated",
-            "value": "Acabados de inicio restaurando “%@” desde %@."
+            "value": "Al iniciar se completará la restauración de «%@» del %@."
           }
         },
         "ja" : {
@@ -14658,7 +14658,7 @@
         "es" : {
           "stringUnit": {
             "state": "translated",
-            "value": "Comenzando con root no terminó. Enciende de nuevo bajo Root."
+            "value": "El inicio con acceso root quedó incompleto. Puedes volver a activarlo en Acceso root."
           }
         },
         "ja" : {
@@ -14687,7 +14687,7 @@
         "es" : {
           "stringUnit": {
             "state": "translated",
-            "value": "Comenzando con raíz no terminó. Hasta que elija, Android comienza sin raíz."
+            "value": "El inicio con acceso root quedó incompleto. Hasta que elijas una opción, Android se iniciará sin acceso root."
           }
         },
         "ja" : {
@@ -14716,7 +14716,7 @@
         "es" : {
           "stringUnit": {
             "state": "translated",
-            "value": "Comenzando con root no terminó. Hasta que elija, Android comienza sin raíz. El modo seguro apaga los módulos Magisk."
+            "value": "El inicio con acceso root quedó incompleto. Hasta que elijas una opción, Android se iniciará sin acceso root. El modo seguro desactiva los módulos de Magisk."
           }
         },
         "ja" : {
@@ -14745,7 +14745,7 @@
         "es" : {
           "stringUnit": {
             "state": "translated",
-            "value": "Comienza Android e instala la aplicación oficial Magisk"
+            "value": "Inicia Android e instala la aplicación oficial de Magisk"
           }
         },
         "ja" : {
@@ -15086,7 +15086,7 @@
         "es" : {
           "stringUnit": {
             "state": "translated",
-            "value": "El almacenamiento sólo puede crecer. Un tamaño más grande se aplica al siguiente comienzo."
+            "value": "El almacenamiento solo se puede ampliar. El nuevo tamaño se aplica en el próximo arranque."
           }
         },
         "ja" : {
@@ -15235,7 +15235,7 @@
         "es" : {
           "stringUnit": {
             "state": "translated",
-            "value": "Actualización de la imagen del sistema no terminó"
+            "value": "La actualización de la imagen del sistema quedó incompleta"
           }
         },
         "ja" : {
@@ -15573,7 +15573,7 @@
         "es" : {
           "stringUnit": {
             "state": "translated",
-            "value": "Pulse la marca de verificación"
+            "value": "Toca la marca de verificación"
           }
         },
         "ja" : {
@@ -15685,7 +15685,7 @@
         "es" : {
           "stringUnit": {
             "state": "translated",
-            "value": "La aplicación necesita una biblioteca del sistema esta máquina virtual no tiene."
+            "value": "La aplicación necesita una biblioteca del sistema que la máquina virtual no incluye."
           }
         },
         "ja" : {
@@ -15741,7 +15741,7 @@
         "es" : {
           "stringUnit": {
             "state": "translated",
-            "value": "La conexión a Android fue restablecida. Inténtelo de nuevo."
+            "value": "Se restableció la conexión con Android. Inténtalo de nuevo."
           }
         },
         "ja" : {
@@ -15993,7 +15993,7 @@
         "es" : {
           "stringUnit": {
             "state": "translated",
-            "value": "El icono y el nombre ya están llenos."
+            "value": "El icono y el nombre ya están configurados."
           }
         },
         "ja" : {
@@ -16049,7 +16049,7 @@
         "es" : {
           "stringUnit": {
             "state": "translated",
-            "value": "El icono abre “%@”, y comienza Android primero si es necesario."
+            "value": "El icono abre «%@». Si es necesario, primero inicia Android."
           }
         },
         "ja" : {
@@ -16133,7 +16133,7 @@
         "es" : {
           "stringUnit": {
             "state": "translated",
-            "value": "El mensaje tiene un personaje que no puede ser enviado."
+            "value": "El mensaje contiene un carácter que no se puede enviar."
           }
         },
         "ja" : {
@@ -16246,7 +16246,7 @@
         "es" : {
           "stringUnit": {
             "state": "translated",
-            "value": "La instantánea no se puede eliminar"
+            "value": "No se pudo eliminar la instantánea"
           }
         },
         "ja" : {
@@ -16302,7 +16302,7 @@
         "es" : {
           "stringUnit": {
             "state": "translated",
-            "value": "La instantánea no puede ser restaurada"
+            "value": "No se pudo restaurar la instantánea"
           }
         },
         "ja" : {
@@ -16330,7 +16330,7 @@
         "es" : {
           "stringUnit": {
             "state": "translated",
-            "value": "La instantánea no se puede tomar"
+            "value": "No se pudo crear la instantánea"
           }
         },
         "ja" : {
@@ -16359,7 +16359,7 @@
         "es" : {
           "stringUnit": {
             "state": "translated",
-            "value": "La actualización de imagen del sistema sin terminar termina."
+            "value": "Se da por terminada la actualización incompleta de la imagen del sistema."
           }
         },
         "ja" : {
@@ -16387,7 +16387,7 @@
         "es" : {
           "stringUnit": {
             "state": "translated",
-            "value": "La actualización de imagen del sistema sin terminar mantiene su propia copia hasta que termina. Restaurar una instantánea lo termina."
+            "value": "La actualización incompleta de la imagen del sistema conserva su propia copia hasta que termina. Restaurar una instantánea da por terminada la actualización."
           }
         },
         "ja" : {
@@ -16443,7 +16443,7 @@
         "es" : {
           "stringUnit": {
             "state": "translated",
-            "value": "La máquina virtual no se puede crear"
+            "value": "No se pudo crear la máquina virtual"
           }
         },
         "ja" : {
@@ -16471,7 +16471,7 @@
         "es" : {
           "stringUnit": {
             "state": "translated",
-            "value": "La máquina virtual no puede ser borrada"
+            "value": "No se pudo borrar la máquina virtual"
           }
         },
         "ja" : {
@@ -16499,7 +16499,7 @@
         "es" : {
           "stringUnit": {
             "state": "translated",
-            "value": "La máquina virtual no puede ser restaurada"
+            "value": "No se pudo restaurar la máquina virtual"
           }
         },
         "ja" : {
@@ -16527,7 +16527,7 @@
         "es" : {
           "stringUnit": {
             "state": "translated",
-            "value": "La máquina virtual no podía empezar"
+            "value": "No se pudo iniciar la máquina virtual"
           }
         },
         "ja" : {
@@ -16555,7 +16555,7 @@
         "es" : {
           "stringUnit": {
             "state": "translated",
-            "value": "La máquina virtual no podía cambiar el lector de pantalla de Android."
+            "value": "La máquina virtual no pudo cambiar el lector de pantalla de Android."
           }
         },
         "ja" : {
@@ -16865,7 +16865,7 @@
         "es" : {
           "stringUnit": {
             "state": "translated",
-            "value": "La máquina virtual no está lista para hacer un informe de errores. Inténtelo de nuevo en un momento."
+            "value": "La máquina virtual aún no puede generar un informe de errores. Inténtalo en un momento."
           }
         },
         "ja" : {
@@ -17117,7 +17117,7 @@
         "es" : {
           "stringUnit": {
             "state": "translated",
-            "value": "La máquina virtual fue apagada en el fondo."
+            "value": "La máquina virtual se apagó en segundo plano."
           }
         },
         "ja" : {
@@ -17285,7 +17285,7 @@
         "es" : {
           "stringUnit": {
             "state": "translated",
-            "value": "Este %@ está fuera de espacio. Libera algunos en Ajustes › General › Almacenamiento %@."
+            "value": "No queda espacio en este %@. Libera espacio en Ajustes › General › Almacenamiento de %@."
           }
         },
         "ja" : {
@@ -17313,7 +17313,7 @@
         "es" : {
           "stringUnit": {
             "state": "translated",
-            "value": "Este Android es demasiado viejo para abrir aplicaciones directamente. Actualice Andarium e inténtelo de nuevo."
+            "value": "Esta versión de Android es demasiado antigua para abrir aplicaciones directamente. Actualiza Andarium e inténtalo de nuevo."
           }
         },
         "ja" : {
@@ -17341,7 +17341,7 @@
         "es" : {
           "stringUnit": {
             "state": "translated",
-            "value": "Esta aplicación es para una versión Android demasiado vieja para instalar aquí."
+            "value": "La aplicación requiere una versión de Android demasiado antigua para instalarla aquí."
           }
         },
         "ja" : {
@@ -17369,7 +17369,7 @@
         "es" : {
           "stringUnit": {
             "state": "translated",
-            "value": "Esta aplicación no está hecha para procesadores ARM. Elija una versión ARM de ella."
+            "value": "Esta versión de la aplicación no es compatible con procesadores ARM. Elige una versión para ARM."
           }
         },
         "ja" : {
@@ -17397,7 +17397,7 @@
         "es" : {
           "stringUnit": {
             "state": "translated",
-            "value": "Esta aplicación necesita un sistema más nuevo que esta máquina virtual funciona."
+            "value": "La aplicación necesita una versión del sistema más reciente que la que ejecuta esta máquina virtual."
           }
         },
         "ja" : {
@@ -17481,7 +17481,7 @@
         "es" : {
           "stringUnit": {
             "state": "translated",
-            "value": "Esta versión de la aplicación no puede utilizar su disco %lld GiB. Sólo se puede eliminar."
+            "value": "Esta versión de Andarium no puede usar el disco de %lld GiB de la máquina virtual. Solo se puede eliminar la máquina virtual."
           }
         },
         "ja" : {
@@ -17509,7 +17509,7 @@
         "es" : {
           "stringUnit": {
             "state": "translated",
-            "value": "Esta aplicación fue construida para un Android mucho más antiguo. Android bloquea tales aplicaciones para la privacidad y la seguridad, y la aplicación puede no funcionar correctamente."
+            "value": "Esta aplicación se diseñó para una versión mucho más antigua de Android. Android bloquea estas aplicaciones por motivos de privacidad y seguridad. Es posible que la aplicación no funcione correctamente."
           }
         },
         "ja" : {
@@ -17621,7 +17621,7 @@
         "es" : {
           "stringUnit": {
             "state": "translated",
-            "value": "Esta copia de Andarium no lleva un sistema utilizable: %@"
+            "value": "Esta copia de Andarium no incluye una imagen del sistema utilizable: %@"
           }
         },
         "ja" : {
@@ -17649,7 +17649,7 @@
         "es" : {
           "stringUnit": {
             "state": "translated",
-            "value": "Este dispositivo no pudo darle %@ de memoria. Cerrar Andarium en el Switcher de aplicaciones y reabrirlo, luego bajar la memoria con Editar bajo la máquina Virtual."
+            "value": "El dispositivo no pudo asignar %@ de memoria. Cierra Andarium desde el selector de apps y vuelve a abrirlo. Luego reduce la memoria en Máquina virtual › Editar."
           }
         },
         "ja" : {
@@ -17707,7 +17707,7 @@
         "es" : {
           "stringUnit": {
             "state": "translated",
-            "value": "El dispositivo se calienta más, consume batería más rápido e iOS puede cerrar Andarium. Puedes volver a activarlo en Ajustes › Rendimiento."
+            "value": "El dispositivo se calienta más, la batería se agota antes e iOS puede cerrar Andarium. Puedes volver a activar el límite en Configuración › Rendimiento."
           }
         },
         "ja" : {
@@ -17989,7 +17989,7 @@
         "es" : {
           "stringUnit": {
             "state": "translated",
-            "value": "Esto funciona sólo mientras la máquina virtual se detiene."
+            "value": "Solo está disponible con la máquina virtual detenida."
           }
         },
         "ja" : {
@@ -18102,7 +18102,7 @@
         "es" : {
           "stringUnit": {
             "state": "translated",
-            "value": "Para empezar de nuevo, cierre Andarium en el Switcher de App y vuelva a abrirla."
+            "value": "Para iniciar de nuevo, cierra Andarium desde el selector de apps y vuelve a abrirlo."
           }
         },
         "ja" : {
@@ -18130,7 +18130,7 @@
         "es" : {
           "stringUnit": {
             "state": "translated",
-            "value": "Demasiados mensajes esperan confirmación. reiniciar Android para enviar más."
+            "value": "Hay demasiados mensajes pendientes de confirmación. Reinicia Android para enviar más."
           }
         },
         "ja" : {
@@ -18158,7 +18158,7 @@
         "es" : {
           "stringUnit": {
             "state": "translated",
-            "value": "Toque y sostenga “%@”"
+            "value": "Mantén pulsado «%@»"
           }
         },
         "ja" : {
@@ -18358,7 +18358,7 @@
         "es" : {
           "stringUnit": {
             "state": "translated",
-            "value": "Enciende sólo para una aplicación que se bloquea, ya que puede cambiar cómo se comporta una aplicación. Cambiarla cierra la aplicación si está abierta."
+            "value": "Activa esta opción solo si la app se cierra inesperadamente, ya que puede cambiar su comportamiento. Si la app está abierta, se cerrará al cambiar la opción."
           }
         },
         "ja" : {
@@ -18445,7 +18445,7 @@
         "es" : {
           "stringUnit": {
             "state": "translated",
-            "value": "¿Apagar para “%@”?"
+            "value": "¿Desactivar para «%@»?"
           }
         },
         "ja" : {
@@ -18588,7 +18588,7 @@
         "es" : {
           "stringUnit": {
             "state": "translated",
-            "value": "Enciende la cámara para Andarium en Ajustes."
+            "value": "Concede a Andarium acceso a la cámara en Ajustes."
           }
         },
         "ja" : {
@@ -18617,7 +18617,7 @@
         "es" : {
           "stringUnit": {
             "state": "translated",
-            "value": "¿Enciende para “%@”?"
+            "value": "¿Activar para «%@»?"
           }
         },
         "ja" : {
@@ -18645,7 +18645,7 @@
         "es" : {
           "stringUnit": {
             "state": "translated",
-            "value": "Enciende la ubicación para Andarium en Ajustes."
+            "value": "Concede a Andarium acceso a la ubicación en Ajustes."
           }
         },
         "ja" : {
@@ -18673,7 +18673,7 @@
         "es" : {
           "stringUnit": {
             "state": "translated",
-            "value": "Encienda el micrófono para Andarium en Ajustes."
+            "value": "Activa el permiso de micrófono para Andarium en Ajustes."
           }
         },
         "ja" : {
@@ -18842,7 +18842,7 @@
         "es" : {
           "stringUnit": {
             "state": "translated",
-            "value": "Apagando..."
+            "value": "Desactivando…"
           }
         },
         "ja" : {
@@ -18898,7 +18898,7 @@
         "es" : {
           "stringUnit": {
             "state": "translated",
-            "value": "Enciende..."
+            "value": "Activando…"
           }
         },
         "ja" : {
@@ -19011,7 +19011,7 @@
         "es" : {
           "stringUnit": {
             "state": "translated",
-            "value": "Actualizar y comenzar intenta de nuevo, o borrar la máquina virtual para empezar de nuevo."
+            "value": "Elige Actualizar e iniciar para volver a intentarlo o borra la máquina virtual para empezar de nuevo."
           }
         },
         "ja" : {
@@ -19039,7 +19039,7 @@
         "es" : {
           "stringUnit": {
             "state": "translated",
-            "value": "Actualizado a %@. El próximo comienzo tarda un poco más en terminarlo."
+            "value": "Se actualizó a %@. El próximo arranque tardará un poco más en completar la actualización."
           }
         },
         "ja" : {
@@ -19067,7 +19067,7 @@
         "es" : {
           "stringUnit": {
             "state": "translated",
-            "value": "Actualizaciones de aplicaciones para %@"
+            "value": "Actualiza las apps para %@"
           }
         },
         "ja" : {
@@ -19208,7 +19208,7 @@
         "es" : {
           "stringUnit": {
             "state": "translated",
-            "value": "Utilice hasta caracteres %lld, sin roturas de línea ni pestañas."
+            "value": "Usa hasta %lld caracteres, sin saltos de línea ni tabulaciones."
           }
         },
         "ja" : {
@@ -19434,7 +19434,7 @@
         "es" : {
           "stringUnit": {
             "state": "translated",
-            "value": "Espere a que la transferencia de archivo termine, a continuación, instale la aplicación."
+            "value": "Espera a que termine la transferencia de archivos antes de instalar la aplicación."
           }
         },
         "ja" : {
@@ -19547,7 +19547,7 @@
         "es" : {
           "stringUnit": {
             "state": "translated",
-            "value": "Cuando esté apagado, las aplicaciones Android permanecen disponibles en Atajos y Siri."
+            "value": "Si desactivas esta opción, las apps de Android seguirán disponibles en Atajos y Siri."
           }
         },
         "ja" : {
@@ -19663,7 +19663,7 @@
         "es" : {
           "stringUnit": {
             "state": "translated",
-            "value": "Puedes seguir esperando o detenerlo. Para empezar de nuevo después de una parada, cerrar y reabrir Andarium."
+            "value": "Puedes seguir esperando o detener el arranque. Si lo detienes, cierra Andarium y vuelve a abrirlo para iniciar de nuevo."
           }
         },
         "ja" : {
@@ -19691,7 +19691,7 @@
         "es" : {
           "stringUnit": {
             "state": "translated",
-            "value": "Puede quitar su icono de la pantalla de inicio."
+            "value": "Puedes quitar el icono de la pantalla de inicio."
           }
         },
         "ja" : {

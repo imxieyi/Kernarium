@@ -169,7 +169,7 @@
         "es" : {
           "stringUnit": {
             "state": "translated",
-            "value": "Andarium se detuvo en un error propio mientras Android se estaba ejecutando."
+            "value": "Andarium se detuvo debido a un error propio mientras Android estaba en ejecución."
           }
         },
         "ja" : {
@@ -283,7 +283,7 @@
         "es" : {
           "stringUnit": {
             "state": "translated",
-            "value": "Android no puede reanudar"
+            "value": "No se pudo reanudar Android"
           }
         },
         "ja" : {
@@ -455,7 +455,7 @@
         "es" : {
           "stringUnit": {
             "state": "translated",
-            "value": "Android paró"
+            "value": "Android se detuvo"
           }
         },
         "ja" : {
@@ -484,7 +484,7 @@
         "es" : {
           "stringUnit": {
             "state": "translated",
-            "value": "Android se detuvo en un error del núcleo."
+            "value": "Android se detuvo por un error del núcleo."
           }
         },
         "ja" : {
@@ -513,7 +513,7 @@
         "es" : {
           "stringUnit": {
             "state": "translated",
-            "value": "Android paró inesperadamente."
+            "value": "Android se detuvo inesperadamente."
           }
         },
         "ja" : {
@@ -542,7 +542,7 @@
         "es" : {
           "stringUnit": {
             "state": "translated",
-            "value": "Android se detuvo con el pánico del núcleo."
+            "value": "Android se detuvo por un fallo crítico del núcleo."
           }
         },
         "ja" : {
@@ -571,7 +571,7 @@
         "es" : {
           "stringUnit": {
             "state": "translated",
-            "value": "Android se detuvo con el pánico del núcleo: %@."
+            "value": "Android se detuvo por un fallo crítico del núcleo: %@."
           }
         },
         "ja" : {
@@ -600,7 +600,7 @@
         "es" : {
           "stringUnit": {
             "state": "translated",
-            "value": "Android usó casi toda la memoria iOS permite. Un tamaño más pequeño es más seguro."
+            "value": "Android usó casi toda la memoria que permite iOS. Asignarle menos memoria es más seguro."
           }
         },
         "ja" : {
@@ -629,7 +629,7 @@
         "es" : {
           "stringUnit": {
             "state": "translated",
-            "value": "El núcleo de Android se estrelló"
+            "value": "El núcleo de Android se cerró inesperadamente"
           }
         },
         "ja" : {
@@ -658,7 +658,7 @@
         "es" : {
           "stringUnit": {
             "state": "translated",
-            "value": "El núcleo de Android terminó Andarium."
+            "value": "El núcleo de Android cerró Andarium."
           }
         },
         "ja" : {
@@ -687,7 +687,7 @@
         "es" : {
           "stringUnit": {
             "state": "translated",
-            "value": "El núcleo de Android pánico"
+            "value": "Fallo crítico del núcleo de Android"
           }
         },
         "ja" : {
@@ -716,7 +716,7 @@
         "es" : {
           "stringUnit": {
             "state": "translated",
-            "value": "La memoria de Android no puede ser restaurada, por lo que comienza de nuevo de la bota."
+            "value": "No se pudo restaurar la memoria de Android, así que Android volverá a iniciarse."
           }
         },
         "ja" : {
@@ -802,7 +802,7 @@
         "es" : {
           "stringUnit": {
             "state": "translated",
-            "value": "Se encuentra en Ajustes mientras que la máquina virtual funciona"
+            "value": "Disponible en Configuración mientras se ejecuta la máquina virtual"
           }
         },
         "ja" : {
@@ -888,7 +888,7 @@
         "es" : {
           "stringUnit": {
             "state": "translated",
-            "value": "Si una aplicación se ve rota, swipe it away in Recents y open it again."
+            "value": "Si una app se muestra mal, ciérrala desde la vista de apps recientes de Android y vuelve a abrirla."
           }
         },
         "ja" : {
@@ -1014,7 +1014,7 @@
         "es" : {
           "stringUnit": {
             "state": "translated",
-            "value": "iOS puede cerrar Andarium. Recuerdo inferior a %@ o menos con Editar bajo la máquina Virtual."
+            "value": "iOS puede cerrar Andarium. Reduce la memoria a %@ o menos en Máquina virtual › Editar."
           }
         },
         "ja" : {
@@ -1100,7 +1100,7 @@
         "es" : {
           "stringUnit": {
             "state": "translated",
-            "value": "No podía tomar toda la pantalla esta vez. reiniciar Android para probar de nuevo."
+            "value": "Esta vez, Android no pudo ocupar toda la pantalla. Reinícialo y vuelve a intentarlo."
           }
         },
         "ja" : {
@@ -1185,7 +1185,7 @@
         "es" : {
           "stringUnit": {
             "state": "translated",
-            "value": "Sus datos necesitan un nuevo Andarium. Borrar la máquina virtual para empezar de nuevo con esta."
+            "value": "Los datos requieren una versión más reciente de Andarium. Borra la máquina virtual para empezar de nuevo con esta versión."
           }
         },
         "ja" : {
@@ -1213,7 +1213,7 @@
         "es" : {
           "stringUnit": {
             "state": "translated",
-            "value": "Sus archivos no coinciden con esta versión de la aplicación. Borrar la máquina virtual para empezar de nuevo."
+            "value": "Los archivos de la máquina virtual no coinciden con esta versión de Andarium. Borra la máquina virtual para empezar de nuevo."
           }
         },
         "ja" : {
@@ -1334,7 +1334,7 @@
         "es" : {
           "stringUnit": {
             "state": "translated",
-            "value": "Las partes pueden sentarse debajo de las esquinas o la barra inferior. reiniciar Android para intentarlo de nuevo."
+            "value": "Las esquinas o la barra inferior pueden tapar parte de la pantalla de Android. Reinicia Android y vuelve a intentarlo."
           }
         },
         "ja" : {
@@ -1426,7 +1426,7 @@
         "es" : {
           "stringUnit": {
             "state": "translated",
-            "value": "La máquina virtual no puede comenzar desde %@: su nombre tiene un espacio, coma, colon o marca de citas."
+            "value": "La máquina virtual no puede iniciarse desde %@: el nombre contiene un espacio, una coma, dos puntos o comillas."
           }
         },
         "ja" : {
@@ -1575,7 +1575,7 @@
         "es" : {
           "stringUnit": {
             "state": "translated",
-            "value": "No hay aplicación en este archivo. Elija un archivo .apk, .apks, .xapk o .apkm."
+            "value": "Este archivo no contiene una aplicación. Elige un archivo .apk, .apks, .xapk o .apkm."
           }
         },
         "ja" : {
@@ -1603,7 +1603,7 @@
         "es" : {
           "stringUnit": {
             "state": "translated",
-            "value": "Esta aplicación no está hecha para procesadores ARM. Elija una versión ARM de ella."
+            "value": "Esta versión de la aplicación no es compatible con procesadores ARM. Elige una versión para ARM."
           }
         },
         "ja" : {
@@ -1631,7 +1631,7 @@
         "es" : {
           "stringUnit": {
             "state": "translated",
-            "value": "Este paquete es sólo para la publicación. Elija un archivo .apk, .apks, .xapk o .apkm."
+            "value": "Este paquete solo sirve para publicar la aplicación. Elige un archivo .apk, .apks, .xapk o .apkm."
           }
         },
         "ja" : {
@@ -1659,7 +1659,7 @@
         "es" : {
           "stringUnit": {
             "state": "translated",
-            "value": "Esta copia de Andarium no lleva un sistema."
+            "value": "Esta copia de Andarium no incluye una imagen del sistema."
           }
         },
         "ja" : {
@@ -1688,7 +1688,7 @@
         "es" : {
           "stringUnit": {
             "state": "translated",
-            "value": "Este dispositivo no tiene espacio para la máquina virtual sin ella. Habilitar necesita una cuenta de Apple Developer pagada."
+            "value": "Sin esta capacidad, el dispositivo no puede asignar el espacio de direcciones que necesita la máquina virtual. Para activarla, necesitas una cuenta de pago del Apple Developer Program."
           }
         },
         "ja" : {
@@ -1716,7 +1716,7 @@
         "es" : {
           "stringUnit": {
             "state": "translated",
-            "value": "Este archivo está dañado o encriptado. Descárguelo de nuevo o elija otro."
+            "value": "Este archivo está dañado o cifrado. Descárgalo de nuevo o elige otro."
           }
         },
         "ja" : {
@@ -1744,7 +1744,7 @@
         "es" : {
           "stringUnit": {
             "state": "translated",
-            "value": "Este archivo está dañado o sus partes no coinciden. Descárguelo de nuevo o elija otro."
+            "value": "El archivo está dañado o sus componentes no coinciden. Descárgalo de nuevo o elige otro."
           }
         },
         "ja" : {
@@ -1772,7 +1772,7 @@
         "es" : {
           "stringUnit": {
             "state": "translated",
-            "value": "Este archivo está encriptado. Elija uno que no lo es."
+            "value": "Este archivo está cifrado. Elige uno sin cifrar."
           }
         },
         "ja" : {
@@ -1800,7 +1800,7 @@
         "es" : {
           "stringUnit": {
             "state": "translated",
-            "value": "Esto no es una aplicación. Elija un archivo que termina en .apk, .apks, .xapk o .apkm."
+            "value": "Este archivo no es una aplicación. Elige uno con extensión .apk, .apks, .xapk o .apkm."
           }
         },
         "ja" : {
@@ -1828,7 +1828,7 @@
         "es" : {
           "stringUnit": {
             "state": "translated",
-            "value": "Esta máquina virtual no puede empezar"
+            "value": "No se puede iniciar esta máquina virtual"
           }
         },
         "ja" : {
@@ -1914,7 +1914,7 @@
         "es" : {
           "stringUnit": {
             "state": "translated",
-            "value": "La memoria de la máquina virtual es alta"
+            "value": "La máquina virtual tiene demasiada memoria asignada"
           }
         },
         "ja" : {
