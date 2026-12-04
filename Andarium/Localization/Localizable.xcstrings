@@ -8506,7 +8506,7 @@
         "es" : {
           "stringUnit": {
             "state": "translated",
-            "value": "La última funcionó con un nuevo Andarium. Instalar una versión más nueva, restaurar una instantánea más antigua, o borrar la máquina virtual para empezar de nuevo."
+            "value": "La última vez, la máquina virtual se ejecutó con una versión más reciente de Andarium. Instala una versión más reciente, restaura una instantánea anterior o borra la máquina virtual para empezar de nuevo."
           }
         },
         "ja" : {
@@ -16274,7 +16274,7 @@
         "es" : {
           "stringUnit": {
             "state": "translated",
-            "value": "La instantánea no podría ser renombrada"
+            "value": "No se pudo cambiar el nombre de la instantánea"
           }
         },
         "ja" : {
@@ -17678,7 +17678,7 @@
         "es" : {
           "stringUnit": {
             "state": "translated",
-            "value": "Este dispositivo se pone más caliente, la batería se drena más rápido, y iOS puede cerrar Andarium."
+            "value": "El dispositivo se calienta más, la batería se agota antes e iOS puede cerrar Andarium."
           }
         },
         "ja" : {

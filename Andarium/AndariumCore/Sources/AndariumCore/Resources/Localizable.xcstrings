@@ -82,7 +82,7 @@
         "es" : {
           "stringUnit": {
             "state": "translated",
-            "value": "Arriba de %@, los juegos pueden salir de la memoria gráfica."
+            "value": "Por encima de %@, los juegos pueden quedarse sin memoria gráfica."
           }
         },
         "ja" : {
@@ -111,7 +111,7 @@
         "es" : {
           "stringUnit": {
             "state": "translated",
-            "value": "Andarium estrellado"
+            "value": "Andarium se cerró inesperadamente"
           }
         },
         "ja" : {
@@ -985,7 +985,7 @@
         "es" : {
           "stringUnit": {
             "state": "translated",
-            "value": "iOS es probable que cierre Andarium por encima de %@."
+            "value": "Es probable que iOS cierre Andarium por encima de %@."
           }
         },
         "ja" : {
@@ -1128,7 +1128,7 @@
         "es" : {
           "stringUnit": {
             "state": "translated",
-            "value": "La última funcionó con un nuevo Andarium. Instalar una versión más nueva, o borrar la máquina virtual para empezar de nuevo."
+            "value": "La última vez, la máquina virtual se ejecutó con una versión más reciente de Andarium. Instala una versión más reciente o borra la máquina virtual para empezar de nuevo."
           }
         },
         "ja" : {

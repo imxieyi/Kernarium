@@ -94,7 +94,7 @@
         "es" : {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ · %@. Algunos servicios de correo rechazan correo sobre 20 MiB."
+            "value": "%@ · %@. Algunos servicios de correo rechazan mensajes de más de 20 MiB."
           }
         },
         "ja" : {
@@ -2820,7 +2820,7 @@
         "es" : {
           "stringUnit": {
             "state": "translated",
-            "value": "Pulse las teclas laterales, luego Ajustes › Enviar comentarios, y adjuntar un informe de error."
+            "value": "Toca los botones laterales, abre Configuración › Enviar comentarios y adjunta un informe de errores."
           }
         },
         "ja" : {
@@ -3139,7 +3139,7 @@
         "es" : {
           "stringUnit": {
             "state": "translated",
-            "value": "Este informe de fallo no se puede leer. Puede ser dañado o cortado corto."
+            "value": "No se puede leer este informe de errores. Puede estar dañado o incompleto."
           }
         },
         "ja" : {
