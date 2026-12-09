@@ -108,8 +108,8 @@ final class DeliverPdu {
             }
             return;
         }
-        // Alphanumeric: letters, digits and space have the same code in the
-        // GSM default alphabet as in ASCII.
+        // Alphanumeric: letters, digits, space and period have the same code in
+        // the GSM default alphabet as in ASCII.
         final byte[] packed = pack(sender);
         out.write((sender.length() * 7 + 3) / 4); // useful semi-octets
         out.write(0xd0);

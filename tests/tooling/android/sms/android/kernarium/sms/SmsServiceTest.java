@@ -267,12 +267,12 @@ public final class SmsServiceTest {
     private static void parserRules() {
         final String[] senders = {
             "+15551234567", "12345", "1", "+1", "12345678901234567890", "+12345678901234567890", "Bank", "My Bank 24",
-            "ElevenChars", "A B", "12 34", " x",
+            "B.Pasargad", "B.1234", "a.b", "ElevenChars", "A B", "12 34", " x",
         };
         for (String sender : senders) check(accepts(sender, "hi"), "accepted sender <" + sender + ">");
         final String[] notSenders = {
             "", " ", "           ", "+", "123456789012345678901", "+123456789012345678901", "TwelveChars!", "Twelve Chars",
-            "B\u00E4nk", "a-b", "+12 34", "a.b", "\u0661\u0662", "Bank\n",
+            "B.Pasargad12", "B\u00E4nk", "a-b", "+12 34", "\u0661\u0662", "Bank\n",
         };
         for (String sender : notSenders) check(!accepts(sender, "hi"), "refused sender <" + sender + ">");
         final String[] texts = {
@@ -381,7 +381,7 @@ public final class SmsServiceTest {
 
     private static void fields() {
         final String[] senders = {"+15551234567", "15551234567", "1", "+12", "12345678901234567890", "+98912123456",
-            "Bank", "My Bank 24", "A", "ElevenChars", "0"};
+            "Bank", "My Bank 24", "B.Pasargad", "B.1234", "A", "ElevenChars", "0"};
         for (String sender : senders) {
             for (String text : new String[] {"Hi", "a".repeat(100)}) {
                 final byte[][] pdus = DeliverPdu.encode(sender, text, NOW, ZONE, 7);

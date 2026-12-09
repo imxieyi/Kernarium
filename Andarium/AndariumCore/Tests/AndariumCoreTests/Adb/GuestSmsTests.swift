@@ -21,7 +21,11 @@ struct GuestSmsTests {
         #expect(GuestSms.sender("+98 (912) 123-4567") == "+989121234567")
         #expect(GuestSms.sender("12345") == "12345")
         #expect(GuestSms.sender(" My Bank ") == "My Bank")
+        #expect(GuestSms.sender("B.Pasargad") == "B.Pasargad")
+        #expect(GuestSms.sender(" B.Pasargad ") == "B.Pasargad")
+        #expect(GuestSms.sender("B.1234") == "B.1234")
         #expect(GuestSms.sender("Twelve Chars") == nil)
+        #expect(GuestSms.sender("B.Pasargad12") == nil)
         #expect(GuestSms.sender("Bänk") == nil)
         #expect(GuestSms.sender("+123456789012345678901") == nil)
         #expect(GuestSms.sender("") == nil)
@@ -58,8 +62,9 @@ struct GuestSmsTests {
         // Full-width digits and plus.
         #expect(GuestSms.sender("\u{FF0B}\u{FF18}\u{FF16}\u{FF11}\u{FF12}\u{FF13}\u{FF14}") == "+861234")
         #expect(GuestSms.sender("\u{FF11}\u{FF12}\u{FF13}") == "123")
-        // Full-width letters are the plain letters.
+        // Full-width letters and periods are the plain letters and periods.
         #expect(GuestSms.sender("\u{FF22}ank") == "Bank")
+        #expect(GuestSms.sender("\u{FF22}\u{FF0E}Pasargad") == "B.Pasargad")
         // A name keeps its plain letters and its single spaces; the marks around it go.
         #expect(GuestSms.sender("\u{200F}My\u{00A0}Bank\u{200E}") == "My Bank")
         // What no rule makes plain stays refused.
@@ -116,11 +121,13 @@ struct GuestSmsTests {
         #expect(GuestSms.senderRefusal("+") == .senderCharacters)
         #expect(GuestSms.senderRefusal("12+34") == .senderCharacters)
         #expect(GuestSms.senderRefusal("Twelve Chars") == .senderLongName)
+        #expect(GuestSms.senderRefusal("B.Pasargad12") == .senderLongName)
         #expect(GuestSms.senderRefusal("123456789012 name") == .senderLongName)
         #expect(GuestSms.senderRefusal(String(repeating: "1", count: 21)) == .senderLongNumber)
         #expect(GuestSms.senderRefusal("+" + String(repeating: "1", count: 21)) == .senderLongNumber)
         #expect(GuestSms.senderRefusal("1234 5678 9012 3456 7890 1") == .senderLongNumber)
         #expect(GuestSms.senderRefusal("Bank") == nil)
+        #expect(GuestSms.senderRefusal("B.Pasargad") == nil)
         #expect(GuestSms.senderRefusal("+1 (555) 010-0100") == nil)
         #expect(GuestSms.textRefusal("") == .noText)
         #expect(GuestSms.textRefusal("hi") == nil)

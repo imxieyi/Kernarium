@@ -1157,6 +1157,22 @@ struct TextMessageTests {
         #expect(await eventually { rig.state.progress == .sent })
     }
 
+    @Test func aSenderNameWithAPeriodIsAcceptedAndRemembered() async throws {
+        let rig = try rig()
+        defer { rig.cleanUp() }
+        let model = rig.model
+        model.openTextMessage()
+        model.setTextMessageSender("B.Pasargad")
+        model.setTextMessageText("two")
+        #expect(model.canSendTextMessage)
+        #expect(rig.state.status(availability: .ready) == nil)
+        model.sendTextMessage()
+        #expect(rig.memory.sender == "B.Pasargad")
+        #expect(await eventually { rig.answers.pending == 1 })
+        rig.answers.release(.handedOver(1))
+        #expect(await eventually { rig.state.progress == .sent })
+    }
+
     // MARK: What is refused, and how it is said
 
     @Test func eachRefusalHasItsOwnWordsAndSendsNothing() async throws {

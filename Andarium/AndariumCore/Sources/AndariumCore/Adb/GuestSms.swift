@@ -27,9 +27,9 @@ public enum GuestSms {
         /// The sender is empty.
         case noSender
         /// The sender is neither a number nor a name: it has a character that is not a digit, a plain letter
-        /// A to Z or a space.
+        /// A to Z, a space or a period.
         case senderCharacters
-        /// A name of letters, digits and spaces that is longer than a name can be.
+        /// A name of letters, digits, spaces and periods that is longer than a name can be.
         case senderLongName
         /// A number with more digits than a number can have.
         case senderLongNumber
@@ -77,12 +77,12 @@ public enum GuestSms {
         return limit.map { digits.count <= $0 } ?? true
     }
 
-    /// `text` is letters A to Z, digits and spaces, at most `limit` of them
-    /// when there is a limit.
+    /// `text` is letters A to Z, digits, spaces and periods, at most `limit` of
+    /// them when there is a limit.
     private static func isName(_ text: String, atMost limit: Int?) -> Bool {
         let scalars = text.unicodeScalars
         guard !scalars.isEmpty, scalars.allSatisfy({
-            ("A"..."Z").contains($0) || ("a"..."z").contains($0) || ("0"..."9").contains($0) || $0 == " "
+            ("A"..."Z").contains($0) || ("a"..."z").contains($0) || ("0"..."9").contains($0) || $0 == " " || $0 == "."
         }) else { return false }
         return limit.map { scalars.count <= $0 } ?? true
     }
@@ -90,8 +90,8 @@ public enum GuestSms {
     /// The sender as the guest takes it, once it is cleaned: a phone number of
     /// at most `maximumNumberDigits` digits, international with a leading +,
     /// with the spaces, dashes and brackets people type left out; or a name of
-    /// at most `maximumNameLength` letters, digits and spaces, as a network
-    /// sends a service's. nil for anything else.
+    /// at most `maximumNameLength` letters, digits, spaces and periods, as a
+    /// network sends a service's. nil for anything else.
     public static func sender(_ typed: String) -> String? {
         let trimmed = cleaned(typed).trimmingCharacters(in: .whitespaces)
         let digits = trimmed.filter { !" -().".contains($0) }

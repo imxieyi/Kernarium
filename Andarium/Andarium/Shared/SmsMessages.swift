@@ -22,7 +22,7 @@ nonisolated enum SmsMessages {
     static var senderPlaceholder: String { String(localized: "Number or name") }
     /// What a sender can be: VoiceOver reads it as the field's hint.
     static var senderHint: String {
-        String(localized: "A phone number, or a name of up to \(GuestSms.maximumNameLength) letters A\u{2013}Z, digits and spaces.")
+        String(localized: "A phone number, or a name of up to \(GuestSms.maximumNameLength) letters A\u{2013}Z, digits, spaces and periods.")
     }
     /// The message box's label for VoiceOver.
     static var message: String { String(localized: "Message") }
@@ -33,7 +33,7 @@ nonisolated enum SmsMessages {
     // MARK: What is wrong
 
     static var senderEmpty: String { String(localized: "Enter who the message is from.") }
-    static var senderCharacters: String { String(localized: "A name can use only letters A\u{2013}Z, digits and spaces.") }
+    static var senderCharacters: String { String(localized: "A name can use only letters A\u{2013}Z, digits, spaces and periods.") }
     static var senderLongName: String {
         String(localized: "A name can have at most \(GuestSms.maximumNameLength) characters.")
     }
