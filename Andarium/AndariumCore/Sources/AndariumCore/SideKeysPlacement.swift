@@ -37,6 +37,18 @@ public enum ClosedKeysPlacement {
         let x = leading ? 0 : area.width - size.width
         return CGRect(x: x, y: centreY - size.height / 2, width: size.width, height: size.height)
     }
+
+    /// How wide the closed keys' VoiceOver element is on its edge.
+    public static let voiceOverStripWidth: CGFloat = 44
+
+    /// The closed keys' element while VoiceOver runs: their edge from the
+    /// clearance to the foot of the frame, so a finger sliding along the edge
+    /// finds them wherever they rest, even over Android's direct-touch display.
+    public static func voiceOverStrip(in area: CGSize, leading: Bool, clearance: CGFloat = 0) -> CGRect {
+        let top = min(max(0, clearance), area.height)
+        let width = min(voiceOverStripWidth, area.width)
+        return CGRect(x: leading ? 0 : area.width - width, y: top, width: width, height: area.height - top)
+    }
 }
 
 /// The open keys: Power and the volume rocker, and beside them Settings and

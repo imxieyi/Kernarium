@@ -19,7 +19,8 @@ struct GuestDisplayGeometry {
 /// reader in the guest takes them, and VoiceOver says nothing of them. The
 /// element is a child of the display, not the display itself, because
 /// VoiceOver passes touches on only to a child element. Activating the
-/// element, a VoiceOver double-tap, sends the guest no touch.
+/// display or the element, a VoiceOver double-tap, sends the guest no touch;
+/// the display as one element tells `GuestDisplayView.accessibilityActivated`.
 struct GuestDisplayAccessibility: Equatable {
     var label: String
     /// What the display says of the guest, as its value.
@@ -49,6 +50,9 @@ struct GuestDisplayView: UIViewControllerRepresentable {
     /// gone to the guest. An application that draws controls over the display
     /// uses it to put them away when a touch lands on the guest instead.
     var touchDidBegin: (@MainActor () -> Void)?
+    /// Told when VoiceOver activates the display while it is one element (not
+    /// a direct-touch area): an application puts away what it drew over it.
+    var accessibilityActivated: (@MainActor () -> Void)?
     /// The hardware keyboard and mouse. A display with one takes the keys the
     /// system delivers to it and the system pointer's hover, buttons and
     /// scroll; a display without leaves them to the system, as Kernarium's
@@ -72,6 +76,7 @@ struct GuestDisplayView: UIViewControllerRepresentable {
             : TextGuestMetalView(frame: .zero, device: device)
         view.viewDidLayout = viewDidLayout
         view.touchDidBegin = touchDidBegin
+        view.accessibilityActivated = accessibilityActivated
         view.contactDidChange = contactDidChange
         view.scale = scale
         view.isPaused = true
@@ -89,6 +94,7 @@ struct GuestDisplayView: UIViewControllerRepresentable {
     ) {
         let view = controller.metalView
         view.touchDidBegin = touchDidBegin
+        view.accessibilityActivated = accessibilityActivated
         view.contactDidChange = contactDidChange
         view.scale = scale
         view.hardwareInput = hardwareInput
@@ -196,6 +202,7 @@ class GuestMetalView: MTKView, UIGestureRecognizerDelegate, UIPointerInteraction
         GuestDisplayGeometry
     ) -> Void)?
     var touchDidBegin: (@MainActor () -> Void)?
+    var accessibilityActivated: (@MainActor () -> Void)?
     var contactDidChange: (@MainActor (_ slot: Int, _ pressed: Bool) -> Void)?
     var scale = GuestDisplayScale.points
     @objc private(set) var umlGuestResizeInProgress = false
@@ -374,7 +381,9 @@ class GuestMetalView: MTKView, UIGestureRecognizerDelegate, UIPointerInteraction
     /// A VoiceOver activation of the display is no touch: the default would tap
     /// the guest at the element's activation point.
     override func accessibilityActivate() -> Bool {
-        isAccessibilityElement ? true : super.accessibilityActivate()
+        guard isAccessibilityElement else { return super.accessibilityActivate() }
+        accessibilityActivated?()
+        return true
     }
 
     func setKeyboardVisible(_ visible: Bool) {

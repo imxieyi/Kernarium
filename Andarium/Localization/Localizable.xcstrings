@@ -4180,6 +4180,28 @@
         }
       }
     },
+    "Closes the side keys." : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "サイドキーを閉じます。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "关闭侧边按键。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "關閉側邊按鍵。"
+          }
+        }
+      }
+    },
     "Copied" : {
       "localizations" : {
         "ja" : {
@@ -14190,46 +14212,46 @@
         }
       }
     },
-    "To come back to VoiceOver, touch the side keys on the left edge." : {
+    "To come back to VoiceOver, touch the left edge of the screen." : {
       "localizations" : {
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "VoiceOverに戻るには、画面の左端にあるサイドキーに触れてください。"
+            "value" : "VoiceOverに戻るには、画面の左端に触れてください。"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "要回到旁白，请触摸屏幕左侧边缘的侧边按键。"
+            "value" : "要回到旁白，请触摸屏幕左侧边缘。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "若要回到旁白，請觸碰螢幕左側邊緣的側邊按鍵。"
+            "value" : "若要回到旁白，請觸碰螢幕左側邊緣。"
           }
         }
       }
     },
-    "To come back to VoiceOver, touch the side keys on the right edge." : {
+    "To come back to VoiceOver, touch the right edge of the screen." : {
       "localizations" : {
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "VoiceOverに戻るには、画面の右端にあるサイドキーに触れてください。"
+            "value" : "VoiceOverに戻るには、画面の右端に触れてください。"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "要回到旁白，请触摸屏幕右侧边缘的侧边按键。"
+            "value" : "要回到旁白，请触摸屏幕右侧边缘。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "若要回到旁白，請觸碰螢幕右側邊緣的側邊按鍵。"
+            "value" : "若要回到旁白，請觸碰螢幕右側邊緣。"
           }
         }
       }

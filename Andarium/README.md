@@ -1532,11 +1532,17 @@ channel reads at most once
   touch), and it goes with the closed keys when they open or the session ends.
 - **VoiceOver.** A new screen, the start of a run and how an operation ended
   are announced (`VoiceOver`), the busy and low-space screens are modal, and the
-  closed side keys carry actions that move them. Android's display is one
-  element (`GuestDisplayAccessibility`) whose value is Android's screen reader's
-  state and whose activation sends Android no touch; while the screen reader is
-  on the display is a container of one direct-touch element, so touches reach
-  Android and it speaks instead of VoiceOver, with no rotor setting needed
+  closed side keys carry actions that move them. Under VoiceOver the closed
+  keys on an edge are that whole edge, 44 points wide below the keys'
+  clearance (`ClosedKeysPlacement.voiceOverStrip`), so a finger sliding along
+  it finds them. Android's display is one element (`GuestDisplayAccessibility`)
+  whose value is Android's screen reader's state and whose activation sends
+  Android no touch and closes the open side keys; while the screen reader is
+  on and nothing of Andarium's is open over Android (the open keys, Settings,
+  the text message bar, a card, a sheet, an alert, a busy or paused screen:
+  `AppModel.nothingOverDisplay`) the display is a container of one
+  direct-touch element, so touches reach Android and it speaks instead of
+  VoiceOver, with no rotor setting needed
   ([Android's screen reader](#android-operations)). The sentence of a run's
   start is announced at high priority, which VoiceOver's own speech of the
   element its cursor lands on after the screen change does not cut off; the
@@ -1941,8 +1947,9 @@ is on. `AndariumCore/Adb` speaks the protocol.
   and, while VoiceOver runs, every few seconds. While VoiceOver runs and the
   screen reader is off, a card over Android says that VoiceOver cannot read
   Android's screen, that the screen reader can and how to come back (touch the
-  side keys, on the edge they are on: the keys report their side as they move;
-  open, or in the cover's column or the deck, they name no edge), and
+  edge the side keys are on: the keys report their side as they move; open,
+  or in the cover's column or the deck, they name no edge and the words say
+  the side keys), and
   asks; nothing turns the screen reader on but the person's own action, and
   turning it off, in Settings or in Android, ends the asking for the run.
   Turning it on says so with the way back, and so does the first read of a run

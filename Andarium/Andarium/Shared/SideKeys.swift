@@ -16,9 +16,10 @@ struct SideKeyActions {
     var settings: () -> Void
 }
 
-/// Where VoiceOver goes as the keys open and close.
+/// Where VoiceOver goes as the keys open and close: the closed keys are the
+/// glass, or under VoiceOver their edge strip.
 enum SideKeyFocus: Hashable {
-    case closed, power
+    case closed, edge, power
 }
 
 /// The screen edge the closed side keys are on. The words that tell a person
@@ -207,11 +208,13 @@ struct SideKeysOverlay: View {
                 }
                 .accessibilityAction(.escape) {
                     setOpen(false)
-                    focus = .closed
+                    focus = voiceOver ? .edge : .closed
                 }
                 .position(x: group.midX, y: group.midY)
             } else {
-                ClosedKeys(space: keysSpace, leading: leading, opacity: closedOpacity)
+                // Under VoiceOver the edge strip is the keys' element, not the
+                // glass itself (`voiceOverStrip`).
+                ClosedKeys(space: keysSpace, leading: leading, opacity: closedOpacity, accessible: !voiceOver)
                     .task(id: Wait(wake: wake, held: fade.keepsKeysOpaque)) {
                         if idle { withAnimation(.easeOut(duration: 0.15)) { idle = false } }
                         guard !fade.keepsKeysOpaque else { return }
@@ -242,8 +245,26 @@ struct SideKeysOverlay: View {
                     .position(x: closed.midX, y: closed.midY)
                     .gesture(dragKeys(size: size))
                     .onTapGesture { setOpen(true) }
+                if voiceOver { voiceOverStrip(in: size) }
             }
         }
+    }
+
+    /// The closed keys as VoiceOver finds them: their whole edge, the
+    /// clearance aside (`ClosedKeysPlacement.voiceOverStrip`), so a person need
+    /// not hit the slim glass. It lies over Android's display and takes
+    /// VoiceOver's touches there while the display passes the rest to Android.
+    /// It draws nothing and takes no ordinary touch.
+    private func voiceOverStrip(in size: CGSize) -> some View {
+        let strip = ClosedKeysPlacement.voiceOverStrip(in: size, leading: leading, clearance: clearance)
+        return Color.clear
+            .frame(width: strip.width, height: strip.height)
+            .accessibilityElement()
+            .closedKeysAccessibility()
+            .accessibilityFocused($focus, equals: .edge)
+            .accessibilityAction { setOpen(true) }
+            .accessibilityActions { closedKeysActions(in: size) }
+            .position(x: strip.midX, y: strip.midY)
     }
 
     /// What VoiceOver can do with the closed keys besides opening them: move
@@ -367,6 +388,9 @@ struct ClosedKeys: View {
     /// How much of the keys shows ("Side keys opacity when idle"). Only what
     /// is drawn fades: the keys take their touches where they are.
     var opacity: Double = 1
+    /// Whether the keys are their own accessibility element; under VoiceOver
+    /// the overlay's edge strip is it instead.
+    var accessible = true
 
     var body: some View {
         VStack(spacing: 6) {
@@ -382,10 +406,8 @@ struct ClosedKeys: View {
             alignment: leading ? .leading : .trailing)
         .contentShape(Rectangle())
         .accessibilityElement()
-        .accessibilityLabel("Side keys")
-        .accessibilityHint("Opens Power, volume, Back, Home and Settings")
-        .accessibilityAddTraits(.isButton)
-        .accessibilityIdentifier("side-keys")
+        .closedKeysAccessibility()
+        .accessibilityHidden(!accessible)
     }
 
     private func key(height: CGFloat) -> some View {
@@ -394,6 +416,16 @@ struct ClosedKeys: View {
             .frame(width: 9, height: height)
             .glassEffect(.regular, in: .capsule)
             .shadow(color: .black.opacity(0.35), radius: 3, x: leading ? 1 : -1)
+    }
+}
+
+extension View {
+    /// What the closed keys are to VoiceOver, on the glass or on the edge strip.
+    fileprivate func closedKeysAccessibility() -> some View {
+        accessibilityLabel("Side keys")
+            .accessibilityHint("Opens Power, volume, Back, Home and Settings")
+            .accessibilityAddTraits(.isButton)
+            .accessibilityIdentifier("side-keys")
     }
 }
 
