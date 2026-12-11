@@ -205,11 +205,14 @@ struct SessionSettingsSheet: View {
 
     // MARK: Accessibility
 
-    /// TalkBack, Android's screen reader, and Android's own Accessibility
-    /// page. The switch follows what Android reports, read while Settings is
-    /// open (`AppModel.watchSettings`), and the line under it says every state
-    /// the switch cannot: not read yet, no answer, no screen reader in the
-    /// image, a change under way or failed, a transfer that holds the channel.
+    /// Android's screen reader, and Android's own Accessibility page. The
+    /// switch follows what Android reports, read while Settings is open
+    /// (`AppModel.watchSettings`); under it is the reader it turns on or the
+    /// one that runs, by name, or the line that says every state the switch
+    /// cannot: not read yet, no answer, no screen reader in the image, a
+    /// reader only Android's settings can turn off, a change under way or
+    /// failed, a transfer that holds the channel. Where the guest has more
+    /// than one reader, a choice says which the switch turns on.
     private func accessibility(_ session: SessionState) -> some View {
         let reader = session.reader
         let row = model.screenReaderRow
@@ -224,6 +227,11 @@ struct SessionSettingsSheet: View {
                             Text(line)
                                 .font(.footnote)
                                 .foregroundStyle(row.isFailure ? Color.red : Color.secondary)
+                        } else if let reader = model.screenReaderShownName {
+                            Text(reader)
+                                .font(.footnote)
+                                .foregroundStyle(.secondary)
+                                .accessibilityIdentifier("settings-talkback-reader")
                         }
                         if case .failed(_, let reason) = row {
                             Text(reason)
@@ -235,6 +243,19 @@ struct SessionSettingsSheet: View {
             }
             .disabled(!model.screenReaderCanChange)
             .accessibilityIdentifier("settings-talkback")
+            if model.screenReaderChoices.count > 1, let state = reader.state {
+                let shown: String = {
+                    if case .service(let running)? = state.activeReader { return running }
+                    return model.screenReaderToTurnOn(in: state) ?? model.screenReaderChoices[0]
+                }()
+                Picker(ScreenReaderWords.choice, selection: Binding(get: { shown }, set: { model.chooseScreenReader($0) })) {
+                    ForEach(model.screenReaderChoices, id: \.self) { service in
+                        Text(model.screenReaderName(service)).tag(service)
+                    }
+                }
+                .disabled(!model.screenReaderCanChange)
+                .accessibilityIdentifier("settings-screen-reader-choice")
+            }
             if row.offersTryAgain {
                 Button(ScreenReaderWords.tryAgain) {
                     switch row {
@@ -262,7 +283,8 @@ struct SessionSettingsSheet: View {
         } header: {
             Text(ScreenReaderWords.section)
         } footer: {
-            Text(unavailable ? ScreenReaderWords.footerUnavailable : ScreenReaderWords.footer)
+            Text(unavailable ? ScreenReaderWords.footerUnavailable
+                : ScreenReaderWords.sentences(ScreenReaderWords.footer, ScreenReaderWords.footerAnother))
         }
         .id("accessibility")
     }

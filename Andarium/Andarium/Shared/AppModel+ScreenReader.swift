@@ -10,8 +10,8 @@ import UIKit
 protocol ScreenReaderStandIn: AnyObject {
     /// The mock holds the adb channel, as a file transfer does.
     var holdsChannel: Bool { get }
-    func read() async -> ScreenReaderState?
-    func change(_ on: Bool, from state: ScreenReaderState) async throws -> ScreenReaderState
+    func read(readers: [String]) async -> ScreenReaderState?
+    func change(_ on: Bool, service: String, from state: ScreenReaderState) async throws -> ScreenReaderState
 }
 
 /// Android's screen reader in the session (`ScreenReaderSession`). Every
@@ -40,6 +40,57 @@ extension AppModel {
         offersScreenReader && spacePause == nil && session.reader.canChange(channelBusy: screenReaderChannelBusy)
     }
 
+    // MARK: Which reader
+
+    /// The readers other than TalkBack the guest has had on, which every read
+    /// and change asks about.
+    var learnedScreenReaders: [String] { guest?.screenReaders.map(\.service) ?? [] }
+
+    /// The reader the switch and the card turn on: the guest's choice where
+    /// Android still has it, else TalkBack, else the first reader it has.
+    func screenReaderToTurnOn(in state: ScreenReaderState) -> String? {
+        if let chosen = guest?.screenReader, state.installedReaders.contains(chosen) { return chosen }
+        return state.installedService ?? state.installedReaders.first
+    }
+
+    /// The name of a reader as a person reads it: TalkBack's, or the app's
+    /// name Android gave, else its package.
+    func screenReaderName(_ service: String) -> String {
+        if ScreenReader.services.contains(service) { return ScreenReaderWords.talkBack }
+        return guest?.screenReaders.first { $0.service == service }?.label ?? ScreenReader.package(of: service)
+    }
+
+    /// The name of the reader the switch turns on, or the one that runs; nil
+    /// before Android has been read.
+    var screenReaderShownName: String? {
+        guard let state = session.reader.state else { return nil }
+        if case .service(let running)? = state.activeReader { return screenReaderName(running) }
+        return screenReaderToTurnOn(in: state).map(screenReaderName)
+    }
+
+    /// The readers Settings offers to choose from: the guest's TalkBack and
+    /// the learned readers it still has.
+    var screenReaderChoices: [String] { session.reader.state?.installedReaders ?? [] }
+
+    /// What a read or a change found: the reader that runs becomes the one the
+    /// switch turns on, a reader not known before is learned with its app's
+    /// name, and a learned reader whose app is gone is forgotten.
+    func noteScreenReader(_ state: ScreenReaderState) {
+        guard var guest else { return }
+        let before = guest
+        guest.forgetScreenReaders(asked: state.learnedReaders, installed: state.installedReaders)
+        if case .service(let running)? = state.activeReader {
+            guest.noteScreenReader(running, talkBack: state.installedService, label: appLabel(of: running))
+        }
+        guest.labelScreenReaders(appLabel(of:))
+        if guest != before { self.guest = guest }
+    }
+
+    private func appLabel(of service: String) -> String? {
+        let package = ScreenReader.package(of: service)
+        return androidApps.apps.first { $0.component.packageName == package }?.label
+    }
+
     // MARK: Reading
 
     /// Reads Android's state, so the switch and the display show what Android's
@@ -53,13 +104,17 @@ extension AppModel {
         guard reader.changing == nil else { return }
         let ticket = reader.beginRead()
         let answer: ScreenReaderState?
+        let readers = learnedScreenReaders
         if let driver {
-            answer = await driver.readScreenReader()
+            answer = await driver.readScreenReader(readers: readers)
         } else {
-            answer = await screenReaderStandIn?.read()
+            answer = await screenReaderStandIn?.read(readers: readers)
         }
         guard session === current, offersScreenReader else { return }
-        if reader.apply(read: answer, ticket) { evaluateScreenReaderCard() }
+        if reader.apply(read: answer, ticket) {
+            if let answer { noteScreenReader(answer) }
+            evaluateScreenReaderCard()
+        }
     }
 
     /// A read for `current`, begun as the session's own operation: it does not
@@ -114,18 +169,43 @@ extension AppModel {
     // MARK: Changing
 
     /// Turns the screen reader on or off, and VoiceOver says how it ended. The
-    /// service to add comes from the last read; the list it joins is read in
-    /// the same command that writes it.
+    /// reader to turn on is the guest's (`screenReaderToTurnOn`), the one to
+    /// turn off the one that runs, both from the last read; the list it joins
+    /// is read in the same command that writes it.
     func setScreenReader(_ on: Bool) {
         guard offersScreenReader, spacePause == nil, !screenReaderChannelBusy else { return }
         let current = session
-        let reader = current.reader
-        guard let state = reader.state, state.isInstalled else {
+        guard let state = current.reader.state, state.isInstalled else {
             refreshScreenReaderSoon(in: current)
             return
         }
-        guard state.isOn != on, reader.beginChange(turningOn: on) else { return }
-        let service = state.installedService ?? ScreenReader.services[0]
+        guard state.isOn != on else { return }
+        if on {
+            guard let service = screenReaderToTurnOn(in: state) else { return }
+            changeScreenReader(turningOn: true, service: service, from: state)
+        } else {
+            // A reader no service names is turned off in Android's settings.
+            guard case .service(let running)? = state.activeReader else { return }
+            changeScreenReader(turningOn: false, service: running, from: state)
+        }
+    }
+
+    /// The reader Settings' choice names becomes the one the switch turns on;
+    /// where another reader runs, it takes that one's place now.
+    func chooseScreenReader(_ service: String) {
+        guard offersScreenReader, var guest, let state = session.reader.state,
+              state.installedReaders.contains(service) else { return }
+        guest.screenReader = service == state.installedService ? nil : service
+        if guest != self.guest { self.guest = guest }
+        guard state.isOn, !state.runs(service), !screenReaderChannelBusy, spacePause == nil else { return }
+        changeScreenReader(turningOn: true, service: service, from: state)
+    }
+
+    private func changeScreenReader(turningOn on: Bool, service: String, from state: ScreenReaderState) {
+        let current = session
+        let reader = current.reader
+        guard reader.beginChange(turningOn: on) else { return }
+        let readers = learnedScreenReaders
         let driver = driver
         let standIn = screenReaderStandIn
         // The operation belongs to this session: it asks nothing of Android
@@ -136,9 +216,9 @@ extension AppModel {
             do {
                 let after: ScreenReaderState
                 if let driver {
-                    after = try await driver.changeScreenReader(on, service: service)
+                    after = try await driver.changeScreenReader(on, service: service, readers: readers).changed
                 } else if let standIn {
-                    after = try await standIn.change(on, from: state)
+                    after = try await standIn.change(on, service: service, from: state).changed
                 } else {
                     throw AdbFailure(.io(EIO), activity: .screenReader)
                 }
@@ -146,12 +226,14 @@ extension AppModel {
                 // Android shows what was asked, its list and its switch in
                 // agreement; the command ended well otherwise too, and a
                 // half-made change is not one.
-                guard after.isOn == on, after.isConsistent else {
+                guard on ? after.runs(service) : !after.isOn, after.isConsistent else {
                     reader.finishChange(after)
+                    noteScreenReader(after)
                     failScreenReader(reader, turningOn: on, reason: ScreenReaderWords.notReady)
                     return
                 }
                 reader.finishChange(after)
+                noteScreenReader(after)
                 if on {
                     // The way back is said with the news, once. While the run's
                     // start sentence is spoken it is not said over it: the

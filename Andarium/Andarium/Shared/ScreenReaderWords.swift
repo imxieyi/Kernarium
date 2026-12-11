@@ -4,20 +4,29 @@ import AndariumCore
 import Foundation
 
 /// The words of Android's screen reader in the session's Settings, on the card
-/// that asks about it and on Android's display. "TalkBack" is the title of the
-/// control and of the card, which a person looks for by that name; every
-/// explanation says "Android's screen reader". Each text is the one shown
-/// and the one VoiceOver speaks.
+/// that asks about it and on Android's display. The control is "Screen
+/// Reader" and names the reader it turns on (TalkBack, or the app's name of
+/// another), and the card asks for that reader by name; every explanation
+/// says "Android's screen reader". Each text is the one shown and the one
+/// VoiceOver speaks.
 nonisolated enum ScreenReaderWords {
     // MARK: Settings
 
     static var section: String { String(localized: "Accessibility") }
-    /// The control's and the card's title.
-    static var name: String { String(localized: "TalkBack") }
+    /// The control's title.
+    static var name: String { String(localized: "Screen Reader") }
+    /// The system image's screen reader.
+    static var talkBack: String { String(localized: "TalkBack") }
+    /// The choice of the reader the switch turns on.
+    static var choice: String { String(localized: "Reader") }
     static var androidSettings: String { String(localized: "Android\u{2019}s accessibility settings") }
     /// What the screen reader does to VoiceOver on Android's screen.
     static var footer: String {
         String(localized: "Android\u{2019}s screen reader replaces VoiceOver on Android\u{2019}s screen.")
+    }
+    /// How another reader becomes the one the switch turns on.
+    static var footerAnother: String {
+        String(localized: "To use another screen reader, turn it on once in Android\u{2019}s accessibility settings; this switch then turns it on and off.")
     }
     static var footerUnavailable: String { noReader }
 
@@ -31,6 +40,11 @@ nonisolated enum ScreenReaderWords {
     static var turningOff: String { String(localized: "Turning off\u{2026}") }
     static var tryAgain: String { String(localized: "Try Again") }
     static var noReader: String { String(localized: "This system image has no screen reader for Android.") }
+    /// Under a switch that shows a reader on that Andarium cannot tell from
+    /// the guest's other services.
+    static var turnOffInAndroid: String {
+        String(localized: "Turn it off in Android\u{2019}s accessibility settings")
+    }
     static var notReady: String { String(localized: "The virtual machine isn\u{2019}t ready yet. Try again in a moment.") }
 
     static func didntChange(turningOn on: Bool) -> String {
@@ -55,7 +69,8 @@ nonisolated enum ScreenReaderWords {
 
     // MARK: The card
 
-    static var askTitle: String { String(localized: "Turn on TalkBack?") }
+    /// The card's title: the reader it turns on, by name.
+    static func askTitle(_ name: String) -> String { String(localized: "Turn on \(name)?") }
     static var cantRead: String { String(localized: "VoiceOver can\u{2019}t read Android\u{2019}s screen.") }
     static var canRead: String {
         String(localized: "Android\u{2019}s screen reader can.")

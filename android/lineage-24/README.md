@@ -173,8 +173,8 @@ first page while it has room, then on the later pages in order (route `p0010`).
 
 The image carries TalkBack, Android's screen reader, and eSpeak NG, a speech
 engine, as the applications `TalkBack` and `eSpeakNG` in `/product/app`; the
-image turns nothing on by itself, and Andarium turns TalkBack on only at the
-person's request. Both are open source and built from source by the image
+image turns nothing on by itself, and Andarium turns a screen reader on only
+at the person's request. Both are open source and built from source by the image
 build, signed with the image's other applications. `third_party/accessibility/`
 pins the upstream commits of TalkBack, eSpeak NG and libsonic;
 `build/prepare-sources.sh` materializes them at `external/talkback`,

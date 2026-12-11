@@ -326,6 +326,40 @@ final class AccessibilityUITests: XCTestCase {
         wait(for: [gone], timeout: 10)
     }
 
+    @MainActor
+    func testAnotherReaderThatRunsIsOnByNameAndTheSwitchTurnsItBack() {
+        let app = launch("settings-accessibility", "-talkBack", "other")
+        let toggle = talkBackSwitch(in: app)
+        expect(toggle, value: "1")
+        XCTAssertTrue(toggle.isEnabled)
+        XCTAssertTrue(app.staticTexts["com.example.reader"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.buttons["settings-screen-reader-choice"].exists || app.otherElements["settings-screen-reader-choice"].exists)
+        flip(toggle)
+        expect(toggle, value: "0")
+        flip(toggle)
+        expect(toggle, value: "1")
+        // The reader that came back is the one that ran, not TalkBack.
+        XCTAssertTrue(app.staticTexts["com.example.reader"].exists)
+    }
+
+    @MainActor
+    func testAReaderNoServiceNamesIsOnAndLeftToAndroidsSettings() {
+        let app = launch("settings-accessibility", "-talkBack", "unidentified")
+        let toggle = talkBackSwitch(in: app)
+        expect(toggle, value: "1")
+        XCTAssertFalse(toggle.isEnabled)
+        XCTAssertTrue(app.staticTexts["Turn it off in Android\u{2019}s accessibility settings"].exists)
+        XCTAssertTrue(app.buttons["settings-accessibility-settings"].isEnabled)
+    }
+
+    @MainActor
+    func testUnderVoiceOverNoCardAsksWhereAnotherReaderRuns() {
+        let app = launch("session", "-voiceOver", "YES", "-talkBack", "other")
+        XCTAssertFalse(app.buttons["screen-reader-card-turn-on"].waitForExistence(timeout: 6), "a card asks")
+        openSettings(in: app)
+        expect(talkBackSwitch(in: app), value: "1")
+    }
+
     // MARK: The card
 
     @MainActor

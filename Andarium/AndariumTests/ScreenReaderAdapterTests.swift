@@ -29,8 +29,8 @@ struct ScreenReaderAdapterTests {
     }
 
     private func report(enabled: [String] = [], setting: String = "0") -> String {
-        "pm=0\nsg=0\nag=0\npackage:com.android.talkback\nservices=\(enabled.joined(separator: ":"))\n"
-            + "accessibility=\(setting)\nend=1\n"
+        "pm=0\nsg=0\nag=0\nte=0\npackage:com.android.talkback\nservices=\(enabled.joined(separator: ":"))\n"
+            + "accessibility=\(setting)\ntouch=0\nend=1\n"
     }
 
     private let noAnswer = AdbFailure(.io(EIO), activity: .screenReader).message

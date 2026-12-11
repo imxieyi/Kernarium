@@ -52,6 +52,12 @@ public struct Guest: Equatable, Codable, Sendable {
     /// What Android does when Andarium leaves the foreground. Keeps media
     /// playing for a new guest and for one stored before the choice existed.
     public var background: BackgroundMode
+    /// The screen readers other than TalkBack this guest has had on, oldest
+    /// first, at most `ScreenReader.maximumLearned` (`LearnedScreenReader`).
+    public var screenReaders: [LearnedScreenReader] = []
+    /// The screen reader Settings' switch and the card turn on: the one the
+    /// guest last had on. nil for TalkBack, the system image's.
+    public var screenReader: String?
 
     // Measured when the guest is loaded; never stored.
 
@@ -61,6 +67,7 @@ public struct Guest: Equatable, Codable, Sendable {
     private enum CodingKeys: String, CodingKey {
         case cores, memoryMiB, capacityGiB, pendingCapacityGiB, microphone
         case includeInBackups, location, haptics, camera, root, background, bluetooth
+        case screenReaders, screenReader
     }
 
     public init(
@@ -101,6 +108,57 @@ public struct Guest: Equatable, Codable, Sendable {
         // know, is no choice: the guest takes the default rather than fail to
         // load.
         background = (try? values.decodeIfPresent(BackgroundMode.self, forKey: .background)) ?? .default
+        // A stored reader that is not a component is forgotten, not a failure
+        // to load the guest.
+        let readers = (try? values.decodeIfPresent([LearnedScreenReader.Lenient].self, forKey: .screenReaders)) ?? []
+        screenReaders = Array(readers.compactMap(\.reader).suffix(ScreenReader.maximumLearned))
+        let chosen = try? values.decodeIfPresent(String.self, forKey: .screenReader)
+        screenReader = chosen.flatMap { $0 }.flatMap { ScreenReader.isComponent(Substring($0)) ? $0 : nil }
+    }
+
+    /// Records that `service`, a screen reader, runs in the guest: it is the
+    /// one the switch turns on (nil for TalkBack's `talkBack`), and a reader
+    /// other than TalkBack is learned with `label` where it is new, or gets
+    /// `label` where it had none. Returns whether anything changed.
+    @discardableResult
+    public mutating func noteScreenReader(_ service: String, talkBack: String?, label: String?) -> Bool {
+        let before = (screenReaders, screenReader)
+        if !ScreenReader.services.contains(service) {
+            if let index = screenReaders.firstIndex(where: { $0.service == service }) {
+                if screenReaders[index].label == nil, let label { screenReaders[index].label = label }
+            } else if let reader = LearnedScreenReader(service: service, label: label) {
+                screenReaders.append(reader)
+                if screenReaders.count > ScreenReader.maximumLearned {
+                    screenReaders.removeFirst(screenReaders.count - ScreenReader.maximumLearned)
+                }
+            }
+        }
+        screenReader = service == talkBack ? nil : service
+        return before.0 != screenReaders || before.1 != screenReader
+    }
+
+    /// Forgets the learned readers a read asked about (`asked`) and did not
+    /// find installed (`installed`): their app is gone. A reader learned after
+    /// the read began was not asked about, and stays.
+    @discardableResult
+    public mutating func forgetScreenReaders(asked: [String], installed: [String]) -> Bool {
+        let gone = Set(asked).subtracting(installed)
+        let before = (screenReaders, screenReader)
+        screenReaders.removeAll { gone.contains($0.service) }
+        if let chosen = screenReader, gone.contains(chosen) { screenReader = nil }
+        return before.0 != screenReaders || before.1 != screenReader
+    }
+
+    /// Gives each learned reader that has no name the one `label` finds.
+    @discardableResult
+    public mutating func labelScreenReaders(_ label: (String) -> String?) -> Bool {
+        let before = screenReaders
+        for index in screenReaders.indices where screenReaders[index].label == nil {
+            if let found = label(screenReaders[index].service), !found.isEmpty {
+                screenReaders[index].label = String(found.prefix(64))
+            }
+        }
+        return before != screenReaders
     }
 
     public var usedGiB: Double { Double(usedBytes) / Double(Limits.bytesPerGiB) }
@@ -157,6 +215,9 @@ public struct Guest: Equatable, Codable, Sendable {
         // and the application's memory of them goes.
         guest.root.attention = nil
         guest.root.dataDiskReplaced()
+        // The readers other than TalkBack were apps on the data.
+        guest.screenReaders = []
+        guest.screenReader = nil
         return guest
     }
 
@@ -191,5 +252,37 @@ public struct Guest: Equatable, Codable, Sendable {
         let size = memoryMiB > 0 ? memoryMiB : host.memory.defaultMemoryMiB(vCPUs: cores)
         guest.memoryMiB = host.memory.clamped(size, vCPUs: cores)
         return guest
+    }
+}
+
+/// A screen reader other than TalkBack that a guest has had on: its service,
+/// and its app's name as Android's app list gave it, when it did.
+public struct LearnedScreenReader: Equatable, Codable, Sendable {
+    public let service: String
+    public var label: String?
+
+    /// nil for a service that is not a component.
+    public init?(service: String, label: String?) {
+        guard ScreenReader.isComponent(Substring(service)), !ScreenReader.services.contains(service) else { return nil }
+        self.service = service
+        self.label = label.flatMap { $0.isEmpty ? nil : String($0.prefix(64)) }
+    }
+
+    private enum CodingKeys: String, CodingKey { case service, label }
+
+    public init(from decoder: any Decoder) throws {
+        let values = try decoder.container(keyedBy: CodingKeys.self)
+        let service = try values.decode(String.self, forKey: .service)
+        let label = try values.decodeIfPresent(String.self, forKey: .label)
+        guard let reader = Self(service: service, label: label) else {
+            throw DecodingError.dataCorruptedError(forKey: .service, in: values, debugDescription: "not a component")
+        }
+        self = reader
+    }
+
+    /// One stored reader, nil where it is not one.
+    struct Lenient: Decodable {
+        let reader: LearnedScreenReader?
+        init(from decoder: any Decoder) throws { reader = try? LearnedScreenReader(from: decoder) }
     }
 }

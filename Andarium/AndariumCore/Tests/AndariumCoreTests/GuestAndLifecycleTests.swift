@@ -124,6 +124,46 @@ struct GuestTests {
         #expect(!decoded.haptics && decoded.microphone && !decoded.location)
     }
 
+    @Test func theScreenReadersAGuestHadOnAreKeptAndForgottenWithItsData() throws {
+        let reader = "com.example.reader/.ReaderService"
+        var guest = Guest.fresh(on: ipad)
+        #expect(guest.screenReaders.isEmpty && guest.screenReader == nil)
+        let learned = guest.noteScreenReader(reader, talkBack: ScreenReader.services[0], label: nil)
+        let labelled = guest.labelScreenReaders { $0 == reader ? "Reader" : nil }
+        let again = guest.noteScreenReader(reader, talkBack: ScreenReader.services[0], label: "Other")
+        #expect(learned && labelled && !again)
+        let decoded = try JSONDecoder().decode(Guest.self, from: JSONEncoder().encode(guest))
+        #expect(decoded.screenReaders == [LearnedScreenReader(service: reader, label: "Reader")])
+        #expect(decoded.screenReader == reader)
+        // TalkBack running makes it the one again, and the reader stays known.
+        let back = guest.noteScreenReader(ScreenReader.services[0], talkBack: ScreenReader.services[0], label: nil)
+        #expect(back)
+        #expect(guest.screenReader == nil && guest.screenReaders.count == 1)
+        // A read that asked about it and found it gone forgets it; one that did not ask keeps it.
+        var asked = decoded
+        let unasked = asked.forgetScreenReaders(asked: [], installed: [])
+        let gone = asked.forgetScreenReaders(asked: [reader], installed: [])
+        #expect(!unasked && gone)
+        #expect(asked.screenReaders.isEmpty && asked.screenReader == nil)
+        // An erase replaces the data the readers were installed on.
+        #expect(decoded.erased.screenReaders.isEmpty && decoded.erased.screenReader == nil)
+    }
+
+    @Test func aStoredReaderThatIsNotAComponentIsForgottenNotAFailure() throws {
+        let stored = Data(#"""
+            {"cores":2,"memoryMiB":1024,"capacityGiB":8,"microphone":false,"includeInBackups":false,
+             "screenReaders":[{"service":"a/.A';reboot"},{"service":"com.example.r/.R","label":"R"},{"label":"x"}],
+             "screenReader":"not a component"}
+            """#.utf8)
+        let guest = try JSONDecoder().decode(Guest.self, from: stored)
+        #expect(guest.screenReaders.map(\.service) == ["com.example.r/.R"])
+        #expect(guest.screenReader == nil)
+        var many = Guest.fresh(on: ipad)
+        for index in 0..<12 { many.noteScreenReader("com.example.r\(index)/.R", talkBack: nil, label: nil) }
+        #expect(many.screenReaders.count == ScreenReader.maximumLearned)
+        #expect(many.screenReaders.last?.service == "com.example.r11/.R")
+    }
+
     @Test func onlyTheChoicesAreStored() throws {
         var guest = Guest.fresh(on: ipad)
         guest.usedBytes = 123

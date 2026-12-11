@@ -295,12 +295,16 @@ final class StubDriver: RuntimeDriver {
     /// What the change's command reports instead of what it wrote: a guest
     /// whose report disagrees with the request.
     var screenReaderChangeReport: ScreenReaderState?
-    func readScreenReader() async -> ScreenReaderState? {
+    /// The learned readers the last read and change asked about.
+    private(set) var screenReaderReadersAsked: [String] = []
+    func readScreenReader(readers: [String]) async -> ScreenReaderState? {
         let index = screenReaderReads
         screenReaderReads += 1
+        screenReaderReadersAsked = readers
         // The guest answers with what it holds when asked, however late the
-        // reply reaches the model.
-        let answer = screenReaderState
+        // reply reaches the model, about the readers it was asked about.
+        var answer = screenReaderState
+        answer?.learnedReaders = ScreenReader.learned(readers)
         if index < screenReaderReadDelays.count { try? await Task.sleep(for: screenReaderReadDelays[index]) }
         return answer
     }
@@ -320,8 +324,9 @@ final class StubDriver: RuntimeDriver {
             return false
         }
     }
-    func changeScreenReader(_ on: Bool, service: String) async throws -> ScreenReaderState {
+    func changeScreenReader(_ on: Bool, service: String, readers: [String]) async throws -> ScreenReaderState {
         screenReaderChanges.append(ScreenReaderCall(on: on, service: service))
+        screenReaderReadersAsked = readers
         guard await reachAndroid(after: screenReaderChangeDelay) else { throw CancellationError() }
         if let screenReaderError, !screenReaderChangeFailsAfterListWrite {
             screenReaderErrorsThrown += 1
@@ -336,17 +341,24 @@ final class StubDriver: RuntimeDriver {
         // was given, which is the guest's only if the guest still has that
         // variant.
         guard let current = screenReaderState else { throw AdbFailure(.io(EIO), activity: .screenReader) }
-        var enabled = current.enabledServices.filter { !ScreenReader.services.contains($0) }
+        let known = ScreenReader.services + readers + [service]
+        var enabled = current.enabledServices.filter { !known.contains($0) }
         if on { enabled.append(service) }
         if screenReaderChangeFailsAfterListWrite {
-            screenReaderState = ScreenReaderState(
-                installedService: current.installedService, enabledServices: enabled,
-                accessibilitySetting: current.accessibilitySetting ?? !current.enabledServices.isEmpty)
+            var half = current
+            half.enabledServices = enabled
+            half.accessibilitySetting = current.accessibilitySetting ?? !current.enabledServices.isEmpty
+            screenReaderState = half
             screenReaderErrorsThrown += 1
             throw screenReaderError ?? AdbFailure(.io(EIO), activity: .screenReader)
         }
-        let after = ScreenReaderState(
-            installedService: current.installedService, enabledServices: enabled, accessibilitySetting: !enabled.isEmpty)
+        var after = current
+        after.enabledServices = enabled
+        after.accessibilitySetting = !enabled.isEmpty
+        // A reader the command turned on runs explore-by-touch; none runs it
+        // once every reader is out.
+        if current.touchExploration != nil { after.touchExploration = on }
+        after.learnedReaders = ScreenReader.learned(readers)
         screenReaderState = after
         return after
     }
