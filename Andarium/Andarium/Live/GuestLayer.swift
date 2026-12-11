@@ -71,6 +71,9 @@ struct GuestLayer: View {
             // A touch beside the side keys reaches the guest, and
             // puts the keys away.
             touchDidBegin: { model.session.closeSideKeys() },
+            // So does VoiceOver's double-tap on the display while the keys
+            // are open, which is no touch.
+            accessibilityActivated: { model.session.closeSideKeys() },
             // The hardware keyboard and mouse: the display takes the
             // keys and the system pointer, except while a sheet or an
             // alert needs them.
@@ -95,15 +98,24 @@ struct GuestLayer: View {
     /// How the display reads for VoiceOver, from the model: the state of the
     /// screen reader as its value, a hint that says what touching does and
     /// how to come back, and direct touch exactly while the screen reader is
-    /// on.
+    /// on and nothing of Andarium's is open over Android
+    /// (`AppModel.nothingOverDisplay`). While the side keys are open the hint
+    /// says that activating the display closes them.
     static func accessibility(of model: AppModel) -> GuestDisplayAccessibility? {
         guard case .running = model.phase else { return nil }
         let reader = model.session.reader
+        let hint: String? = if model.session.sideKeysOpen {
+            ScreenReaderWords.displayHintKeysOpen
+        } else if model.offersScreenReader {
+            ScreenReaderWords.displayHint(reader, edge: model.session.keysEdge)
+        } else {
+            nil
+        }
         return GuestDisplayAccessibility(
             label: ScreenReaderWords.displayLabel,
             value: model.offersScreenReader && !reader.displayWaitsForRead ? ScreenReaderWords.displayValue(reader) : nil,
-            hint: model.offersScreenReader ? ScreenReaderWords.displayHint(reader, edge: model.session.keysEdge) : nil,
-            directTouch: reader.isOn,
+            hint: hint,
+            directTouch: reader.isOn && model.nothingOverDisplay,
             takesFocus: reader.isOn && model.displayMayTakeFocus)
     }
 

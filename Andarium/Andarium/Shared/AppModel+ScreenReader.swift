@@ -312,10 +312,20 @@ extension AppModel {
     /// the run shows it with nothing over it, and the sentence of the run's
     /// start has been spoken.
     var displayMayTakeFocus: Bool {
+        !session.reader.runStartAnnouncing && nothingOverDisplay
+    }
+
+    /// The run shows Android with nothing of Andarium's open over it: not the
+    /// open side keys, Settings, the text message bar, a card, a sheet, an
+    /// alert or a busy or paused screen. Only then is the display a
+    /// direct-touch area while Android's screen reader is on; otherwise a
+    /// VoiceOver touch that misses Andarium's controls would reach Android.
+    var nothingOverDisplay: Bool {
         guard case .running = phase else { return false }
         let reader = session.reader
-        return !reader.runStartAnnouncing && reader.card == nil && reader.settingsOpen == 0
-            && busy == nil && sheet == nil && spacePause == nil && alert == nil
+        return reader.card == nil && reader.settingsOpen == 0 && !sessionSettingsOpen && !session.sideKeysOpen
+            && !session.textMessage.isOpen && !shareSheetUp && legacyInstallQuestion == nil
+            && !askingToTurnOffHeatLimit && busy == nil && sheet == nil && spacePause == nil && alert == nil
     }
 
     /// What VoiceOver is told of its own accord (`announcer` is a test's). At

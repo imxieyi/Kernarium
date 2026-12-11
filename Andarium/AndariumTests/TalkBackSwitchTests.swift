@@ -609,6 +609,34 @@ struct TalkBackSwitchTests {
         #expect(GuestLayer.accessibility(of: model) == nil)
     }
 
+    /// While anything of Andarium's is open over Android (the side keys,
+    /// Settings, the text message bar, an alert) the display is no
+    /// direct-touch area, so a VoiceOver touch that misses Andarium's
+    /// controls does not reach Android; it is one again once they close.
+    @Test func whatIsOpenOverAndroidKeepsTouchesFromIt() throws {
+        let (model, _) = started(voiceOver: true, guestState: reading([talkBack]))
+        #expect(GuestLayer.accessibility(of: model)?.directTouch == true)
+        model.session.sideKeysOpen = true
+        let keysOpen = GuestLayer.accessibility(of: model)
+        #expect(keysOpen?.directTouch == false)
+        #expect(keysOpen?.hint == ScreenReaderWords.displayHintKeysOpen)
+        model.session.sideKeysOpen = false
+        #expect(GuestLayer.accessibility(of: model)?.directTouch == true)
+        model.sessionSettingsOpen = true
+        #expect(GuestLayer.accessibility(of: model)?.directTouch == false)
+        model.sessionSettingsOpen = false
+        let reader = model.settingsOpened()
+        #expect(GuestLayer.accessibility(of: model)?.directTouch == false)
+        model.settingsClosed(reader)
+        model.session.textMessage.isOpen = true
+        #expect(GuestLayer.accessibility(of: model)?.directTouch == false)
+        model.session.textMessage.isOpen = false
+        model.alert = AppAlert(title: "A", message: "B")
+        #expect(GuestLayer.accessibility(of: model)?.directTouch == false)
+        model.alert = nil
+        #expect(GuestLayer.accessibility(of: model)?.directTouch == true)
+    }
+
     /// What a run's start tells VoiceOver: the sentence that says what the run
     /// is and where the side keys are goes as an announcement of its own (as the
     /// argument of the screen change it is not spoken; its priority is the
@@ -808,6 +836,13 @@ struct TalkBackSwitchTests {
         let reader = model.settingsOpened()
         #expect(!model.displayMayTakeFocus)
         model.settingsClosed(reader)
+        #expect(model.displayMayTakeFocus)
+        model.sessionSettingsOpen = true
+        #expect(!model.displayMayTakeFocus)
+        model.sessionSettingsOpen = false
+        model.session.sideKeysOpen = true
+        #expect(!model.displayMayTakeFocus)
+        model.session.sideKeysOpen = false
         #expect(model.displayMayTakeFocus)
         model.alert = AppAlert(title: "A", message: "B")
         #expect(!model.displayMayTakeFocus)

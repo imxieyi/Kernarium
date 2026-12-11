@@ -61,12 +61,13 @@ nonisolated enum ScreenReaderWords {
         String(localized: "Android\u{2019}s screen reader can.")
     }
     /// How to come back to VoiceOver: the side keys take VoiceOver's touches
-    /// even over a direct-touch display. Where they are on an edge it is named,
-    /// since a person finds them by sweeping the border.
+    /// even over a direct-touch display. Where they are on an edge, VoiceOver
+    /// finds them anywhere along that edge (`SideKeysOverlay`), so the edge is
+    /// what is named.
     static func wayBack(_ edge: KeysEdge?) -> String {
         switch edge {
-        case .right: String(localized: "To come back to VoiceOver, touch the side keys on the right edge.")
-        case .left: String(localized: "To come back to VoiceOver, touch the side keys on the left edge.")
+        case .right: String(localized: "To come back to VoiceOver, touch the right edge of the screen.")
+        case .left: String(localized: "To come back to VoiceOver, touch the left edge of the screen.")
         case nil: String(localized: "To come back to VoiceOver, touch the side keys.")
         }
     }
@@ -82,6 +83,9 @@ nonisolated enum ScreenReaderWords {
 
     static var displayLabel: String { String(localized: "Android screen") }
     static var displayHintDirect: String { String(localized: "Touches go to Android.") }
+    /// The display's hint while the side keys are open: activating it closes
+    /// them, and touches go to Android again.
+    static var displayHintKeysOpen: String { String(localized: "Closes the side keys.") }
     static var displayHintOff: String {
         String(localized: "Open Settings from the side keys to turn on Android\u{2019}s screen reader.")
     }
