@@ -1921,18 +1921,31 @@ is on. `AndariumCore/Adb` speaks the protocol.
   device only and not synchronized. Its public key goes in each boot request
   (`android_adb_public_key`), which adbd authorizes for that boot.
 - **Android's screen reader.** In a normal session, the Accessibility section,
-  last in Settings, turns Android's screen reader (TalkBack) on and off by
-  editing `enabled_accessibility_services` and `accessibility_enabled` in one
-  adb shell command that reads the list it writes, so every other service the
-  virtual machine has on stays on (`ScreenReader`, `Capabilities.screenReader`).
+  last in Settings, turns Android's screen reader on and off by editing
+  `enabled_accessibility_services` and `accessibility_enabled` in one adb shell
+  command that reads the list it writes, so every other service the virtual
+  machine has on stays on (`ScreenReader`, `Capabilities.screenReader`). A
+  screen reader is on where accessibility is enabled and either a reader
+  Andarium knows is listed with its app installed, or Android runs
+  explore-by-touch (`touch_exploration_enabled`) for which exactly one other
+  listed service can have asked; with more than one, a reader is on that only
+  Android's settings turn off. The readers it knows are TalkBack and those the
+  virtual machine has had on (`Guest.screenReaders`, at most eight, with the
+  app's name from the app list where it has one; one whose app is gone is
+  forgotten). The reader that last ran is the one the switch and the card turn
+  on (`Guest.screenReader`, TalkBack where none), and where the virtual machine
+  has more than one, a choice in the section picks it and takes the running
+  one's place. A change takes every known reader out of the list and adds the
+  one it turns on, so two never run at once.
   Each command acts on the foreground user (`--user`), checks that lookup and
   the live list (split without pathname expansion; a list that is not a list of
   services is refused before anything is written), and fails when any write or
   the delete fails; another user's own setting stays as it is. Its reply, like a
   read's, is exactly the report `ScreenReader.parse` defines, ending with its
-  terminator, and the screen reader is on only where the list names it and
-  `accessibility_enabled` is on: any other reply is "couldn't check", never a
-  state, and a change that left the two apart is not a change. Opening Android's
+  terminator: any other reply is "couldn't check", never a state, and a change
+  that left the list and `accessibility_enabled` apart is not a change. A
+  change's own report is judged by its list alone, since Android turns
+  explore-by-touch a moment after the list changes. Opening Android's
   Accessibility page needs a shell result with status 0. A change, a read it
   asks for and the opening of that page are the session's operations: the
   session's end (a power off, Android's own restart) cancels them, they ask
@@ -1951,7 +1964,7 @@ is on. `AndariumCore/Adb` speaks the protocol.
   the way back. The card that says a system has no screen reader shows once per
   run, not once per virtual machine. The system image carries TalkBack and
   eSpeak NG ([Android README](../android/lineage-24/README.md#accessibility)); a
-  virtual machine whose system has none shows the switch as unavailable and the
+  virtual machine with no reader at all shows the switch as unavailable and the
   card says so.
 - **Create bug report and Install APK** are in every build, in a normal
   session. Settings lists Install APK and the file browser first, above the

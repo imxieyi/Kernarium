@@ -13,6 +13,7 @@ struct ScreenReaderShellTests {
     private let googleTalkBack = ScreenReader.services[1]
     private let switchAccess = "com.example.switch/.SwitchService"
     private let other = "com.example.other/.OtherService"
+    private let sandfly = "com.example.sandfly/.ReaderService"
 
     /// A guest's tools in a temporary directory.
     final class FakeAndroid {
@@ -35,7 +36,9 @@ struct ScreenReaderShellTests {
             try tool("pm", """
                 echo "pm $*" >>"$FAKE/log"
                 [ -e "$FAKE/fail-pm" ] && exit 1
-                cat "$FAKE/packages"
+                # The last word filters by substring, as Android's does.
+                eval "filter=\\${$#}"
+                grep -F -- "$filter" "$FAKE/packages" || true
                 """)
             try tool("settings", """
                 echo "settings $*" >>"$FAKE/log"
@@ -77,6 +80,14 @@ struct ScreenReaderShellTests {
             let on = enabled ?? (services.map { !$0.isEmpty } ?? false)
             try (on ? "1" : "0").write(
                 to: store.appendingPathComponent("accessibility_enabled"), atomically: true, encoding: .utf8)
+        }
+
+        /// Android's explore-by-touch, as a reader that asked for it leaves it.
+        func setTouchExploration(_ on: Bool) throws {
+            let store = directory.appendingPathComponent("u\(user)")
+            try FileManager.default.createDirectory(at: store, withIntermediateDirectories: true)
+            try (on ? "1" : "0").write(
+                to: store.appendingPathComponent("touch_exploration_enabled"), atomically: true, encoding: .utf8)
         }
 
         /// A list that is not one, written as it is.
@@ -126,6 +137,19 @@ struct ScreenReaderShellTests {
         let state = try #require(ScreenReader.parse(try guest.run(ScreenReader.stateCommand)))
         #expect(state.isOn && state.enabledServices == [switchAccess, talkBack])
         #expect(guest.log.allSatisfy { $0.contains("--user 0") })
+    }
+
+    @Test func aReadFindsAnotherReaderByExploreByTouch() throws {
+        let guest = try FakeAndroid(packages: ["com.android.talkback", "com.example.sandfly"])
+        try guest.set(services: [sandfly])
+        try guest.setTouchExploration(true)
+        let state = try #require(ScreenReader.parse(try guest.run(ScreenReader.stateCommand)))
+        #expect(state.isOn && state.newReader == sandfly)
+        // Learned, its package is asked about and found.
+        let learned = try #require(ScreenReader.parse(
+            try guest.run(ScreenReader.stateCommand(readers: [sandfly])), readers: [sandfly]))
+        #expect(learned.runs(sandfly) && learned.newReader == nil)
+        #expect(learned.installedReaders == [talkBack, sandfly])
     }
 
     @Test func eachFailingCommandMakesTheReadFail() throws {
@@ -199,6 +223,23 @@ struct ScreenReaderShellTests {
         try guest.set(services: [other, switchAccess])
         _ = try guest.run(ScreenReader.changeCommand(turningOn: true, service: talkBack))
         #expect(guest.services == "\(other):\(switchAccess):\(talkBack)")
+    }
+
+    @Test func turningOnALearnedReaderTurnsTalkBackOffAndBack() throws {
+        let guest = try FakeAndroid(packages: ["com.android.talkback", "com.example.sandfly"])
+        try guest.set(services: [switchAccess, talkBack])
+        let on = try #require(ScreenReader.parse(try guest.run(
+            ScreenReader.changeCommand(turningOn: true, service: sandfly, readers: [sandfly])), readers: [sandfly]))
+        #expect(guest.services == "\(switchAccess):\(sandfly)")
+        #expect(on.runs(sandfly))
+        let off = try #require(ScreenReader.parse(try guest.run(
+            ScreenReader.changeCommand(turningOn: false, service: sandfly, readers: [sandfly])), readers: [sandfly]))
+        #expect(guest.services == switchAccess)
+        #expect(!off.isOn)
+        // TalkBack's turn takes the learned reader out.
+        try guest.set(services: [sandfly, switchAccess])
+        _ = try guest.run(ScreenReader.changeCommand(turningOn: true, service: talkBack, readers: [sandfly]))
+        #expect(guest.services == "\(switchAccess):\(talkBack)")
     }
 
     @Test func aChangeThatCouldNotWriteFails() throws {

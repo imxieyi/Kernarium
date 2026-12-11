@@ -66,7 +66,7 @@ struct ScreenReaderCard: View {
 
     @ViewBuilder
     private func ask(_ reader: ScreenReaderSession) -> some View {
-        title(ScreenReaderWords.askTitle)
+        title(ScreenReaderWords.askTitle(model.screenReaderShownName ?? ScreenReaderWords.talkBack))
         body(ScreenReaderWords.cantRead)
         body(ScreenReaderWords.canRead)
         body(ScreenReaderWords.wayBack(model.session.keysEdge))

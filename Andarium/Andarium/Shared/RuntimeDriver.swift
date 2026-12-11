@@ -225,14 +225,16 @@ protocol RuntimeDriver: AnyObject, OldAppsSource, AndroidAppsSource {
     /// What the bar owes the person about a message whose result was not yet
     /// shown (`TextMessageNotice`), in this instance's directory.
     var textMessageNotice: TextMessageNotice { get }
-    /// Android's screen reader in the guest; nil when the guest did not
-    /// answer (a read that fails is not a state).
-    func readScreenReader() async -> ScreenReaderState?
+    /// Android's screen reader in the guest, asking about `readers` (the
+    /// readers other than TalkBack the guest has learned); nil when the guest
+    /// did not answer (a read that fails is not a state).
+    func readScreenReader(readers: [String]) async -> ScreenReaderState?
     /// Turns the screen reader on or off, keeping every other accessibility
     /// service the guest has on, and returns the state Android reports after
-    /// the same command. `service` is the one to add when turning on. Throws
-    /// when the command or its answer failed.
-    func changeScreenReader(_ on: Bool, service: String) async throws -> ScreenReaderState
+    /// the same command. `service` is the one to add when turning on; every
+    /// reader of TalkBack's and `readers` leaves the list. Throws when the
+    /// command or its answer failed.
+    func changeScreenReader(_ on: Bool, service: String, readers: [String]) async throws -> ScreenReaderState
     /// Opens Android's Accessibility page on the guest's screen.
     func openAccessibilitySettings() async throws
     /// Opens the listener of ADB over the network on the device's network

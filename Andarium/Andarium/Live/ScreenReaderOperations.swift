@@ -9,26 +9,32 @@ import Foundation
 nonisolated enum ScreenReaderAdapter {
     typealias Shell = (_ command: String, _ limit: Duration) async throws -> ShellResult
 
-    /// Android's screen reader in the guest; nil when the guest did not
-    /// answer, a command in the read failed, or the reply is not the report.
-    static func read(_ shell: Shell) async -> ScreenReaderState? {
-        guard let result = try? await shell(ScreenReader.stateCommand, .seconds(15)) else { return nil }
-        return ScreenReader.parse(result)
+    /// Android's screen reader in the guest, asking about the learned
+    /// `readers`; nil when the guest did not answer, a command in the read
+    /// failed, or the reply is not the report.
+    static func read(readers: [String] = [], _ shell: Shell) async -> ScreenReaderState? {
+        guard let result = try? await shell(ScreenReader.stateCommand(readers: readers), .seconds(15)) else { return nil }
+        return ScreenReader.parse(result, readers: readers)
     }
 
     /// Turns the screen reader on or off, and returns the state the same
     /// command read after it. A command that did not finish with status 0, or
     /// whose reply is not the report, is a failure: the change cannot be told
     /// to have happened.
-    static func change(_ on: Bool, service: String, _ shell: Shell) async throws -> ScreenReaderState {
+    static func change(
+        _ on: Bool, service: String, readers: [String] = [], _ shell: Shell
+    ) async throws -> ScreenReaderState {
         let result: ShellResult
         do {
-            result = try await shell(ScreenReader.changeCommand(turningOn: on, service: service), .seconds(30))
+            result = try await shell(
+                ScreenReader.changeCommand(turningOn: on, service: service, readers: readers), .seconds(30))
         } catch {
             throw AdbOperationRunner.presented(error, activity: .screenReader)
         }
         guard result.exitCode == 0 else { throw failure(of: result) }
-        guard let state = ScreenReader.parse(result) else { throw AdbFailure(.io(EIO), activity: .screenReader) }
+        guard let state = ScreenReader.parse(result, readers: readers) else {
+            throw AdbFailure(.io(EIO), activity: .screenReader)
+        }
         return state
     }
 
@@ -56,13 +62,13 @@ nonisolated enum ScreenReaderAdapter {
 
 nonisolated extension AdbGuestOperations {
     /// Android's screen reader in the guest (`ScreenReaderAdapter.read`).
-    func screenReader() async -> ScreenReaderState? {
-        await ScreenReaderAdapter.read { try await shell($0, limit: $1) }
+    func screenReader(readers: [String]) async -> ScreenReaderState? {
+        await ScreenReaderAdapter.read(readers: readers) { try await shell($0, limit: $1) }
     }
 
     /// Turns the screen reader on or off (`ScreenReaderAdapter.change`).
-    func changeScreenReader(_ on: Bool, service: String) async throws -> ScreenReaderState {
-        try await ScreenReaderAdapter.change(on, service: service) { try await shell($0, limit: $1) }
+    func changeScreenReader(_ on: Bool, service: String, readers: [String]) async throws -> ScreenReaderState {
+        try await ScreenReaderAdapter.change(on, service: service, readers: readers) { try await shell($0, limit: $1) }
     }
 
     /// Opens Android's Accessibility page (`ScreenReaderAdapter.openSettings`).

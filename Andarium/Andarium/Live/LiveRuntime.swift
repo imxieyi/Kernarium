@@ -1342,12 +1342,12 @@ final class LiveRuntime: RuntimeDriver {
 
     // MARK: Android's screen reader
 
-    func readScreenReader() async -> ScreenReaderState? {
-        await operations.screenReader()
+    func readScreenReader(readers: [String]) async -> ScreenReaderState? {
+        await operations.screenReader(readers: readers)
     }
 
-    func changeScreenReader(_ on: Bool, service: String) async throws -> ScreenReaderState {
-        try await operations.changeScreenReader(on, service: service)
+    func changeScreenReader(_ on: Bool, service: String, readers: [String]) async throws -> ScreenReaderState {
+        try await operations.changeScreenReader(on, service: service, readers: readers)
     }
 
     func openAccessibilitySettings() async throws {

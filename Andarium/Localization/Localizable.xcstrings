@@ -9420,6 +9420,28 @@
         }
       }
     },
+    "Reader" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "リーダー"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "阅读器"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "閱讀器"
+          }
+        }
+      }
+    },
     "Reading apps from Android…" : {
       "localizations" : {
         "ja" : {
@@ -10176,6 +10198,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "螢幕範圍"
+          }
+        }
+      }
+    },
+    "Screen Reader" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "スクリーンリーダー"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "屏幕阅读器"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "螢幕閱讀器"
           }
         }
       }
@@ -14279,6 +14323,28 @@
         }
       }
     },
+    "To use another screen reader, turn it on once in Android’s accessibility settings; this switch then turns it on and off." : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "別のスクリーンリーダーを使うには、Androidのユーザー補助設定で一度オンにしてください。以後はこのスイッチでオン・オフできます。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "要使用其他屏幕阅读器，请在Android的无障碍设置中开启一次，之后即可用此开关开启或关闭。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "要使用其他螢幕閱讀器，請在Android的無障礙設定中開啟一次，之後即可用此開關開啟或關閉。"
+          }
+        }
+      }
+    },
     "Too many messages await confirmation. Restart Android to send more." : {
       "localizations" : {
         "ja" : {
@@ -14454,6 +14520,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "再次嘗試使用Root"
+          }
+        }
+      }
+    },
+    "Turn it off in Android’s accessibility settings" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Androidのユーザー補助設定でオフにしてください"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请在Android的无障碍设置中关闭"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "請在Android的無障礙設定中關閉"
           }
         }
       }
@@ -14641,6 +14729,28 @@
         }
       }
     },
+    "Turn on %@?" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@をオンにしますか？"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "要开启%@吗？"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "要開啟%@嗎？"
+          }
+        }
+      }
+    },
     "Turn on Camera for Andarium in Settings." : {
       "localizations" : {
         "ja" : {
@@ -14749,28 +14859,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "要開啟Root權限嗎？"
-          }
-        }
-      }
-    },
-    "Turn on TalkBack?" : {
-      "localizations" : {
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "TalkBackをオンにしますか？"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "要开启TalkBack吗？"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "要開啟TalkBack嗎？"
           }
         }
       }

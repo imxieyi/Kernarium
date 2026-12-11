@@ -12,23 +12,29 @@ import Foundation
 final class PreviewScreenReader: ScreenReaderStandIn {
     enum Fault { case unreadable, refusesChange, slow, transfer, pending }
 
+    /// A screen reader other than TalkBack that the mock guest can have.
+    static let otherReader = "com.example.reader/.ReaderService"
+
     var state = ScreenReaderState(installedService: ScreenReader.services[0], enabledServices: [])
     var fault: Fault?
 
     var holdsChannel: Bool { fault == .transfer }
 
-    func read() async -> ScreenReaderState? {
+    func read(readers: [String]) async -> ScreenReaderState? {
         if fault == .pending { try? await Task.sleep(for: .seconds(600)) }
-        return fault == .unreadable ? nil : state
+        guard fault != .unreadable else { return nil }
+        var answer = state
+        answer.learnedReaders = ScreenReader.learned(readers)
+        return answer
     }
 
-    func change(_ on: Bool, from state: ScreenReaderState) async throws -> ScreenReaderState {
+    func change(_ on: Bool, service: String, from state: ScreenReaderState) async throws -> ScreenReaderState {
         switch fault {
         case .slow: try await Task.sleep(for: .seconds(600))
         case .refusesChange: throw AdbFailure(.io(EIO), activity: .screenReader)
         case .unreadable, .transfer, .pending, nil: break
         }
-        let after = ScreenReader.state(afterTurningOn: on, state)
+        let after = ScreenReader.state(afterTurningOn: on, state, service: service)
         self.state = after
         return after
     }

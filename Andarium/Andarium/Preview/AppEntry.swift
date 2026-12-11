@@ -64,7 +64,10 @@ struct AppEntry {
     /// so a run shows the card that asks about Android's screen reader.
     var voiceOver: Bool
     /// The mock guest's screen reader: "on", "missing" for a system without
-    /// one, "unreadable" for a guest whose answer never comes, "fails" for one
+    /// one, "other" for a reader other than TalkBack that runs (learned at the
+    /// first read), "unidentified" for explore-by-touch with two services that
+    /// could have asked for it, "unreadable" for a guest whose answer never
+    /// comes, "fails" for one
     /// that refuses a change, "slow" for a change that takes long and
     /// "transfer" for a file transfer that holds the channel; absent, the
     /// system carries it and it is off.
@@ -289,6 +292,13 @@ struct AppEntry {
             mockReader.state.enabledServices = [ScreenReader.services[0]]
         case "missing":
             mockReader.state = ScreenReaderState(installedService: nil, enabledServices: [])
+        case "other", "unidentified":
+            let services = talkBack == "other" ? [PreviewScreenReader.otherReader]
+                : [PreviewScreenReader.otherReader, "com.example.helper/.HelperService"]
+            mockReader.state = ScreenReaderState(
+                installedService: ScreenReader.services[0], enabledServices: services, accessibilitySetting: true,
+                touchExploration: true,
+                installedPackages: ["com.android.talkback", "com.example.reader"])
         case "unreadable": mockReader.fault = .unreadable
         case "fails": mockReader.fault = .refusesChange
         case "slow": mockReader.fault = .slow

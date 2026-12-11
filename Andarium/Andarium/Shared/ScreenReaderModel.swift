@@ -16,6 +16,9 @@ enum ScreenReaderRow: Equatable {
     case unavailable
     case off
     case on
+    /// A screen reader runs that Andarium cannot tell from the other services
+    /// the guest has on: the switch shows it on and cannot turn it off.
+    case onElsewhere
     /// A change is under way.
     case switching(turningOn: Bool)
     /// The last change did not happen.
@@ -30,6 +33,7 @@ enum ScreenReaderRow: Equatable {
         case .couldntCheck: ScreenReaderWords.couldntCheck
         case .unavailable: ScreenReaderWords.notInImage
         case .off, .on: nil
+        case .onElsewhere: ScreenReaderWords.turnOffInAndroid
         case .switching(let on): on ? ScreenReaderWords.turningOn : ScreenReaderWords.turningOff
         case .failed(let on, _): ScreenReaderWords.didntChange(turningOn: on)
         case .waitsForTransfer: ScreenReaderWords.waitsForTransfer
@@ -254,12 +258,14 @@ final class ScreenReaderSession {
         // known yet waits for it too.
         if channelBusy { return .waitsForTransfer }
         guard let state else { return readFailed ? .couldntCheck : .checking }
+        if state.activeReader == .unidentified { return .onElsewhere }
         return state.isOn ? .on : .off
     }
 
-    /// Whether the switch can be used now.
+    /// Whether the switch can be used now: not for a reader no service names,
+    /// which only Android's settings can turn off.
     func canChange(channelBusy: Bool) -> Bool {
         guard changing == nil, !channelBusy, let state else { return false }
-        return state.isInstalled
+        return state.isInstalled && state.activeReader != .unidentified
     }
 }

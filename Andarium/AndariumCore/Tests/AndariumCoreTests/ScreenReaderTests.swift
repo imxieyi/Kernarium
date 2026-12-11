@@ -9,16 +9,19 @@ struct ScreenReaderTests {
     private let talkBack = ScreenReader.services[0]
     private let googleTalkBack = ScreenReader.services[1]
     private let switchAccess = "com.example.switch/.SwitchService"
+    private let sandfly = "com.example.sandfly/.ReaderService"
+    private let jieshuo = "com.example.jieshuo/com.example.jieshuo.Reader"
 
     /// The report a guest prints, record for record; `accessibility` follows
     /// the list unless a row says otherwise.
     private func report(
-        packages: [String] = [], services: String, pm: Int = 0, settings: Int = 0, ag: Int = 0,
-        accessibility: String? = nil
+        packages: [String] = [], services: String, pm: Int = 0, settings: Int = 0, ag: Int = 0, te: Int = 0,
+        accessibility: String? = nil, touch: String = "0"
     ) -> String {
         let listed = !(services.isEmpty || services == "null")
-        return (["pm=\(pm)", "sg=\(settings)", "ag=\(ag)"] + packages.map { "package:\($0)" }
-            + ["services=\(services)", "accessibility=\(accessibility ?? (listed ? "1" : "0"))", "end=1"])
+        return (["pm=\(pm)", "sg=\(settings)", "ag=\(ag)", "te=\(te)"] + packages.map { "package:\($0)" }
+            + ["services=\(services)", "accessibility=\(accessibility ?? (listed ? "1" : "0"))", "touch=\(touch)",
+               "end=1"])
             .joined(separator: "\n") + "\n"
     }
 
@@ -50,8 +53,10 @@ struct ScreenReaderTests {
         let state = try #require(ScreenReader.parse(report(
             packages: ["com.google.android.marvin.talkback", "com.android.talkback"], services: googleTalkBack)))
         #expect(state.installedService == talkBack)
-        // The Google build is on, not the one the switch drives.
-        #expect(!state.isOn)
+        // The Google build is on: a screen reader runs, though not the one
+        // the switch turns on.
+        #expect(state.isOn && state.runs(googleTalkBack))
+        #expect(state.newReader == nil)
     }
 
     @Test func anotherPackageNamedLikeTalkBackIsNotTalkBack() throws {
@@ -67,6 +72,7 @@ struct ScreenReaderTests {
         #expect(ScreenReader.parse(report(services: "", pm: 1)) == nil)
         #expect(ScreenReader.parse(report(services: "", settings: 255)) == nil)
         #expect(ScreenReader.parse(report(services: "", ag: 1)) == nil)
+        #expect(ScreenReader.parse(report(services: "", te: 1)) == nil)
         #expect(ScreenReader.parse("pm=0\nsg=0\nag=0\npackage:com.android.talkback\n") == nil)
         let ok = Data(report(services: "null").utf8)
         #expect(ScreenReader.parse(ShellResult(stdout: ok, exitCode: 1)) == nil)
@@ -98,6 +104,10 @@ struct ScreenReaderTests {
             ("a missing accessibility record", good.replacingOccurrences(of: "accessibility=1\n", with: "")),
             ("an accessibility value that is not 0, 1 or null", report(services: "null", accessibility: "2")),
             ("an empty accessibility value", report(services: "null", accessibility: "")),
+            ("a touch value that is not 0, 1 or null", report(services: "null", touch: "yes")),
+            ("a missing touch record", good.replacingOccurrences(of: "touch=0\n", with: "")),
+            ("a missing te status", good.replacingOccurrences(of: "te=0\n", with: "")),
+            ("the old report, without explore-by-touch", "pm=0\nsg=0\nag=0\nservices=null\naccessibility=0\nend=1\n"),
             ("a control character in a service", report(services: "a/.A\u{7}")),
             ("a tab in a service", report(services: "a/.A\t:b/.B")),
             ("a carriage return", good.replacingOccurrences(of: "\n", with: "\r\n")),
@@ -176,6 +186,74 @@ struct ScreenReaderTests {
         // A mock guest reads nothing: its list says it all.
         #expect(ScreenReaderState(installedService: talkBack, enabledServices: [talkBack]).isOn)
         #expect(ScreenReaderState(installedService: talkBack, enabledServices: [talkBack]).isConsistent)
+    }
+
+    // MARK: Other screen readers
+
+    @Test func anotherReaderThatRunsExploreByTouchIsOn() throws {
+        let state = try #require(ScreenReader.parse(report(
+            packages: ["com.android.talkback"], services: "\(switchAccess):\(sandfly)", touch: "1")))
+        // Nothing says which of two services asked for explore-by-touch: a
+        // reader runs, and which one is not known.
+        #expect(state.isOn)
+        #expect(state.activeReader == .unidentified)
+        #expect(state.newReader == nil)
+        let alone = try #require(ScreenReader.parse(report(
+            packages: ["com.android.talkback"], services: sandfly, touch: "1")))
+        #expect(alone.isOn && alone.runs(sandfly))
+        #expect(alone.newReader == sandfly)
+    }
+
+    @Test func aLearnedReaderIsKnownAmongOtherServices() throws {
+        let state = try #require(ScreenReader.parse(report(
+            packages: ["com.android.talkback", "com.example.sandfly"], services: "\(switchAccess):\(sandfly)",
+            touch: "1"), readers: [sandfly]))
+        #expect(state.runs(sandfly))
+        #expect(state.newReader == nil)
+        #expect(state.installedReaders == [talkBack, sandfly])
+        // In the list it is on even where explore-by-touch was not yet turned on.
+        let early = try #require(ScreenReader.parse(report(
+            packages: ["com.example.sandfly"], services: sandfly), readers: [sandfly]))
+        #expect(early.runs(sandfly) && early.isInstalled)
+    }
+
+    @Test func exploreByTouchWithoutAccessibilityOrWithTalkBackListedIsWhatTheListSays() throws {
+        let off = try #require(ScreenReader.parse(report(services: "null", touch: "1")))
+        #expect(!off.isOn)
+        let talking = try #require(ScreenReader.parse(report(
+            packages: ["com.android.talkback"], services: "\(sandfly):\(talkBack)", touch: "1")))
+        #expect(talking.runs(talkBack) && talking.newReader == nil)
+    }
+
+    @Test func anUninstalledLearnedReaderIsNotOffered() throws {
+        let state = try #require(ScreenReader.parse(report(
+            packages: ["com.android.talkback"], services: "null"), readers: [sandfly, jieshuo]))
+        #expect(state.installedReaders == [talkBack])
+        #expect(state.learnedReaders == [sandfly, jieshuo])
+        let none = try #require(ScreenReader.parse(report(services: "null"), readers: [sandfly]))
+        #expect(!none.isInstalled)
+    }
+
+    @Test func aReadAsksAboutEachLearnedReadersPackageOnce() {
+        let command = ScreenReader.stateCommand(readers: [sandfly, jieshuo, "com.example.sandfly/.Other", talkBack])
+        #expect(command.components(separatedBy: "pm list packages --user $user 'com.example.sandfly'").count == 2)
+        #expect(command.contains("pm list packages --user $user 'com.example.jieshuo'"))
+        // TalkBack is asked about by its own filter, and nothing but a
+        // component reaches a command.
+        #expect(!command.contains("'com.android.talkback'"))
+        let hostile = ScreenReader.stateCommand(readers: ["a/.A'; reboot; '", "x;y/.Z"])
+        #expect(hostile == ScreenReader.stateCommand)
+        let many = (0..<20).map { "com.example.r\($0)/.R" }
+        #expect(ScreenReader.learned(many).count == ScreenReader.maximumLearned)
+    }
+
+    @Test func aMockGuestSwitchesBetweenReaders() {
+        let state = ScreenReaderState(
+            installedService: talkBack, enabledServices: [switchAccess, talkBack], learnedReaders: [sandfly])
+        let sandflyOn = ScreenReader.state(afterTurningOn: true, state, service: sandfly)
+        #expect(sandflyOn.enabledServices == [switchAccess, sandfly])
+        #expect(sandflyOn.runs(sandfly))
+        #expect(ScreenReader.state(afterTurningOn: false, sandflyOn, service: sandfly).enabledServices == [switchAccess])
     }
 
     // MARK: A guest's error text
