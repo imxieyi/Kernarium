@@ -195,22 +195,28 @@ public struct LocationNoticeState: Equatable, Sendable {
 }
 
 /// What a bug report says of the location: the Location switch as the screens
-/// show it, iOS's access, and how many times Android's receiver powered up in
-/// the run (each is one request of an app, or of Android, for a position). One
-/// small text file inside Android's report. It holds no position, no
-/// accuracy, no time of a fix and no app.
+/// show it, iOS's access, whether the guest takes this device's position or a
+/// custom one, and how many times Android's receiver powered up in the run
+/// (each is one request of an app, or of Android, for a position). One small
+/// text file inside Android's report. It holds no position, no accuracy, no
+/// time of a fix and no app.
 public enum LocationReport {
     /// The entry's name in the report's archive.
     public static let name = "andarium/location.txt"
 
-    public static func entry(switchOn: Bool, access: LocationAuthorization, requests: Int) -> BugReportArchive.Entry {
-        .init(name: name, data: Data(text(switchOn: switchOn, access: access, requests: requests).utf8))
+    public static func entry(
+        switchOn: Bool, access: LocationAuthorization, source: LocationSource = .device, requests: Int
+    ) -> BugReportArchive.Entry {
+        .init(name: name, data: Data(text(switchOn: switchOn, access: access, source: source, requests: requests).utf8))
     }
 
-    public static func text(switchOn: Bool, access: LocationAuthorization, requests: Int) -> String {
+    public static func text(
+        switchOn: Bool, access: LocationAuthorization, source: LocationSource = .device, requests: Int
+    ) -> String {
         [
             "location switch: \(switchOn ? "on" : "off")",
             "iOS location access: \(words(for: access))",
+            "location source: \(source == .custom ? "custom" : "this device")",
             "times Android turned its location receiver on in the run: \(requests)",
         ].joined(separator: "\n") + "\n"
     }

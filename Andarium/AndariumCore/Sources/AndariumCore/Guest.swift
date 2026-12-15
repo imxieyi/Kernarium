@@ -32,6 +32,14 @@ public struct Guest: Equatable, Codable, Sendable {
     /// GNSS receiver. Off for a new guest and for one stored before the
     /// switch existed.
     public var location: Bool
+    /// Where the guest's position comes from while `location` is on: this
+    /// device's, or `customLocation`. This device's for a new guest, for one
+    /// stored before the choice existed, and for one whose stored custom
+    /// position is missing or not valid.
+    public var locationSource: LocationSource
+    /// The position the person typed for this guest. Kept when the source
+    /// goes back to this device, so choosing Custom again offers it.
+    public var customLocation: CustomLocation?
     /// The person's choice to share this device's Bluetooth Low Energy radio
     /// with the guest (central role only), read when the guest starts and
     /// never during a run. Off for a new guest and for one stored before the
@@ -78,6 +86,7 @@ public struct Guest: Equatable, Codable, Sendable {
         case cores, memoryMiB, capacityGiB, pendingCapacityGiB, microphone
         case includeInBackups, location, haptics, camera, root, background, bluetooth, clipboard
         case portForwards, portForwardingOn, screenReader
+        case locationSource, customLocation
     }
 
     public init(
@@ -86,7 +95,7 @@ public struct Guest: Equatable, Codable, Sendable {
         location: Bool = false, haptics: Bool = true, camera: Bool = false, root: RootState = RootState(),
         background: BackgroundMode = .default, bluetooth: Bool = false, clipboard: Bool = false,
         portForwards: [PortForward] = [], portForwardingOn: Bool = true, screenReader: ScreenReaderChoices = ScreenReaderChoices(),
-        usedBytes: UInt64 = 0
+        usedBytes: UInt64 = 0, locationSource: LocationSource = .device, customLocation: CustomLocation? = nil
     ) {
         self.cores = cores
         self.memoryMiB = memoryMiB
@@ -94,6 +103,8 @@ public struct Guest: Equatable, Codable, Sendable {
         self.pendingCapacityGiB = pendingCapacityGiB
         self.microphone = microphone
         self.location = location
+        self.customLocation = customLocation
+        self.locationSource = customLocation?.isValid == true ? locationSource : .device
         self.bluetooth = bluetooth
         self.clipboard = clipboard
         self.haptics = haptics
@@ -115,6 +126,12 @@ public struct Guest: Equatable, Codable, Sendable {
         pendingCapacityGiB = try values.decodeIfPresent(Int.self, forKey: .pendingCapacityGiB)
         microphone = try values.decode(Bool.self, forKey: .microphone)
         location = try values.decodeIfPresent(Bool.self, forKey: .location) ?? false
+        // A stored position or source this version cannot read is no choice:
+        // the guest takes this device's position rather than fail to load.
+        let custom = (try? values.decodeIfPresent(CustomLocation.self, forKey: .customLocation)) ?? nil
+        customLocation = custom?.isValid == true ? custom : nil
+        let source = (try? values.decodeIfPresent(LocationSource.self, forKey: .locationSource)) ?? nil
+        locationSource = customLocation == nil ? .device : (source ?? .device)
         bluetooth = try values.decodeIfPresent(Bool.self, forKey: .bluetooth) ?? false
         clipboard = try values.decodeIfPresent(Bool.self, forKey: .clipboard) ?? false
         includeInBackups = try values.decode(Bool.self, forKey: .includeInBackups)
@@ -135,6 +152,13 @@ public struct Guest: Equatable, Codable, Sendable {
         (portForwards, portForwardingOn) = PortForwardRecord.resolve(
             entries: (entries ?? []).map(\.forward), listKeyPresent: values.contains(.portForwards), switchValue: switchValue)
         screenReader = (try? values.decodeIfPresent(ScreenReaderChoices.self, forKey: .screenReader)) ?? ScreenReaderChoices()
+    }
+
+    /// The custom position the guest takes now: the source is Custom and the
+    /// position valid. nil while it takes this device's.
+    public var activeCustomLocation: CustomLocation? {
+        guard locationSource == .custom, let customLocation, customLocation.isValid else { return nil }
+        return customLocation
     }
 
     public var usedGiB: Double { Double(usedBytes) / Double(Limits.bytesPerGiB) }

@@ -309,6 +309,7 @@ struct LocationReportTests {
         #expect(text == """
             location switch: off
             iOS location access: not asked
+            location source: this device
             times Android turned its location receiver on in the run: 3
 
             """)
@@ -324,7 +325,7 @@ struct LocationReportTests {
     @Test func theReportHoldsOnlyFixedWordsAndOneCount() {
         let text = LocationReport.text(switchOn: true, access: .approximate, requests: 12)
         let lines = text.split(separator: "\n")
-        #expect(lines.count == 3)
+        #expect(lines.count == 4)
         // The one number in the file is the count.
         let digits = text.filter(\.isNumber)
         #expect(digits == "12")
