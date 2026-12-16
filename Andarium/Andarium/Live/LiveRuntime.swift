@@ -1099,12 +1099,11 @@ final class LiveRuntime: RuntimeDriver {
         let cameraMode = cameraBootMode()
         let cameraPath = cameraDirectory.map { Self.prepareCalibrationDirectory($0) }?.path
         let bootMode: UInt32 = run.mode == .recovery ? 2 : 1
-        // Root: the release's Magisk ramdisk for every normal boot of this run;
-        // the model decided it before the start and wrote it with the guest.
+        // The selected kernel is immutable for this process after the first launch.
         let rootBoot = run.mode == .normal && run.guest.root.startRooted && rootRelease != nil
-        // The person's safe start: the run's first boot asks Android for safe mode,
-        // and the runtime adds the argument to that boot alone.
-        let safeBoot = rootBoot && run.guest.root.startSafe
+        // The dual-kernel app does not offer the legacy safe-start action.
+        let safeBoot = false
+        if Self.selectedKernelSU == nil { Self.selectedKernelSU = rootBoot }
         let memoryMiB = UInt32(run.guest.memoryMiB)
         runMemoryMiB = run.guest.memoryMiB
         let processorCount = UInt32(run.guest.cores)
@@ -1230,8 +1229,9 @@ final class LiveRuntime: RuntimeDriver {
                                 request.use_jit = extras.engine.statement
                                 // The guest's stylus, on a device that has an Apple Pencil.
                                 request.stylus = stylus ? 1 : 0
-                                // The release's Magisk-patched ramdisk, or its own.
-                                request.android_root = rootBoot ? 1 : 0
+                                // API 66 always uses the unmodified ramdisk.
+                                request.android_root = 0
+                                request.android_kernelsu = rootBoot ? 1 : 0
                                 // The run's first boot starts in Android's safe mode (API 47).
                                 request.android_safe_mode = safeBoot ? 1 : 0
                                 // The shape of the screen's edges the run's first boot is told (API 53), or none.
@@ -1469,9 +1469,10 @@ final class LiveRuntime: RuntimeDriver {
         await operations.guestProcFiles()
     }
 
-    /// The root the carried release holds, read at launch; nil for a release
-    /// with none. The run asks the runtime for the release's own Magisk ramdisk
-    /// only while `Guest.root.startRooted` says so.
+    // Signed text aliases live longer than a VM or scene. The runtime also
+    // enforces this invariant for callers outside the UI.
+    private static var selectedKernelSU: Bool?
+    var processKernelSU: Bool? { Self.selectedKernelSU }
     var rootRelease: RootRelease?
 
     var rootApkURL: URL? { rootRelease?.apkURL(in: storage.releaseDirectory) }
@@ -1903,6 +1904,9 @@ final class LiveRuntime: RuntimeDriver {
         userStopped = false
         model?.runEnded(
             Self.runEnd(result: result, memoryMiB: runMemoryMiB, stoppedByUser: stopped), uptimeSeconds: uptime)
+        if result == Int32(KERNARIUM_RUNTIME_RESULT_KERNEL_REOPEN) {
+            model?.showKernelReopen()
+        }
     }
 
     /// How a run that returned `result` ended, as the screens tell it.

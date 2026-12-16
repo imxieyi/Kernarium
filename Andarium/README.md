@@ -102,24 +102,62 @@ told crease geometry.
 
 ## Build
 
-Packaging the Android runtime and staging the accepted release require no Linux
-runtime build:
+This experimental branch uses the stock and built-in KernelSU kernels.
+It replaces the Magisk UI. Start with the accepted r39 Android release and
+its AOT artifact, the accepted stock bundle and an arm64 Android 4 KiB
+KernelSU bundle. Build both the app and runtime from this branch (API 66).
+
+Build the second bundle on a case-sensitive volume using the
+[kernel build prerequisites](../kernel/mainline-6.18/README.md) and the
+replayed source from this checkout. Use absolute paths for the source,
+build and output directories. The built-in profile keeps Linux modules off.
 
 ```sh
-cmake --preset kernarium-ios-device-android
-cmake --build --preset kernarium-ios-device-android
-Kernarium/scripts/package-ios-frameworks.sh --runtimes android
-Andarium/scripts/stage-system-image.py
-xcodebuild -project Andarium/Andarium.xcodeproj -scheme Andarium \
-    -destination 'generic/platform=iOS' build
+line=kernel/mainline-6.18
+bash "$line/build/build-kernel.sh" --product android --slice arm64 \
+    --build "$BUILD" --kprobe-probe --kernelsu-builtin-probe
+python3 "$line/build/publish-artifact.py" --source "$SOURCE" --build "$BUILD" \
+    --product android --slice arm64 --release-id ksu-local \
+    --output-root "$BUNDLES" --objcopy "$OBJCOPY"
+KSU="$BUNDLES/android-6.18-arm64-4k-ksu-local"
 ```
+
+For the Apple build set `STOCK` to the absolute path of the installed
+stock bundle. Set `MANAGER` to the official
+[Manager v3.3.2 APK](https://github.com/tiann/KernelSU/releases/download/v3.3.2/KernelSU_v3.3.2_32767-release.apk).
+The staging step checks its SHA-256 before publishing the resource directory.
+
+```sh
+python3 kernel/common/artifacts/verify-kernel-artifact.py \
+    --artifact "$STOCK" --common-root kernel/common \
+    --abi-metadata kernel/common/abi/identity.env --compatible \
+    --expected-family android-6.18 --expected-slice arm64 --expected-release-series 6.18 \
+    --descriptor kernel/mainline-6.18/artifacts/accepted-android-4k.env
+cmake --preset kernarium-ios-device-android \
+    -DUML_ANDROID17_KERNEL_ARTIFACT_DIR="$KSU" -DANDARIUM_STOCK_BUNDLE="$STOCK" \
+    -DANDARIUM_STOCK_SHA256="$(shasum -a 256 "$STOCK/kernel/vmlinux" | cut -d' ' -f1)" \
+    -DANDARIUM_KSU_SHA256="$(shasum -a 256 "$KSU/kernel/vmlinux" | cut -d' ' -f1)"
+cmake --build --preset kernarium-ios-device-android
+Kernarium/scripts/package-ios-frameworks.sh --sdk device --runtimes android
+python3 Andarium/scripts/stage-system-image.py --kernelsu-manager "$MANAGER"
+xcodebuild -project Andarium/Andarium.xcodeproj -scheme Andarium \
+    -configuration Debug -destination 'generic/platform=iOS' build
+```
+
+Use `kernarium-ios-simulator-android` and `--sdk simulator` for the
+Simulator. Test with a fresh guest. Boot stock first, stop Android, enable
+KernelSU, fully quit Andarium and reopen it. Check the Manager status after
+the next normal boot. Repeat the process after turning KernelSU off to
+verify the return to stock. One process can use only one kernel.
 
 Frameworks write to `.build/kernarium-xcframeworks` (shared with Kernarium).
 `UmlArm64Aot.xcframework` is packaged for Simulator runtimes from the accepted
 AOT artifact and for device runtimes when `accepted-aot.env` accepts it for
 archives (or via `-DUML_AOT_ARTIFACT=DIR` for measurement builds).
 `stage-system-image.py` verifies the accepted release manifest, layout and any
-Magisk `root/` files (`verify-magisk-boot.py`) into `.build/andarium-system`.
+Magisk `root/` files (`verify-magisk-boot.py`). With `--kernelsu-manager`,
+the staged copy under `.build/andarium-system` carries `kernelsu/Manager.apk`
+in place of those files and preserves the original manifest for AOT.
 Developer builds may stage an unsigned proof image (`--release DIR
 --unsigned-proof`, optionally `--aot-artifact DIR`), which runs only on a fresh
 or isolated guest instance (`ANDARIUM_GUEST_INSTANCE`) and is refused by
@@ -458,13 +496,9 @@ show the end screen and require reopening the app.
   ([orientation](../darwin/device/camera/README.md#orientation)), stores lens
   calibration in backup-excluded Application Support, and uses
   `KERNARIUM_CAMERA_SOURCE` on Simulator (opt-in `CameraGuestTests`).
-- **Root.** Shown only when the bundled release carries `root/`
-  (`RootRelease`). Boots `root/init_boot-magisk.img`
-  ([boot selection](../darwin/device/block/README.md#boot-selection)), installs
-  and launches the release's Magisk APK (`RootAppStep`), falls back to
-  non-rooted boots after an incomplete rooted start using the previous
-  `SessionRecord`, and offers one-shot `safe_mode` recovery starts when the
-  release supports it (`andarium/root.txt`).
+- **Root.** The staged Manager enables the KernelSU switch. A normal boot
+  selects the requested kernel and the release's original ramdisk. Recovery
+  uses stock. The guest installs the Manager and reports startup status.
 - **Input, VoiceOver, keyboard/mouse and resolution.** Touch and cancellation
   use [GuestHost](../GuestHost/README.md); idle side keys fade to Settings'
   opacity unless accessibility settings keep them solid (`SideKeysFade`).
@@ -550,7 +584,7 @@ authorized via `android_adb_public_key`.
   earlier run is dropped. A request that is not confirmed is logged and never
   fails the action. A batch asks through the operations it began with, so one
   that a restart or the run's end cut short asks nothing of the guest that
-  follows (the person's own cancel still asks once). The boot's Magisk app
+  follows (the person's own cancel still asks once). The boot's Manager
   install asks without waiting, so that the 45 second limit of its step counts
   the install alone.
 - **Split app containers.** Installs `.apks`, `.xapk` and `.apkm` (never `.zip`
@@ -609,8 +643,8 @@ use Andarium's resource and catalog.
 Info covers linked libraries, including LLVM on the Simulator. The
 `scripts/acknowledgements.py --verify` check compares the bundled notices
 with pinned sources and accepted artifact records. The tooling test checks
-the rendered digests and framework and prefix coverage. Magisk and BusyBox
-appear only when the bundled release carries root (`requires_root`). AOT translated
+the rendered digests and framework and prefix coverage. KernelSU and its Manager
+have separate source and license entries. AOT translated
 library notices come from the AOT artifact's `licences.json` ("Translated
 system libraries" under AOSP, shown only when `UmlArm64Aot.framework` is
 embedded) and their digest is verified at archive time.

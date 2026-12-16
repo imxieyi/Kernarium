@@ -262,7 +262,7 @@ std::size_t recorded_kernel_text_aliases(KernelTextAlias *aliases,
 
 namespace {
 
-/* Whether the __TEXT,__uml_elf section of the image `header` names is exactly
+/* Whether one of the two signed __TEXT kernel sections of the image `header` names is exactly
  * [image, image + size). */
 [[nodiscard]] bool embedded_section_is(const mach_header_64 *header,
 	const void *image, std::size_t size) noexcept
@@ -270,8 +270,11 @@ namespace {
 	if (header == nullptr)
 		return false;
 	unsigned long length = 0;
-	const void *const start =
-		getsectiondata(header, "__TEXT", "__uml_elf", &length);
+	const void *start = getsectiondata(header, "__TEXT", "__uml_elf", &length);
+	if (start != nullptr && start == image && length == size)
+		return true;
+	length = 0;
+	start = getsectiondata(header, "__TEXT", "__uml_stock", &length);
 	return start != nullptr && start == image && length == size;
 }
 

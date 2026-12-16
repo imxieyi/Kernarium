@@ -35,17 +35,22 @@ uml_kernel_config_compose() {
 }
 
 # Apply $uml_config_fragment to $uml_config_file. A line enables a symbol,
-# sets a decimal or string value, or disables a symbol; nothing else is
-# accepted. --keep-case keeps scripts/config from upper-casing symbols such as
-# FONT_8x16.
+# selects a module, sets a decimal or string value, or disables a symbol;
+# nothing else is accepted. --keep-case keeps scripts/config from upper-casing
+# symbols such as FONT_8x16.
 uml_kernel_config_apply() {
+	uml_config_cr=$(printf '\r')
 	while IFS= read -r uml_config_line; do
+		uml_config_line=${uml_config_line%"$uml_config_cr"}
 		uml_config_symbol=${uml_config_line%%=*}
 		uml_config_symbol=${uml_config_symbol#CONFIG_}
 		uml_config_value=${uml_config_line#*=}
 		case "$uml_config_line" in
 		CONFIG_*=y)
 			set -- -e "$uml_config_symbol"
+			;;
+		CONFIG_*=m)
+			set -- -m "$uml_config_symbol"
 			;;
 		CONFIG_*=\"*\")
 			uml_config_value=${uml_config_value#\"}
@@ -104,6 +109,7 @@ uml_kernel_config_verify() {
 	}
 	BEGIN {
 		while ((getline line < config) > 0) {
+			sub(/\r$/, "", line)
 			if (match(line, /^CONFIG_[A-Za-z0-9_]+=/)) {
 				split(line, parts, "=")
 				built[parts[1]] = substr(line, index(line, "=") + 1)
@@ -115,6 +121,7 @@ uml_kernel_config_verify() {
 		}
 		close(config)
 	}
+	{ sub(/\r$/, "") }
 	/^#/ && !/^# CONFIG_[A-Za-z0-9_]+ is not set$/ { next }
 	/^$/ { next }
 	{

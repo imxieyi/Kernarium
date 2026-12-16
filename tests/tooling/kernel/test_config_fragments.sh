@@ -47,6 +47,7 @@ cat >"$TEST_ROOT/overlay.fragment" <<'EOF'
 # A comment naming CONFIG_IGNORED=y is not a request.
 
 CONFIG_ENABLED=y
+CONFIG_MODULED=m
 CONFIG_FONT_8x16=y
 CONFIG_NR=64
 CONFIG_LSM="landlock,smack"
@@ -61,6 +62,7 @@ cmp -s "$TEST_ROOT/base.fragment" "$CONFIG" ||
 	fail "the base fragment was not copied verbatim"
 cat >"$TEST_ROOT/expected.log" <<EOF
 [--file][$CONFIG][--keep-case][-e][ENABLED]
+[--file][$CONFIG][--keep-case][-m][MODULED]
 [--file][$CONFIG][--keep-case][-e][FONT_8x16]
 [--file][$CONFIG][--keep-case][--set-val][NR][64]
 [--file][$CONFIG][--keep-case][--set-str][LSM][landlock,smack]
@@ -73,10 +75,24 @@ cmp -s "$TEST_ROOT/expected.log" "$CONFIG_LOG" || {
 	fail "fragment lines did not become the expected scripts/config calls"
 }
 
+# Windows checkouts may turn tracked fragments into CRLF; parsing must preserve
+# the same settings as the LF form used by the Darwin build.
+printf 'CONFIG_CRLF_ENABLED=y\r\n# CONFIG_CRLF_DISABLED is not set\r\n' \
+	>"$TEST_ROOT/crlf.fragment"
+: >"$CONFIG_LOG"
+uml_kernel_config_compose "$SOURCE" "$CONFIG" "$TEST_ROOT/base.fragment" \
+	"$TEST_ROOT/crlf.fragment" || fail "CRLF config fragment did not compose"
+cat >"$TEST_ROOT/expected-crlf.log" <<EOF
+[--file][$CONFIG][--keep-case][-e][CRLF_ENABLED]
+[--file][$CONFIG][--keep-case][-d][CRLF_DISABLED]
+EOF
+cmp -s "$TEST_ROOT/expected-crlf.log" "$CONFIG_LOG" ||
+	fail "CRLF config fragment lines were not normalized"
+
 # Callers test the status, which suspends errexit inside the functions, so a
 # rejection must still stop composition before the rejected line is applied.
 for line in \
-	'CONFIG_MODULE=m' \
+	'CONFIG_MODULE=mm' \
 	'CONFIG_OFF=n' \
 	'CONFIG_HEX=0x10' \
 	'CONFIG_NEGATIVE=-1' \
@@ -125,22 +141,31 @@ CONFIG_SHARED=y
 CONFIG_NR=64
 CONFIG_LSM="landlock,smack"
 CONFIG_SELECTED=y
+CONFIG_MODULED=m
 # CONFIG_DISABLED is not set
 EOF
 cat >"$TEST_ROOT/requested-base.fragment" <<'EOF'
 CONFIG_SHARED=y
 CONFIG_NR=32
+CONFIG_MODULED=y
 # CONFIG_ABSENT is not set
 EOF
 cat >"$TEST_ROOT/requested-overlay.fragment" <<'EOF'
 CONFIG_NR=64
 CONFIG_LSM="landlock,smack"
+CONFIG_MODULED=m
 # CONFIG_DISABLED is not set
 EOF
 uml_kernel_config_verify "$TEST_ROOT/resolved.config" \
 	"$TEST_ROOT/requested-base.fragment" \
 	"$TEST_ROOT/requested-overlay.fragment" ||
 	fail "a configuration matching its fragments was rejected"
+printf 'CONFIG_CRLF_ENABLED=y\r\n# CONFIG_CRLF_DISABLED is not set\r\n' \
+	>"$TEST_ROOT/crlf.fragment"
+printf 'CONFIG_CRLF_ENABLED=y\r\n# CONFIG_CRLF_DISABLED is not set\r\n' \
+	>"$TEST_ROOT/crlf.config"
+uml_kernel_config_verify "$TEST_ROOT/crlf.config" "$TEST_ROOT/crlf.fragment" ||
+	fail "CRLF config and fragment were not verified"
 
 check_mismatch() {
 	request=$1
@@ -157,6 +182,12 @@ check_mismatch() {
 }
 check_mismatch 'CONFIG_DROPPED=y' \
 	"CONFIG_DROPPED: $TEST_ROOT/mismatch.fragment requested y, resolved absent"
+check_mismatch 'CONFIG_DROPPED_MODULE=m' \
+	"CONFIG_DROPPED_MODULE: $TEST_ROOT/mismatch.fragment requested m, resolved absent"
+check_mismatch 'CONFIG_MODULED=y' \
+	"CONFIG_MODULED: $TEST_ROOT/mismatch.fragment requested y, resolved m"
+check_mismatch 'CONFIG_SELECTED=m' \
+	"CONFIG_SELECTED: $TEST_ROOT/mismatch.fragment requested m, resolved y"
 check_mismatch '# CONFIG_SELECTED is not set' \
 	"CONFIG_SELECTED: $TEST_ROOT/mismatch.fragment requested n, resolved y"
 check_mismatch 'CONFIG_NR=32' \
@@ -233,5 +264,57 @@ list_problems=$(awk '
 	printf '%s\n' "$list_problems" >&2
 	fail "the Android symbol lists contradict the fragments"
 }
+
+# Probe configurations remain explicit and cannot turn an absent backend into
+# a successful build merely by requesting KPROBES in the input fragment.
+KPROBE_FRAGMENT="$ANDROID_CONFIG_DIR/kprobe-probe.fragment"
+: >"$CONFIG_LOG"
+uml_kernel_config_compose "$SOURCE" "$CONFIG" "$TEST_ROOT/base.fragment" \
+	"$ANDROID_CONFIG_DIR/module-probe.fragment" "$KPROBE_FRAGMENT" ||
+	fail "experimental module and kprobe fragments did not compose"
+for symbol in MODULES UML_ARM64_KPROBES KPROBES KRETPROBES; do
+	grep -F "[--keep-case][-e][$symbol]" "$CONFIG_LOG" >/dev/null ||
+		fail "probe composition did not request $symbol"
+done
+expect_diagnostic "CONFIG_KPROBES: $KPROBE_FRAGMENT requested y, resolved absent" \
+	uml_kernel_config_verify "$TEST_ROOT/resolved.config" "$KPROBE_FRAGMENT"
+
+# Kprobes can be composed without enabling Linux loadable modules.
+: >"$CONFIG_LOG"
+uml_kernel_config_compose "$SOURCE" "$CONFIG" "$TEST_ROOT/base.fragment" \
+	"$KPROBE_FRAGMENT" || fail "kprobe-only fragment did not compose"
+for symbol in UML_ARM64_KPROBES KPROBES KRETPROBES; do
+	grep -F "[--keep-case][-e][$symbol]" "$CONFIG_LOG" >/dev/null ||
+		fail "kprobe-only composition did not request $symbol"
+done
+if grep -F 'MODULES' "$CONFIG_LOG" >/dev/null; then
+	fail "kprobe-only composition unexpectedly requested Linux module loading"
+fi
+
+KSU_FRAGMENT="$ANDROID_CONFIG_DIR/kernelsu-builtin-probe.fragment"
+: >"$CONFIG_LOG"
+uml_kernel_config_compose "$SOURCE" "$CONFIG" "$TEST_ROOT/base.fragment" \
+	"$KPROBE_FRAGMENT" "$KSU_FRAGMENT" ||
+	fail "builtin KernelSU fragment did not compose"
+grep -F '[--keep-case][-d][MODULES]' "$CONFIG_LOG" >/dev/null ||
+	fail "builtin KernelSU did not explicitly disable Linux modules"
+cat >"$TEST_ROOT/kernelsu.config" <<'EOF'
+CONFIG_KSU=y
+# CONFIG_MODULES is not set
+# CONFIG_KSU_DEBUG is not set
+# CONFIG_KSU_DISABLE_MANAGER is not set
+# CONFIG_KSU_DISABLE_POLICY is not set
+CONFIG_FTRACE_SYSCALLS=y
+EOF
+uml_kernel_config_verify "$TEST_ROOT/kernelsu.config" "$KSU_FRAGMENT" ||
+	fail "builtin KernelSU config with Linux modules disabled was rejected"
+
+expect_diagnostic "--kprobe-probe requires --product android --slice arm64 without --lockdep" \
+	sh "$ROOT_DIR/kernel/mainline-6.18/build/build-kernel.sh" \
+	--build "$TEST_ROOT/build" --product linux --kprobe-probe
+expect_diagnostic "--kernelsu-builtin-probe requires Android arm64 kprobes, no module probe and no external module" \
+	sh "$ROOT_DIR/kernel/mainline-6.18/build/build-kernel.sh" \
+	--build "$TEST_ROOT/build" --product android --kprobe-probe \
+	--kernelsu-builtin-probe --module-probe
 
 printf '%s\n' "kernel config fragment composition tests passed"

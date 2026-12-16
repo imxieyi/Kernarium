@@ -18,8 +18,8 @@
  * 60 adds the x86-64 guest flavour; 61 adds the image boot request's
  * fields to the boot request; 62 adds set_memory_planning_limit at the
  * end of the table; 63 adds port forwarding; 64 adds the image data layout
- * to the boot request; 65 adds the image data layout mismatch result. */
-#define KERNARIUM_RUNTIME_API_VERSION 65U
+ * to the boot request; 65 adds the image data layout mismatch result. 66 appends android_kernelsu. */
+#define KERNARIUM_RUNTIME_API_VERSION 66U
 
 #if defined(__OBJC__)
 @class MTKView;
@@ -279,22 +279,17 @@ enum {
  * at each boot request, and a guest that restarts itself inside a run keeps the
  * one its run was asked with. A Linux guest ignores it.
  *
- * android_root (runtime API 46) asks for the root boot: a nonzero value starts
- * the guest, on every boot and restart of the run, with the Magisk-patched
- * ramdisk that the release carries beside its system disk
- * (darwin/device/block/README.md, "Boot selection"). Zero, and a request whose
- * struct_size does not cover the field, boot the release's own ramdisk, so
- * Kernarium is unchanged. The runtime never takes a ramdisk from any other
- * file: a request for root against a release that carries none fails the run
- * with -UML_EMULATOR_INVALID_ARGUMENT, and recovery keeps its own ramdisk. A
- * Linux guest ignores the field.
+ * android_root is reserved and ignored. Both kernels use unmodified disks.
+ * android_kernelsu (API 66) selects the embedded KernelSU kernel only for
+ * an explicit normal boot with value 1. Missing fields select stock.
+ * Changing the kernel in a process requires a fresh application launch.
  *
  * android_safe_mode (runtime API 47) asks for the safe start: a nonzero value
  * adds androidboot.kernarium.safe_mode=1 to the run's first boot when that boot
  * is not recovery, and to no restart of the run. A release whose image carries
  * the init file for it (its manifest's android.boot_options names "safe_mode")
- * turns the argument into Android's own safe mode for that boot, in which
- * Magisk turns its modules and Zygisk off; any other release ignores it. Zero,
+ * turns the argument into Android's own safe mode for that boot, while
+ * the Android safe-mode flag is set. any other release ignores it. Zero,
  * and a request whose struct_size does not cover the field, add nothing. A
  * Linux guest ignores the field.
  *
@@ -356,6 +351,9 @@ typedef struct kernarium_runtime_boot {
     uint32_t data_gib;
     const char* seed_path;
     uint32_t data_layout;
+    /* API 65 ends with four bytes of padding on the supported 64-bit hosts. */
+    uint32_t reserved_api65;
+    uint32_t android_kernelsu;
 } kernarium_runtime_boot;
 
 /* The value of kernarium_runtime_boot.use_jit. */
@@ -429,6 +427,7 @@ enum {
      * without any refusal. It is outside the range of the negated
      * uml_emulator errors (-1 through -4). */
     KERNARIUM_RUNTIME_RESULT_MEMORY_REFUSED = -101,
+    KERNARIUM_RUNTIME_RESULT_KERNEL_REOPEN = -106,
     /* The guest restarted itself five times in a row within 15 seconds of its
      * boot, or, for Android, eight times in a row each within 15 seconds or
      * before its boot had finished (init processed sys.boot_completed=1,

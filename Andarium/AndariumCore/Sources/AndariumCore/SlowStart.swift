@@ -6,7 +6,7 @@ import GuestHostCore
 public typealias SlowStart = GuestHostCore.SlowStart
 
 extension SlowStart {
-    /// A Magisk update uses the ordinary wait with the plain wording.
+    /// A KernelSU update uses the ordinary wait with the plain wording.
     public var rootedUpdate: Bool { usesOrdinaryPatience }
 
     /// Whether a start of `kind` is long by its nature.
@@ -19,7 +19,7 @@ extension SlowStart {
     /// seen to complete (`InstanceFiles.firstBootPending`): an ordinary start
     /// of such a guest is its first still, though the data disk exists. A
     /// Recovery start is not the boot that completes it. `rooted` says that the
-    /// start boots the Magisk ramdisk: with an update (`.upgrade`) it has the
+    /// start boots the KernelSU kernel: with an update (`.upgrade`) it has the
     /// ordinary patience.
     public mutating func begin(
         at reading: TimeInterval, kind: BootKind = .normal, firstBootPending: Bool = false, rooted: Bool = false

@@ -39,7 +39,7 @@ selector in the error code, as on x86 Linux.
  create mode 100644 arch/arm64/um/ldt.c
 
 diff --git a/arch/arm64/um/Makefile b/arch/arm64/um/Makefile
-index 89176bf972fd567496f592b236b613f19b48a2c5..db6224964bba452b102bc7635f4d6eb04ffaf13c 100644
+index 4b4dccd3482989fa995cb04ab68569a8e335be30..e2f6f7d520a44e09deddf71dc461481c2718dfa7 100644
 --- a/arch/arm64/um/Makefile
 +++ b/arch/arm64/um/Makefile
 @@ -12,7 +12,7 @@ obj-$(CONFIG_UML_ARM64_VDSO) += vdso/

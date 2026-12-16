@@ -32,10 +32,10 @@ struct SlowStartTests {
         }
     }
 
-    /// A start that boots Magisk and is an update shows the notice with an
+    /// A start that boots KernelSU and is an update shows the notice with an
     /// ordinary start's patience, and keeps the plain wording of a long start:
     /// the safe start is reached through Stop.
-    @Test func anUpdateThatBootsMagiskWaitsAsLongAsAnOrdinaryStartAndStaysLong() {
+    @Test func anUpdateThatBootsKernelSUWaitsAsLongAsAnOrdinaryStartAndStaysLong() {
         var start = SlowStart()
         start.begin(at: t0, kind: .upgrade, rooted: true)
         #expect(start.longByNature && start.rootedUpdate)
@@ -51,7 +51,7 @@ struct SlowStartTests {
         #expect(restarted.patience == SlowStart.threshold && restarted.longByNature)
     }
 
-    @Test func onlyAnUpdateThatBootsMagiskIsShortened() {
+    @Test func onlyAnUpdateThatBootsKernelSUIsShortened() {
         // Without root an update keeps its eight minutes.
         var plain = SlowStart()
         plain.begin(at: t0, kind: .upgrade, rooted: false)

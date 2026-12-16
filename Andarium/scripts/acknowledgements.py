@@ -30,14 +30,8 @@ that digest as `generated_from.aot_licences_sha256`, so the archive check
 from the notices of another artifact than the accepted one, and says to run
 this script again.
 
-Magisk and BusyBox: the Android release may carry Magisk's files (root) and,
-with them, BusyBox. Their projects are shown only where the release carries
-root (`requires_root`, which the application answers from the release it
-carries). Magisk's license text is the GPL-3.0 and is taken from two upstream
-projects' own copies, which must agree byte for byte (GPL3_COPIES); BusyBox's
-is the GPL-2.0 text shared with the
-kernel. Each page says where the source of both is available: the Magisk
-project, at the tag of the version the release carries (MAGISK_VERSION).
+The kernel component and Manager have separate source revisions and licenses.
+Both ship with the Android guest regardless of the switch position.
 
 Coverage is measured against what the application embeds: the frameworks in
 Andarium/Andarium.xcodeproj and the components of the iOS device prefixes'
@@ -100,16 +94,10 @@ GROUPS = [
     {"id": "libraries", "title": "Libraries"},
 ]
 
-# The version of Magisk that the Android release's root files carry, and the
-# public place where the source of Magisk and of the BusyBox it includes is
-# available at that version's tag.
-MAGISK_VERSION = "v31.1"
-MAGISK_SOURCE = "https://github.com/topjohnwu/Magisk"
-MAGISK_SOURCE_NOTICE = (
-    f"The source code of Magisk and of the BusyBox it includes, in the version Andarium carries "
-    f"({MAGISK_VERSION}), is available from the Magisk project at {MAGISK_SOURCE}, at the tag "
-    f"{MAGISK_VERSION}."
-)
+KSU_REVISION = "861089b5a268567ea4fe5a611d2e258361e8d84e"
+MANAGER_REVISION = "fdd2012b811825045f757d6dc502707558f140f7"
+MANAGER_VERSION = "v3.3.2"
+KSU_SOURCE = "https://github.com/tiann/KernelSU"
 
 # Two upstream projects' own copies of the GPL-3.0 text: (source, path). They
 # must agree byte for byte.
@@ -373,6 +361,23 @@ def llvm_archive_notices(path: Path, name: str, wanted: set[str]) -> dict[str, b
     raise Problem(f"LLVM archive is missing notice sources {sorted(wanted - files.keys())}")
 
 
+def kernelsu_projects() -> list[dict]:
+    return [
+        project_entry(
+            id="kernelsu", group="system", name="KernelSU",
+            copyright="The KernelSU contributors", license="GNU GPL v2", spdx="GPL-2.0-only",
+            requires_root=True, licenses=["gpl-2.0"],
+            texts=[{"title": "Source code", "text": f"KernelSU kernel sources: {KSU_SOURCE}/tree/{KSU_REVISION}/kernel"}],
+        ),
+        project_entry(
+            id="kernelsu-manager", group="system", name="KernelSU Manager",
+            copyright="The KernelSU contributors", license="GNU GPL v3 or later", spdx="GPL-3.0-or-later",
+            requires_root=True, licenses=["gpl-3.0"],
+            texts=[{"title": "Source code", "text": f"KernelSU Manager {MANAGER_VERSION}: {KSU_SOURCE}/tree/{MANAGER_REVISION}"}],
+        ),
+    ]
+
+
 def translated_project(notices: list[dict[str, str]]) -> dict:
     """The project that lists the notices of the translated libraries, shown
     under the Android Open Source Project where UmlArm64Aot is embedded.
@@ -478,28 +483,7 @@ def projects(texts: Texts, notices: list[dict[str, str]], llvm: dict, blake3: st
             licenses=["apache-2.0"],
         ),
         linux_project("KRuntime_Android_6_18_4K"),
-        project_entry(
-            id="magisk",
-            group="system",
-            name="Magisk",
-            copyright="The Magisk contributors",
-            license="GNU GPL v3 or later",
-            spdx="GPL-3.0-or-later",
-            requires_root=True,
-            licenses=["gpl-3.0"],
-            texts=[{"title": "Source code", "text": MAGISK_SOURCE_NOTICE}],
-        ),
-        project_entry(
-            id="busybox",
-            group="system",
-            name="BusyBox",
-            copyright="The BusyBox contributors",
-            license="GNU GPL v2",
-            spdx="GPL-2.0-only",
-            requires_root=True,
-            licenses=["gpl-2.0"],
-            texts=[{"title": "Source code", "text": MAGISK_SOURCE_NOTICE}],
-        ),
+        *kernelsu_projects(),
         *host_projects(texts, blake3, mesa_holders=MESA_HOLDERS, gvdb_license="gvdb-lgpl-2.1"),
         llvm,
     ]

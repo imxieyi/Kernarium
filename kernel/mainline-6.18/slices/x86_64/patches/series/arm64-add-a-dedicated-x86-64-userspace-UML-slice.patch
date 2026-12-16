@@ -110,7 +110,7 @@ index 1f8ca002428d50244d6501cdb626447b08556dea..fc4b11b5702854b92f7a626abd660ac5
 -	def_bool y
 +	def_bool !UML_X86_64_USERSPACE_ONLY
 diff --git a/arch/arm64/um/Makefile b/arch/arm64/um/Makefile
-index ea194ac4aa506e65c3d33e2482c0c24de15b8d9f..786b0401ddfb057bb2b33cb36f9ac861a0c50475 100644
+index 54de566f12bd3d50c1c98acf6b9a6badf5a9b359..18d256e91e49eb17bec32b5902799d0c60a82777 100644
 --- a/arch/arm64/um/Makefile
 +++ b/arch/arm64/um/Makefile
 @@ -1,7 +1,8 @@

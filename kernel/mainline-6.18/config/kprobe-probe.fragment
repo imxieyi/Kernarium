@@ -1,0 +1,11 @@
+# SPDX-License-Identifier: GPL-2.0-or-later
+# Experimental Darwin arm64 BRK/XOL backend; not a release configuration.
+CONFIG_UML_ARM64_KPROBES=y
+CONFIG_KPROBES=y
+CONFIG_KRETPROBES=y
+CONFIG_KALLSYMS=y
+CONFIG_KALLSYMS_ALL=y
+# CONFIG_KPROBES_ON_FTRACE is not set
+# CONFIG_OPTPROBES is not set
+# CONFIG_KPROBE_EVENTS is not set
+# CONFIG_KRETPROBE_ON_RETHOOK is not set

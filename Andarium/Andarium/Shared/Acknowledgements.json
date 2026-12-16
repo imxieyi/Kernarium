@@ -306,40 +306,40 @@
    "frameworks": [],
    "components": [],
    "licenses": [
-    "gpl-3.0"
+    "gpl-2.0"
    ],
    "texts": [
     {
      "title": "Source code",
-     "text": "The source code of Magisk and of the BusyBox it includes, in the version Andarium carries (v31.1), is available from the Magisk project at https://github.com/topjohnwu/Magisk, at the tag v31.1."
+     "text": "KernelSU kernel sources: https://github.com/tiann/KernelSU/tree/419f6772d3a9f6c592f7135ebb19e477b6ff904b/kernel"
     }
    ],
-   "id": "magisk",
+   "id": "kernelsu",
    "group": "system",
-   "name": "Magisk",
-   "copyright": "The Magisk contributors",
-   "license": "GNU GPL v3 or later",
-   "spdx": "GPL-3.0-or-later",
+   "name": "KernelSU",
+   "copyright": "The KernelSU contributors",
+   "license": "GNU GPL v2",
+   "spdx": "GPL-2.0-only",
    "requires_root": true
   },
   {
    "frameworks": [],
    "components": [],
    "licenses": [
-    "gpl-2.0"
+    "gpl-3.0"
    ],
    "texts": [
     {
      "title": "Source code",
-     "text": "The source code of Magisk and of the BusyBox it includes, in the version Andarium carries (v31.1), is available from the Magisk project at https://github.com/topjohnwu/Magisk, at the tag v31.1."
+     "text": "KernelSU Manager v3.3.2: https://github.com/tiann/KernelSU/tree/fdd2012b811825045f757d6dc502707558f140f7"
     }
    ],
-   "id": "busybox",
+   "id": "kernelsu-manager",
    "group": "system",
-   "name": "BusyBox",
-   "copyright": "The BusyBox contributors",
-   "license": "GNU GPL v2",
-   "spdx": "GPL-2.0-only",
+   "name": "KernelSU Manager",
+   "copyright": "The KernelSU contributors",
+   "license": "GNU GPL v3 or later",
+   "spdx": "GPL-3.0-or-later",
    "requires_root": true
   },
   {

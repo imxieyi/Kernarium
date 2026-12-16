@@ -1,0 +1,8 @@
+# SPDX-License-Identifier: GPL-2.0-or-later
+# Experimental builtin integration of the pinned official KernelSU source.
+CONFIG_KSU=y
+# CONFIG_MODULES is not set
+# CONFIG_KSU_DEBUG is not set
+# CONFIG_KSU_DISABLE_MANAGER is not set
+# CONFIG_KSU_DISABLE_POLICY is not set
+CONFIG_FTRACE_SYSCALLS=y

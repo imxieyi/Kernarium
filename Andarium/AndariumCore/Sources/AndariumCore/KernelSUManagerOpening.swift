@@ -2,7 +2,7 @@
 
 import Foundation
 
-/// Opening the Magisk app on the guest's screen after the application put it
+/// Opening the KernelSU Manager on the guest's screen after the application put it
 /// in (`RootInstallRule.opensAppAfterInstall`), so that its one-time setup
 /// dialog is the first thing the person meets.
 ///
@@ -27,7 +27,7 @@ import Foundation
 /// wrong result, and it keeps the open working if the answer to the unlock
 /// question ever changes its shape. It never fails the start: the caller
 /// records the result and goes on.
-public enum MagiskAppOpening {
+public enum KernelSUManagerOpening {
     public struct Policy: Equatable, Sendable {
         /// How many times user 0 is asked whether it is unlocked, `pollInterval`
         /// apart, before the tries begin; they begin whatever the answers were.
@@ -64,7 +64,7 @@ public enum MagiskAppOpening {
     /// `sleep` is the wait between asks, which a test replaces.
     public static func run(
         shell: any GuestShell, policy: Policy = .standard,
-        sleep: @Sendable (Duration) async -> Void = MagiskAppOpening.pause
+        sleep: @Sendable (Duration) async -> Void = KernelSUManagerOpening.pause
     ) async -> Bool {
         var polls = 0
         while polls < policy.unlockPolls {
@@ -84,24 +84,24 @@ public enum MagiskAppOpening {
     }
 
     static func isUnlocked(shell: any GuestShell, limit: Duration) async -> Bool {
-        guard let answer = try? await shell.run(MagiskApp.userStateCommand, limit: limit) else { return false }
-        return MagiskApp.isUnlocked(answer)
+        guard let answer = try? await shell.run(KernelSUManager.userStateCommand, limit: limit) else { return false }
+        return KernelSUManager.isUnlocked(answer)
     }
 
     /// One try: the launcher activity is resolved, started, and found in focus.
     static func tryOnce(shell: any GuestShell, limit: Duration) async -> Bool {
-        guard let resolved = try? await shell.run(MagiskApp.resolveCommand, limit: limit),
-            let component = MagiskApp.launcherComponent(in: resolved)
+        guard let resolved = try? await shell.run(KernelSUManager.resolveCommand, limit: limit),
+            let component = KernelSUManager.launcherComponent(in: resolved)
         else { return false }
-        guard let started = try? await shell.run(MagiskApp.startCommand(component: component), limit: limit),
-            MagiskApp.startTaken(started)
+        guard let started = try? await shell.run(KernelSUManager.startCommand(component: component), limit: limit),
+            KernelSUManager.startTaken(started)
         else { return false }
-        guard let focus = try? await shell.run(MagiskApp.focusCommand, limit: limit) else { return false }
-        return MagiskApp.hasFocus(focus)
+        guard let focus = try? await shell.run(KernelSUManager.focusCommand, limit: limit) else { return false }
+        return KernelSUManager.hasFocus(focus)
     }
 }
 
-extension MagiskApp {
+extension KernelSUManager {
     /// `RUNNING_UNLOCKED` once user 0's credential-encrypted storage is open.
     static let userStateCommand = "am get-started-user-state 0"
     /// The activity the launcher would start, as `package/class` on the
@@ -159,7 +159,7 @@ extension MagiskApp {
     /// The task in focus is this package's. The query's output is the lines of
     /// the activity manager's dump that name the focused task, so it counts
     /// only when the query succeeded and exactly one line is the current
-    /// record, `topDisplayFocusedRootTask=Task{... A=10126:com.topjohnwu.magisk}`
+    /// record, `topDisplayFocusedRootTask=Task{... A=10126:me.weishu.kernelsu}`
     /// (the key begins the line, never the tail of another key such as
     /// `previous_topDisplayFocusedRootTask`), and the record's own value, up to
     /// its closing brace, holds exactly one `A=<uid>:<package>` field, at the

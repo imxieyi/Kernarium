@@ -326,14 +326,14 @@ struct JitStartQuestionTests {
     /// the action. Each action writes the file once itself, and the start it
     /// makes writes it again.
     enum RootAnswer: CaseIterable {
-        case tryRootAgain, startInSafeMode, startWithoutRoot, reinstallMagiskApp
+        case tryRootAgain, startInSafeMode, startWithoutRoot, reinstallKernelSUManager
 
         /// The root choices of a guest that is offered what this action answers.
         func offer(_ root: inout RootState) {
             switch self {
             case .tryRootAgain, .startInSafeMode: root.attention = .failedStart
             case .startWithoutRoot: root.attention = .stoppedStart
-            case .reinstallMagiskApp: root.appAbsentKept = true
+            case .reinstallKernelSUManager: root.appAbsentKept = true
             }
         }
 
@@ -342,7 +342,7 @@ struct JitStartQuestionTests {
             switch self {
             case .tryRootAgain, .startInSafeMode: root.attention == .failedStart
             case .startWithoutRoot: root.attention == .stoppedStart
-            case .reinstallMagiskApp: root.appAbsentKept
+            case .reinstallKernelSUManager: root.appAbsentKept
             }
         }
 
@@ -354,7 +354,7 @@ struct JitStartQuestionTests {
             case .tryRootAgain: model.tryRootAgain()
             case .startInSafeMode: model.startSafely()
             case .startWithoutRoot: model.start(.normal, withoutRoot: true)
-            case .reinstallMagiskApp: model.reinstallMagiskApp()
+            case .reinstallKernelSUManager: model.reinstallKernelSUManager()
             }
         }
     }

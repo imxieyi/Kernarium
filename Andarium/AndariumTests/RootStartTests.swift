@@ -7,7 +7,7 @@ import Testing
 
 /// What a start does about root, as the model plays it against a driver that
 /// records: the ramdisk the guest is written with before the runtime is
-/// handed the start, and the boot screen's Magisk app step.
+/// handed the start, and the boot screen's KernelSU Manager step.
 @MainActor
 final class RootStartTests {
     // The model of a test adopts the process's App Intent hub, which the suites
@@ -18,22 +18,22 @@ final class RootStartTests {
     private let host = HostDevice(
         name: "iPad", processorCount: 6, memory: MemoryPolicy(maximumsMiB: [4096]), freeStorageBytes: 40_000_000_000
     )
-    private let release = RootRelease(versionName: "v31.1", versionCode: 31100, apkPath: "root/Magisk-v31.1.apk")
-    private let apk = URL(fileURLWithPath: "/release/root/Magisk-v31.1.apk")
+    private let release = RootRelease.manager
+    private let apk = URL(fileURLWithPath: "/release/kernelsu/Manager.apk")
 
-    /// What the image answers to the commands that open the Magisk app once it
+    /// What the image answers to the commands that open the KernelSU Manager once it
     /// is in: user 0 unlocked, the launcher activity, a start the activity
     /// manager takes and the app's task in focus. Nil for any other command.
     private nonisolated static func openingAnswer(_ command: String) -> GuestShellOutput? {
         if command.hasPrefix("am get-started-user-state") { return GuestShellOutput(text: "RUNNING_UNLOCKED\n", exitCode: 0) }
         if command.hasPrefix("cmd package resolve-activity") {
-            return GuestShellOutput(text: "priority=0 preferredOrder=0 match=0x108000 specificIndex=-1 isDefault=false\ncom.topjohnwu.magisk/.ui.MainActivity\n", exitCode: 0)
+            return GuestShellOutput(text: "priority=0 preferredOrder=0 match=0x108000 specificIndex=-1 isDefault=false\nme.weishu.kernelsu/.ui.MainActivity\n", exitCode: 0)
         }
         if command.hasPrefix("am start") {
-            return GuestShellOutput(text: "Starting: Intent { cmp=com.topjohnwu.magisk/.ui.MainActivity }\n", exitCode: 0)
+            return GuestShellOutput(text: "Starting: Intent { cmp=me.weishu.kernelsu/.ui.MainActivity }\n", exitCode: 0)
         }
         if command.hasPrefix("dumpsys activity activities") {
-            return GuestShellOutput(text: "  topDisplayFocusedRootTask=Task{4125ccd #6 type=standard A=10126:com.topjohnwu.magisk}\n", exitCode: 0)
+            return GuestShellOutput(text: "  topDisplayFocusedRootTask=Task{4125ccd #6 type=standard A=10126:me.weishu.kernelsu}\n", exitCode: 0)
         }
         return nil
     }
@@ -70,7 +70,7 @@ final class RootStartTests {
         }
     }
 
-    /// A guest shell with no Magisk app whose command to open it waits until
+    /// A guest shell with no KernelSU Manager whose command to open it waits until
     /// the test lets it go: the app has been installed, and the step is
     /// still inside its bound.
     private final class OpenGatedShell: GuestShell, @unchecked Sendable {
@@ -113,7 +113,60 @@ final class RootStartTests {
         return (model, driver)
     }
 
-    @Test func aStartWithRootOnAsksTheRuntimeForTheMagiskRamdisk() {
+    @Test func aFailedSaveRestoresThePreviousKernelChoice() {
+        for initial in [true, false] {
+            let (model, driver) = model(rootOn: initial)
+            model.guest?.root.appVersionCode = 32767
+            let before = model.guest?.root
+            driver.saveError = InstanceError.refused("The disk is full.")
+            model.setRoot(!initial)
+            if !initial {
+                #expect(model.rootWarningShowing && !model.rootOn)
+                model.confirmRoot()
+            }
+            #expect(model.guest?.root == before)
+            #expect(driver.savedGuest == nil && driver.begunGuests.isEmpty)
+            #expect(model.alert?.title == "Settings not saved")
+        }
+    }
+
+    @Test func anotherKernelRequiresReopeningButTheChoiceIsSaved() {
+        for pinned in [true, false] {
+            let (model, driver) = model(rootOn: pinned)
+            driver.processKernelSU = pinned
+            model.guest?.root.appVersionCode = 32767
+            model.setRoot(!pinned)
+            if !pinned { model.confirmRoot() }
+            #expect(driver.savedGuest?.root.on == !pinned)
+            #expect(driver.savedGuest?.root.appVersionCode == 32767)
+            #expect(model.alert?.title == RootWords.reopenTitle)
+            model.alert = nil
+            model.start(.normal)
+            #expect(model.alert?.title == RootWords.reopenTitle && driver.begunGuests.isEmpty)
+            driver.processKernelSU = nil
+            model.alert = nil
+            model.start(.normal)
+            #expect(driver.begunGuests.last?.root.startRooted == !pinned)
+        }
+    }
+
+    @Test func recoveryCannotReuseAnAlreadySelectedKernelSUImage() {
+        let (model, driver) = model(rootOn: true)
+        driver.processKernelSU = true
+        model.start(.recovery)
+        #expect(driver.begunGuests.isEmpty && model.alert?.title == RootWords.reopenTitle)
+    }
+
+    @Test func aLegacySessionDoesNotInstallManager() async {
+        let shell = Shell(listing: "")
+        let (model, driver) = model(rootOn: true, shell: shell)
+        model.start(.normal)
+        driver.sessionRecord = SessionRecord(text: record(end: "guest-panic", ramdisk: "root", kernel: nil))
+        await model.runRootAppStep(kind: .normal) {}
+        #expect(driver.rootInstalls == 0 && shell.commands.isEmpty)
+    }
+
+    @Test func aStartWithRootOnAsksTheRuntimeForTheKernelSUKernel() {
         let (model, driver) = model(rootOn: true)
         model.start(.normal)
         #expect(driver.begunGuests.first?.root.startRooted == true)
@@ -148,13 +201,13 @@ final class RootStartTests {
         #expect(installing == 1)
         #expect(driver.rootInstalls == 1)
         #expect(model.rootAppInstalling)
-        #expect(model.guest?.root.appVersionCode == 31100)
+        #expect(model.guest?.root.appVersionCode == 32767)
         #expect(model.guest?.root.appInstall?.opened == true)
-        #expect(shell.commands.contains { $0.hasPrefix("am start") && $0.contains(" -n 'com.topjohnwu.magisk/") })
+        #expect(shell.commands.contains { $0.hasPrefix("am start") && $0.contains(" -n 'me.weishu.kernelsu/") })
         #expect(model.alert == nil)
         // The next start's boot, with the app there at the carried version, installs nothing more.
         var again = 0
-        driver.guestShell = Shell(listing: "package:com.topjohnwu.magisk versionCode:31100\n")
+        driver.guestShell = Shell(listing: "package:me.weishu.kernelsu versionCode:32767\n")
         model.rootAppInstalling = false
         await model.runRootAppStep(kind: .normal) { again += 1 }
         #expect(again == 0)
@@ -233,7 +286,7 @@ final class RootStartTests {
     @Test func aRestoreThatReplacedTheDiskAndCouldNotFinishForgetsTheAppBeforeTheNextInstallDecision() async {
         let shell = Shell(listing: "")
         let (model, driver) = model(rootOn: true, shell: shell)
-        model.guest?.root.appVersionCode = 31100
+        model.guest?.root.appVersionCode = 32767
         model.guest?.root.appEverHandled = true
         let snapshot = SnapshotSummary(
             id: SnapshotID(), name: "before root", created: Date(), releaseID: "20261109-los24-r20", buildNumber: 1,
@@ -312,7 +365,7 @@ final class RootStartTests {
         #expect(model.alert == nil)
     }
 
-    @Test func recoveryHasNoMagiskAppStep() async {
+    @Test func recoveryHasNoKernelSUManagerStep() async {
         let shell = Shell(listing: "")
         let (model, driver) = model(rootOn: true, shell: shell)
         model.start(.normal)
@@ -331,16 +384,17 @@ final class RootStartTests {
     }
 
     private func record(
-        end: String, status: Int = 0, boot: String = "unfinished", ramdisk: String? = "root"
+        end: String, status: Int = 0, boot: String = "unfinished", ramdisk: String? = "stock", kernel: String? = "kernelsu"
     ) -> String {
         var text = "uml-session 8\nstate ended\nend \(end)\nstatus \(status)\npid 1\nboot \(boot)\nrestarts 0\n"
+        if let kernel { text += "android-kernel \(kernel)\n" }
         if let ramdisk { text += "ramdisk \(ramdisk)\n" }
         return text
     }
 
     @Test func aPanicBeforeAndroidBootedPausesRootAtLaunchAndSavesIt() throws {
         let (model, driver) = model(rootOn: true)
-        // Nothing of the last start is saved with the guest: the record alone says it booted Magisk.
+        // Nothing of the last start is saved with the guest: the record alone says it booted KernelSU.
         let directory = try diagnostics(record: record(end: "guest-panic"))
         defer { try? FileManager.default.removeItem(at: directory) }
         model.adoptDiagnostics(in: directory, containers: [], endedOutOfForeground: false)
@@ -382,12 +436,14 @@ final class RootStartTests {
     }
 
     @Test func aPanicAfterAndroidBootedOrOfAnotherRamdiskChangesNothing() throws {
-        // Booted; a stock boot; recovery after an automatic restart; a record that names no ramdisk.
-        for (ramdisk, boot) in [("root", "completed"), ("stock", "unfinished"), ("recovery", "unobserved")] as [(String?, String)]
-            + [(nil, "unfinished")]
-        {
+        let cases: [(String?, String?, String)] = [
+            ("kernelsu", "stock", "completed"), ("stock", "stock", "unfinished"),
+            ("stock", "recovery", "unobserved"), (nil, "root", "unfinished"),
+            ("kernelsu", nil, "unfinished"), ("kernelsu", "recovery", "unfinished"),
+        ]
+        for (kernel, ramdisk, boot) in cases {
             let (model, driver) = model(rootOn: true)
-            let directory = try diagnostics(record: record(end: "guest-panic", boot: boot, ramdisk: ramdisk))
+            let directory = try diagnostics(record: record(end: "guest-panic", boot: boot, ramdisk: ramdisk, kernel: kernel))
             defer { try? FileManager.default.removeItem(at: directory) }
             model.adoptDiagnostics(in: directory, containers: [], endedOutOfForeground: false)
             #expect(model.guest?.root.attention == nil, "ramdisk \(ramdisk ?? "none"), boot \(boot)")
@@ -453,7 +509,7 @@ final class RootStartTests {
         model.tryRootAgain()
         #expect(model.guest?.root.attention == nil)
         #expect(model.guest?.root.on == true)
-        // The same start as the Start button's: one run, with the Magisk ramdisk.
+        // The same start as the Start button's: one run, with the KernelSU kernel.
         #expect(driver.begun.count == 1)
         #expect(driver.begunGuests.last?.root.startRooted == true)
         #expect(driver.savedWhenBegun.last.flatMap { $0 }?.root.attention == nil)
@@ -510,7 +566,7 @@ final class RootStartTests {
         #expect(FileManager.default.fileExists(atPath: current.path) && !FileManager.default.fileExists(atPath: kept.path))
         #expect(model.alert?.title == "Settings not saved")
         // A launch that ends here reads the same record again; and no run begins meanwhile.
-        #expect(PreviousSession.read(in: directory, endedOutOfForeground: false)?.record.ramdisk == .root)
+        #expect(PreviousSession.read(in: directory, endedOutOfForeground: false)?.record.usedKernelSU == true)
         model.alert = nil
         model.start(.normal)
         #expect(driver.begunGuests.isEmpty)
@@ -522,6 +578,26 @@ final class RootStartTests {
         #expect(driver.begunGuests.last?.root.startRooted == false)
     }
 
+    @Test func aFailedSaveCannotSwitchAPinnedKernelOrConsumePendingGrowth() throws {
+        let (model, driver) = model(rootOn: true)
+        driver.processKernelSU = true
+        let capacity = try #require(model.guest?.capacityGiB)
+        model.guest?.pendingCapacityGiB = capacity + 1
+        let before = model.lifecycle
+        let run = model.bootRun
+        driver.saveError = InstanceError.refused("The disk is full.")
+        model.start(.normal)
+        #expect(model.lifecycle == before && model.phase == .home)
+        #expect(model.bootRun == run && driver.begunGuests.isEmpty)
+        #expect(driver.savedGuest == nil && model.alert?.title == "Settings not saved")
+        driver.saveError = nil
+        model.alert = nil
+        model.start(.normal)
+        #expect(driver.begunGuests.count == 1 && driver.begunGuests.first?.root.startRooted == true)
+        #expect(driver.savedGuest?.capacityGiB == capacity + 1)
+        #expect(model.guest?.pendingCapacityGiB == nil && model.alert == nil)
+    }
+
     @Test func aStartWithRootWhoseSettingsCannotBeSavedBeginsWithoutRoot() {
         let (model, driver) = model(rootOn: true)
         driver.saveError = InstanceError.refused("The disk is full.")
@@ -530,14 +606,14 @@ final class RootStartTests {
         #expect(model.alert?.title == "Settings not saved")
     }
 
-    @Test func theBugReportStillSaysTheFailedBootUsedTheMagiskRamdisk() throws {
+    @Test func theBugReportStillSaysTheFailedBootUsedTheKernelSUKernel() throws {
         let (model, _) = model(rootOn: true)
         let directory = try diagnostics(record: record(end: "guest-panic", boot: "unobserved"))
         defer { try? FileManager.default.removeItem(at: directory) }
         model.adoptDiagnostics(in: directory, containers: [], endedOutOfForeground: false)
         // The pause asks for no root at the next start, and the report still says what booted.
         let text = String(decoding: try #require(model.rootReportEntry()).data, as: UTF8.self)
-        #expect(text.contains("booted the Magisk ramdisk: yes"))
+        #expect(text.contains("booted the KernelSU kernel: yes"))
         #expect(text.contains("paused: a start with root ended before Android booted"))
     }
 
@@ -552,7 +628,7 @@ final class RootStartTests {
         #expect(driver.retiredRunRecords == 1)
         // The bug report still says what the failed boot used, though its record is aside.
         let text = String(decoding: try #require(model.rootReportEntry()).data, as: UTF8.self)
-        #expect(text.contains("booted the Magisk ramdisk: yes"))
+        #expect(text.contains("booted the KernelSU kernel: yes"))
     }
 
     @Test func aRunsRecordStaysUntilThePauseDecidedFromItIsSaved() {
@@ -592,7 +668,7 @@ final class RootStartTests {
     @Test func aFailedStartThatWasPausedAndLeftIsThePreviousSessionAtTheNextLaunchAndDecidesNothing() throws {
         // The process before ended with a failed start whose pause was saved and whose record
         // was moved aside; there is no record at the run's place.
-        let directory = try diagnostics(record: record(end: "powered-off", ramdisk: "stock"))
+        let directory = try diagnostics(record: record(end: "powered-off", kernel: "stock"))
         defer { try? FileManager.default.removeItem(at: directory) }
         let place = directory.appendingPathComponent(BugReportAttachments.sessionRecord)
         let earlier = directory.appendingPathComponent(BugReportAttachments.earlierRunRecord)
@@ -613,7 +689,7 @@ final class RootStartTests {
         let directory = try diagnostics(record: record(end: "guest-panic", boot: "unobserved"))
         defer { try? FileManager.default.removeItem(at: directory) }
         let earlier = directory.appendingPathComponent(BugReportAttachments.earlierRunRecord)
-        try Data(record(end: "powered-off", ramdisk: "stock").utf8).write(to: earlier)
+        try Data(record(end: "powered-off", kernel: "stock").utf8).write(to: earlier)
         let (model, _) = model(rootOn: true)
         model.adoptDiagnostics(in: directory, containers: [], endedOutOfForeground: false)
         #expect(!FileManager.default.fileExists(atPath: earlier.path))
@@ -651,12 +727,12 @@ final class RootStartTests {
         defer { try? FileManager.default.removeItem(at: directory) }
         let (runtime, model) = liveRuntime(in: directory)
         withExtendedLifetime(model) {
-            #expect(runtime.currentSessionRecord()?.ramdisk == .root)
+            #expect(runtime.currentSessionRecord()?.usedKernelSU == true)
             runtime.begin(guest: Guest.fresh(on: host), mode: .normal, kind: .normal)
             // A start stopped during its preparation never began a record of its own.
             #expect(runtime.currentSessionRecord() == nil)
             let kept = directory.appendingPathComponent(BugReportAttachments.earlierRunRecord)
-            #expect(SessionRecord.read(at: kept)?.ramdisk == .root)
+            #expect(SessionRecord.read(at: kept)?.usedKernelSU == true)
         }
     }
 
@@ -674,7 +750,7 @@ final class RootStartTests {
             try FileManager.default.setAttributes([.posixPermissions: 0o400], ofItemAtPath: current.path)
             try FileManager.default.setAttributes([.posixPermissions: 0o500], ofItemAtPath: directory.path)
             runtime.begin(guest: Guest.fresh(on: host), mode: .normal, kind: .normal)
-            #expect(SessionRecord.read(at: current)?.ramdisk == .root)
+            #expect(SessionRecord.read(at: current)?.usedKernelSU == true)
             #expect(runtime.currentSessionRecord() == nil)
         }
     }

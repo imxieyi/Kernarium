@@ -395,6 +395,8 @@ enum class BootRamdisk : std::uint8_t {
  * into. A boot whose ramdisk was never set, and a guest that does not
  * report its boot, say none. Any thread. */
 void set_session_boot_ramdisk(BootRamdisk ramdisk) noexcept;
+/* The selected embedded image, independent of the unmodified ramdisk. */
+void set_session_android_kernel(bool kernelsu) noexcept;
 
 /* Whether a session is writing to a record file. */
 [[nodiscard]] bool session_record_open() noexcept;

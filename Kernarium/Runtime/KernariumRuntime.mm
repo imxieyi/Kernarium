@@ -135,6 +135,12 @@ extern const unsigned char uml_elf_start[]
     __asm("section$start$__TEXT$__uml_elf");
 extern const unsigned char uml_elf_end[]
     __asm("section$end$__TEXT$__uml_elf");
+#if KERNARIUM_RUNTIME_ANDROID_GUEST
+extern const unsigned char uml_stock_start[]
+    __asm("section$start$__TEXT$__uml_stock");
+extern const unsigned char uml_stock_end[]
+    __asm("section$end$__TEXT$__uml_stock");
+#endif
 #if !KERNARIUM_RUNTIME_ANDROID_GUEST
 /* The accepted aarch64 boot base archive and the generic per-run /init
  * (tools/rootfs/boot-ramdisk), linked in beside the kernel. */
@@ -189,6 +195,9 @@ private:
 };
 
 std::atomic_bool runtimeActive;
+#if KERNARIUM_RUNTIME_ANDROID_GUEST
+kernarium::androidroot::ProcessKernel processKernel;
+#endif
 /*
  * Each registration has its own mutex, and a call through a registered pointer
  * holds the mutex that registration's destructor takes, so the pointer stays
@@ -1706,8 +1715,7 @@ struct GuestRequest final {
      * data disk. */
     std::optional<uml::android::Storage> androidStorage;
     uml::android::BootMode androidBootMode {};
-    /* Whether the guest boots the release's root ramdisk (android_root). */
-    uml::android::RootMode androidRoot {};
+    bool kernelSU {};
     /* Whether the run's first boot carries the one-shot safe-mode argument
      * (android_safe_mode); a restart of the run never does. */
     bool androidSafeMode {};
@@ -1854,6 +1862,8 @@ public:
     void attach(uml_emulator* emulator) noexcept { emulator_ = emulator; }
 
 #if KERNARIUM_RUNTIME_ANDROID_GUEST
+    [[nodiscard]] bool needsReopen() const noexcept { return needsReopen_; }
+
     /* The run's cameras, discovered before the first boot (the GPU's pool
      * follows them); each boot composes the layout again. */
     void adoptCameras(kernarium::camera::Presentation cameras)
@@ -1884,10 +1894,13 @@ public:
 #if KERNARIUM_RUNTIME_ANDROID_GUEST
             if (!retry)
                 chooseAndroidBoot(restarts);
-            /* The record says which ramdisk this boot starts with, so that an
-             * application reads from it, and not from what it asked for,
-             * whether a boot that did not finish was the root ramdisk's: a
-             * restart in place may have chosen recovery's. */
+            // An in-place reboot into recovery cannot swap signed text. Stop
+            // before entering recovery and have the user reopen on stock.
+            if (request_.kernelSU && androidBoot_.kind() != uml::android::RamdiskKind::stock) {
+                needsReopen_ = true;
+                return false;
+            }
+            uml::runtime::set_session_android_kernel(request_.kernelSU);
             uml::runtime::set_session_boot_ramdisk(bootRamdisk(androidBoot_));
 #endif
             /* Ends the old guest's connection, which resets its device and
@@ -2357,7 +2370,7 @@ private:
             cameras_.layout,
             request_.identity.serial);
         /* The person's safe start is the run's first boot alone: a restart
-         * inside the run (Android's Restart, a reboot from Magisk) boots
+         * inside the run (Android's Restart) boots
          * without it, and so does recovery. */
         if (const auto safe = uml::android::safeModeArgument(
                 request_.androidSafeMode,
@@ -2434,19 +2447,18 @@ private:
     /* The first boot asks for the mode the application chose. The ramdisk of
      * every restart is picked again from the misc partition in automatic mode,
      * so that `reboot recovery` boots recovery and anything else boots
-     * normally, and a bootloader request is consumed. A run that asked for
-     * root boots the release's root ramdisk for every normal boot. */
+     * normally, and a bootloader request is consumed. Both kernels use the stock ramdisk. */
     void chooseAndroidBoot(unsigned restarts)
     {
         if (restarts == 0) {
             if (request_.androidStorage->consumeBootloaderCommand())
                 sayBootloaderConsumed();
             androidBoot_ = request_.androidStorage->selectBoot(
-                request_.androidBootMode, request_.androidRoot);
+                request_.androidBootMode);
             return;
         }
         const auto next =
-            request_.androidStorage->selectRestartBoot(request_.androidRoot);
+            request_.androidStorage->selectRestartBoot();
         if (next.bootloaderConsumed)
             sayBootloaderConsumed();
         androidBoot_ = next.boot;
@@ -2467,6 +2479,7 @@ private:
     }
 
     uml::android::BootSelection androidBoot_ {};
+    bool needsReopen_ {};
     /* The run's cameras, discovered before the first boot (`adoptCameras`). */
     kernarium::camera::Presentation cameras_;
 #endif
@@ -2889,22 +2902,8 @@ int runtimeRun(
                     "start uses values it will not keep");
             request.identity = kernarium::identity::guestIdentity(resolved);
             request.androidStorage.emplace(release, dataDisk);
-            /* The root ramdisk is the release's own file; a release that has
-             * none cannot be asked for root. */
-            request.androidRoot = kernarium::androidroot::rootMode(*boot);
+            request.kernelSU = kernarium::androidroot::kernelSU(*boot);
             request.androidSafeMode = kernarium::androidroot::safeMode(*boot);
-            if (request.androidRoot == uml::android::RootMode::on) {
-                if (!request.androidStorage->carriesRoot()) {
-                    std::fputs(
-                        "Kernarium: this Android release carries no root "
-                        "boot image\n",
-                        stderr);
-                    return -UML_EMULATOR_INVALID_ARGUMENT;
-                }
-                std::fputs(
-                    "Kernarium: Android boots the release's root ramdisk\n",
-                    stderr);
-            }
         } catch (const std::exception& error) {
             std::fprintf(
                 stderr, "Kernarium: cannot prepare the Android disks: %s\n",
@@ -3132,6 +3131,16 @@ int runtimeRun(
             const std::string emulatorRootfs = request.rootfsPath;
 #endif
             /* Every boot's device services end before guest RAM is released. */
+            const unsigned char* image = uml_elf_start;
+            const unsigned char* imageEnd = uml_elf_end;
+#if KERNARIUM_RUNTIME_ANDROID_GUEST
+            if (!processKernel.admit(request.kernelSU))
+                return KERNARIUM_RUNTIME_RESULT_KERNEL_REOPEN;
+            if (!request.kernelSU) {
+                image = uml_stock_start;
+                imageEnd = uml_stock_end;
+            }
+#endif
             RestartableGuest guest {
                 std::move(request),
                 gpuService,
@@ -3149,9 +3158,8 @@ int runtimeRun(
                 .rootfs_path = emulatorRootfs.empty()
                     ? nullptr : emulatorRootfs.c_str(),
 #endif
-                .kernel_image = uml_elf_start,
-                .kernel_image_size = static_cast<std::size_t>(
-                    uml_elf_end - uml_elf_start),
+                .kernel_image = image,
+                .kernel_image_size = static_cast<std::size_t>(imageEnd - image),
                 .network = &networkCallbacks,
             };
             uml_emulator* created = nullptr;
@@ -3182,6 +3190,10 @@ int runtimeRun(
 #endif
                 const FootprintReporter footprintReporter;
                 result = kernarium::restart::run(guest);
+#if KERNARIUM_RUNTIME_ANDROID_GUEST
+                if (guest.needsReopen())
+                    result = KERNARIUM_RUNTIME_RESULT_KERNEL_REOPEN;
+#endif
             }
         }
         // Android and image boots can run again after a clean power-off.

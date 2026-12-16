@@ -5,11 +5,11 @@ import Testing
 
 @testable import AndariumCore
 
-/// The boot screen's Magisk app step: what it asks the guest, when it
-/// installs, and the 45 second bound on the check and the install together.
+/// The boot screen's KernelSU Manager step: what it asks the guest, when it
+/// installs, and the shared deadline for checking, installing and opening it.
 @Suite(.aheadOfTheBurst)
 struct RootAppStepTests {
-    private let release = RootRelease(versionName: "v31.1", versionCode: 31_100, apkPath: "root/Magisk-v31.1.apk")
+    private let release = RootRelease.manager
     private var rooted: RootState {
         var state = RootState()
         state.on = true
@@ -41,13 +41,13 @@ struct RootAppStepTests {
     private func shell(_ probe: String, exit: Int = 0) -> RootScriptedShell {
         RootScriptedShell { command in
             switch command {
-            case MagiskApp.probeCommand: return GuestShellOutput(text: probe, exitCode: exit)
-            case MagiskApp.userStateCommand: return GuestShellOutput(text: "RUNNING_UNLOCKED\n", exitCode: 0)
-            case MagiskApp.resolveCommand: return GuestShellOutput(text: MagiskGuest.resolved, exitCode: 0)
-            case MagiskApp.focusCommand: return GuestShellOutput(text: MagiskGuest.focused, exitCode: 0)
+            case KernelSUManager.probeCommand: return GuestShellOutput(text: probe, exitCode: exit)
+            case KernelSUManager.userStateCommand: return GuestShellOutput(text: "RUNNING_UNLOCKED\n", exitCode: 0)
+            case KernelSUManager.resolveCommand: return GuestShellOutput(text: ManagerGuest.resolved, exitCode: 0)
+            case KernelSUManager.focusCommand: return GuestShellOutput(text: ManagerGuest.focused, exitCode: 0)
             default:
                 return command.hasPrefix("am start")
-                    ? GuestShellOutput(text: MagiskGuest.started, exitCode: 0) : GuestShellOutput(text: "", exitCode: 0)
+                    ? GuestShellOutput(text: ManagerGuest.started, exitCode: 0) : GuestShellOutput(text: "", exitCode: 0)
             }
         }
     }
@@ -60,35 +60,35 @@ struct RootAppStepTests {
             shell: shell, release: release, state: rooted,
             installing: { await showed.bump() }, install: { await installed.bump() })
         guard case .installed(let state) = outcome else { Issue.record("not installed: \(outcome)"); return }
-        #expect(state.appVersionCode == 31_100 && state.appEverHandled && state.on)
+        #expect(state.appVersionCode == 32_767 && state.appEverHandled && state.on)
         let shown = await showed.value
         let done = await installed.value
         #expect(shown == 1 && done == 1)
         #expect(state.appInstall == .init(reason: .absent, installed: true, opened: true))
         #expect(shell.commands == [
-            MagiskApp.probeCommand, MagiskApp.userStateCommand, MagiskApp.resolveCommand,
-            MagiskApp.startCommand(component: "com.topjohnwu.magisk/.ui.MainActivity"), MagiskApp.focusCommand,
+            KernelSUManager.probeCommand, KernelSUManager.userStateCommand, KernelSUManager.resolveCommand,
+            KernelSUManager.startCommand(component: "me.weishu.kernelsu/.ui.MainActivity"), KernelSUManager.focusCommand,
         ])
     }
 
     @Test func anAppThatDoesNotOpenIsRecordedAndIsNoFailure() async {
-        let guest = MagiskGuest(.init(refusedStarts: .max))
+        let guest = ManagerGuest(.init(refusedStarts: .max))
         let sleeps = RecordedSleeps()
         let outcome = await RootAppStep.run(
             shell: guest, release: release, state: rooted, installing: {}, install: {},
             sleep: { await sleeps.add($0) })
         guard case .installed(let state) = outcome else { Issue.record("an installed app was reported as \(outcome)"); return }
         #expect(!outcome.isFailure)
-        #expect(state.appVersionCode == 31_100 && state.appEverHandled && state.on, "the install is recorded whatever the open did")
+        #expect(state.appVersionCode == 32_767 && state.appEverHandled && state.on, "the install is recorded whatever the open did")
         #expect(state.appInstall == .init(reason: .absent, installed: true, opened: false))
-        #expect(guest.count(MagiskApp.startCommand(component: "com.topjohnwu.magisk/.ui.MainActivity")) == MagiskAppOpening.Policy.standard.attempts)
+        #expect(guest.count(KernelSUManager.startCommand(component: "me.weishu.kernelsu/.ui.MainActivity")) == KernelSUManagerOpening.Policy.standard.attempts)
         let waits = await sleeps.waits
-        #expect(waits.count == MagiskAppOpening.Policy.standard.attempts - 1)
+        #expect(waits.count == KernelSUManagerOpening.Policy.standard.attempts - 1)
     }
 
     @Test func aLauncherActivityTheGuestCannotNameIsARecordedFailedOpenAndNothingIsStarted() async {
         // A package whose launcher the resolver does not know: the open fails, the install stands, the start goes on.
-        let guest = MagiskGuest(.init(unresolvedAsks: .max))
+        let guest = ManagerGuest(.init(unresolvedAsks: .max))
         let outcome = await RootAppStep.run(
             shell: guest, release: release, state: rooted, installing: {}, install: {}, sleep: noWait)
         guard case .installed(let state) = outcome else { Issue.record("\(outcome)"); return }
@@ -97,43 +97,43 @@ struct RootAppStepTests {
         #expect(!guest.commands.contains { $0.hasPrefix("am start") })
     }
 
-    @Test func aHiddenAppIsNeitherInstalledAgainNorOpenedWithinThePeriod() async {
-        // "Hide the Magisk app" renames the package: the exact package is absent, and the period's record says it was put in.
+    @Test func anUnrelatedPackageDoesNotTriggerReinstallationWithAReceipt() async {
+        // A different package does not count as the Manager. The installation receipt survives.
         var state = rooted
-        state.appVersionCode = 31_100
-        let guest = MagiskGuest(.init(presence: "package:com.example.hidden versionCode:31100\n"))
+        state.appVersionCode = 32_767
+        let guest = ManagerGuest(.init(presence: "package:com.example.hidden versionCode:32767\n"))
         let outcome = await RootAppStep.run(
             shell: guest, release: release, state: state, installing: { Issue.record("installed again") },
             install: { Issue.record("installed again") }, sleep: noWait)
         #expect(outcome == .absentKept, "the absent app is what Home offers to put back")
-        #expect(guest.commands == [MagiskApp.probeCommand], "nothing is started or waited for")
+        #expect(guest.commands == [KernelSUManager.probeCommand], "nothing is started or waited for")
     }
 
     @Test func anAppThatOpensOnlyAfterTheUnlockIsOpened() async {
-        let guest = MagiskGuest(.init(lockedAsks: 4, refusedStarts: 1))
+        let guest = ManagerGuest(.init(lockedAsks: 4, refusedStarts: 1))
         let outcome = await RootAppStep.run(
             shell: guest, release: release, state: rooted, installing: {}, install: {}, sleep: noWait)
         guard case .installed(let state) = outcome else { Issue.record("\(outcome)"); return }
         #expect(state.appInstall?.opened == true)
-        #expect(guest.count(MagiskApp.userStateCommand) == 5)
+        #expect(guest.count(KernelSUManager.userStateCommand) == 5)
     }
 
     @Test func thePolicyTheStepIsGivenIsTheOneTheOpeningUses() async {
-        let guest = MagiskGuest(.init(refusedStarts: .max))
-        let few = MagiskAppOpening.Policy(
+        let guest = ManagerGuest(.init(refusedStarts: .max))
+        let few = KernelSUManagerOpening.Policy(
             unlockPolls: 1, pollInterval: .milliseconds(1), attempts: 2, retryInterval: .milliseconds(1),
             commandLimit: .seconds(1))
         let outcome = await RootAppStep.run(
             shell: guest, release: release, state: rooted, installing: {}, install: {}, opening: few, sleep: noWait)
         guard case .installed(let state) = outcome else { Issue.record("\(outcome)"); return }
         #expect(state.appInstall?.opened == false)
-        #expect(guest.count(MagiskApp.resolveCommand) == 2)
+        #expect(guest.count(KernelSUManager.resolveCommand) == 2)
     }
 
     @Test func anAppTheApplicationPutInForThisReleaseIsLeftAlone() async {
         var state = rooted
-        state.appVersionCode = 31_100
-        let shell = shell("package:com.topjohnwu.magisk versionCode:31100\n")
+        state.appVersionCode = 32_767
+        let shell = shell("package:me.weishu.kernelsu versionCode:32767\n")
         let showed = RootCounter()
         let outcome = await RootAppStep.run(
             shell: shell, release: release, state: state,
@@ -141,13 +141,13 @@ struct RootAppStepTests {
         #expect(outcome == .appPresent)
         let shown = await showed.value
         #expect(shown == 0, "no step is shown for a boot that installs nothing")
-        #expect(shell.commands == [MagiskApp.probeCommand])
+        #expect(shell.commands == [KernelSUManager.probeCommand])
     }
 
     @Test func aPackageTheStateDoesNotSayWePutInIsInstalledOverNotRecordedAsOurs() async {
         // The same package name and version code as the release's: only its
         // signature says whose it is, and the package manager checks that.
-        for line in ["package:com.topjohnwu.magisk versionCode:31100\n"] {
+        for line in ["package:me.weishu.kernelsu versionCode:32767\n"] {
             let shell = shell(line)
             let installed = RootCounter()
             let outcome = await RootAppStep.run(
@@ -157,7 +157,7 @@ struct RootAppStepTests {
             let done = await installed.value
             #expect(done == 1, Comment(rawValue: line))
             #expect(state.appInstall == .init(reason: .notRecorded, installed: true, opened: true), Comment(rawValue: line))
-            #expect(state.appVersionCode == 31_100)
+            #expect(state.appVersionCode == 32_767)
             #expect(!shell.commands.contains { $0.contains("uninstall") }, "the person's app is never removed")
         }
     }
@@ -166,7 +166,7 @@ struct RootAppStepTests {
         // The person's newer official app, after root was turned off and on or a snapshot was restored:
         // Android would refuse the downgrade, so no install is tried and no alert would follow.
         for boot in 1...2 {
-            let shell = shell("package:com.topjohnwu.magisk versionCode:31200\n")
+            let shell = shell("package:me.weishu.kernelsu versionCode:32768\n")
             let showed = RootCounter()
             let outcome = await RootAppStep.run(
                 shell: shell, release: release, state: rooted,
@@ -174,14 +174,14 @@ struct RootAppStepTests {
             #expect(outcome == .appPresent, "boot \(boot)")
             let shown = await showed.value
             #expect(shown == 0, "boot \(boot)")
-            #expect(shell.commands == [MagiskApp.probeCommand], "boot \(boot)")
+            #expect(shell.commands == [KernelSUManager.probeCommand], "boot \(boot)")
         }
     }
 
     @Test func aSignatureMismatchFailsTheInstallAndTheReasonIsKept() async {
         struct Incompatible: Error {}
         let outcome = await RootAppStep.run(
-            shell: shell("package:com.topjohnwu.magisk versionCode:31100\n"), release: release, state: rooted,
+            shell: shell("package:me.weishu.kernelsu versionCode:32767\n"), release: release, state: rooted,
             installing: {}, install: { throw Incompatible() })
         guard case .failed(let state) = outcome else { Issue.record("\(outcome)"); return }
         #expect(state.appInstall == .init(reason: .notRecorded, installed: false))
@@ -190,16 +190,16 @@ struct RootAppStepTests {
 
     @Test func anOlderAppIsUpdated() async {
         let outcome = await RootAppStep.run(
-            shell: shell("package:com.topjohnwu.magisk versionCode:27000\n"), release: release, state: rooted,
+            shell: shell("package:me.weishu.kernelsu versionCode:27000\n"), release: release, state: rooted,
             installing: {}, install: {})
         guard case .installed(let state) = outcome else { Issue.record("\(outcome)"); return }
-        #expect(state.appVersionCode == 31_100)
+        #expect(state.appVersionCode == 32_767)
         #expect(state.appInstall == .init(reason: .older, installed: true, opened: true))
     }
 
     @Test func anAppThePersonRemovedStaysRemovedWithinThePeriod() async {
         var state = rooted
-        state.appVersionCode = 31_100
+        state.appVersionCode = 32_767
         let showed = RootCounter()
         let outcome = await RootAppStep.run(
             shell: shell(""), release: release, state: state,
@@ -211,8 +211,8 @@ struct RootAppStepTests {
 
     @Test func aPresentAppOfAnyVersionIsFoundWhereverTheRuleLeavesItAlone() async {
         var state = rooted
-        state.appVersionCode = 31_100
-        for line in ["package:com.topjohnwu.magisk versionCode:31100\n", "package:com.topjohnwu.magisk versionCode:32000\n"] {
+        state.appVersionCode = 32_767
+        for line in ["package:me.weishu.kernelsu versionCode:32767\n", "package:me.weishu.kernelsu versionCode:33000\n"] {
             let outcome = await RootAppStep.run(
                 shell: shell(line), release: release, state: state,
                 installing: { Issue.record("installed again") }, install: { Issue.record("installed again") })
@@ -223,7 +223,7 @@ struct RootAppStepTests {
     @Test func aGuestThatCannotBeAskedIsNoFindingOfAnAbsentApp() async {
         // The flag says the last start found the app absent: an answer that is no answer finds nothing.
         var state = rooted
-        state.appVersionCode = 31_100
+        state.appVersionCode = 32_767
         for exit in [1, 255] {
             let outcome = await RootAppStep.run(
                 shell: shell("", exit: exit), release: release, state: state,
@@ -244,7 +244,7 @@ struct RootAppStepTests {
             shell: shell(""), release: release, state: state, installing: {}, install: {})
         guard case .installed(let learned) = outcome else { Issue.record("\(outcome)"); return }
         #expect(!learned.appAbsentKept)
-        #expect(learned.appVersionCode == 31_100)
+        #expect(learned.appVersionCode == 32_767)
     }
 
     @Test func aFailedInstallEndsTheStepAsAFailure() async {
@@ -254,7 +254,7 @@ struct RootAppStepTests {
             shell: shell, release: release, state: rooted, installing: {}, install: { throw Refused() })
         #expect(outcome.isFailure)
         #expect(!shell.commands.contains { $0.hasPrefix("am start") }, "nothing is opened after a failure")
-        #expect(!shell.commands.contains(MagiskApp.userStateCommand), "and no wait for the unlock is made")
+        #expect(!shell.commands.contains(KernelSUManager.userStateCommand), "and no wait for the unlock is made")
     }
 
     @Test func theBoundEndsAnInstallThatNeverFinishes() async {
@@ -286,8 +286,8 @@ struct RootAppStepTests {
         let entered = RootCounter()
         let hungStart = RootScriptedShell { command in
             switch command {
-            case MagiskApp.userStateCommand: return GuestShellOutput(text: "RUNNING_UNLOCKED\n", exitCode: 0)
-            case MagiskApp.resolveCommand: return GuestShellOutput(text: MagiskGuest.resolved, exitCode: 0)
+            case KernelSUManager.userStateCommand: return GuestShellOutput(text: "RUNNING_UNLOCKED\n", exitCode: 0)
+            case KernelSUManager.resolveCommand: return GuestShellOutput(text: ManagerGuest.resolved, exitCode: 0)
             default:
                 if command.hasPrefix("am start") {
                     await entered.bump()
@@ -319,11 +319,11 @@ struct RootAppStepTests {
         // Every read of the time costs a second, as a timer that starts late would find it.
         let clock = ScriptedClock(tick: .seconds(1))
         let outcome = await RootAppStep.run(
-            shell: MagiskGuest(), release: release, state: rooted, installing: {}, install: {}, sleep: noWait,
+            shell: ManagerGuest(), release: release, state: rooted, installing: {}, install: {}, sleep: noWait,
             clocking: clock.clocking)
         guard case .installed(let state) = outcome else { Issue.record("\(outcome)"); return }
         #expect(state.appInstall?.opened == true)
-        let deadline = clock.instant(at: .seconds(45))
+        let deadline = clock.instant(at: RootAppStep.limit)
         // Both timer tasks register their wait when they first run, which may be after the step returned.
         let asked = await clock.requested(atLeast: 2)
         #expect(asked.count == 2, "one timer for the check and the install, one for the opening")
@@ -331,13 +331,13 @@ struct RootAppStepTests {
     }
 
     @Test func aSilentGuestIsReleasedWhenTheClockReachesTheDeadlineAndNotBefore() async {
-        // The install takes 40 of the 45 seconds; the guest then never answers the start.
+        // Leave only five seconds to open the app. The guest never answers the start.
         let clock = ScriptedClock()
         let entered = RootCounter()
         let hungStart = RootScriptedShell { command in
             switch command {
-            case MagiskApp.userStateCommand: return GuestShellOutput(text: "RUNNING_UNLOCKED\n", exitCode: 0)
-            case MagiskApp.resolveCommand: return GuestShellOutput(text: MagiskGuest.resolved, exitCode: 0)
+            case KernelSUManager.userStateCommand: return GuestShellOutput(text: "RUNNING_UNLOCKED\n", exitCode: 0)
+            case KernelSUManager.resolveCommand: return GuestShellOutput(text: ManagerGuest.resolved, exitCode: 0)
             default:
                 if command.hasPrefix("am start") {
                     await entered.bump()
@@ -353,21 +353,21 @@ struct RootAppStepTests {
         let task = Task { () -> RootAppStep.Outcome in
             let outcome = await RootAppStep.run(
                 shell: hungStart, release: release, state: state, installing: {},
-                install: { clock.advance(to: .seconds(40)) }, clocking: clocking)
+                install: { clock.advance(to: RootAppStep.limit - .seconds(5)) }, clocking: clocking)
             await finished.bump()
             return outcome
         }
         guard await Self.waitForEntry(entered) else {
             Issue.record("the hung start was never entered")
-            clock.advance(to: .seconds(45))
+            clock.advance(to: RootAppStep.limit)
             _ = await task.value
             return
         }
-        clock.advance(to: .seconds(44))
+        clock.advance(to: RootAppStep.limit - .seconds(1))
         try? await Task.sleep(for: .milliseconds(150))
         let early = await finished.value
         #expect(early == 0, "the step ended before its deadline")
-        clock.advance(to: .seconds(45))
+        clock.advance(to: RootAppStep.limit)
         let outcome = await task.value
         guard case .installed(let learned) = outcome else { Issue.record("\(outcome)"); return }
         #expect(learned.appInstall?.opened == false)
@@ -375,8 +375,8 @@ struct RootAppStepTests {
 
     @Test func theWaitsOfTheOpeningAreInsideTheBoundToo() async {
         // Every try is refused and the policy waits a minute between tries: the step still ends with the bound.
-        let guest = MagiskGuest(.init(lockedAsks: .max, refusedStarts: .max))
-        let slow = MagiskAppOpening.Policy(
+        let guest = ManagerGuest(.init(lockedAsks: .max, refusedStarts: .max))
+        let slow = KernelSUManagerOpening.Policy(
             unlockPolls: 100, pollInterval: .seconds(60), attempts: 100, retryInterval: .seconds(60),
             commandLimit: .seconds(1))
         let started = ContinuousClock.now
@@ -388,7 +388,7 @@ struct RootAppStepTests {
     }
 
     @Test func aBoundThatEndsDuringTheInstallOpensNothing() async {
-        let guest = MagiskGuest()
+        let guest = ManagerGuest()
         let outcome = await RootAppStep.run(
             shell: guest, release: release, state: rooted, installing: {},
             install: { try? await Task.sleep(for: .milliseconds(300)) }, limit: .milliseconds(100))
@@ -443,8 +443,15 @@ struct RootAppStepTests {
         #expect(done == 0)
     }
 
-    @Test func theBoundIsFortyFiveSeconds() {
-        #expect(RootAppStep.limit == .seconds(45))
+    @Test func aSlowFirstInstallStillGetsItsReceiptAndOpensTheManager() async {
+        let clock = ScriptedClock()
+        let outcome = await RootAppStep.run(
+            shell: shell(""), release: release, state: rooted, installing: {},
+            install: { clock.advance(to: .seconds(75)) }, sleep: noWait, clocking: clock.clocking)
+        guard case .installed(let state) = outcome else { Issue.record("\(outcome)"); return }
+        #expect(state.appVersionCode == release.versionCode)
+        #expect(state.appInstall == .init(reason: .absent, installed: true, opened: true))
+        #expect(RootAppStep.limit == .seconds(180))
     }
 
     @Test func theSuiteRunsAheadOfTheRestOfThePackage() async {
@@ -464,7 +471,7 @@ struct RootAppStepTests {
 
     @Test func theBootScreenHasAFifthStepOnlyForTheInstall() {
         #expect(BootSteps.count == 4 && BootSteps.countWithRootApp == 5)
-        #expect(BootSteps.reportName(ofStep: BootSteps.rootAppStep, recovery: false) == "Magisk app")
+        #expect(BootSteps.reportName(ofStep: BootSteps.rootAppStep, recovery: false) == "KernelSU Manager")
         #expect(BootSteps.reportName(ofStep: 3, recovery: false) == "Startup")
     }
 }

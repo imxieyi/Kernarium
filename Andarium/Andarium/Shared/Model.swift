@@ -1124,7 +1124,7 @@ final class AppModel {
     /// none, and Capabilities then has no Haptics row.
     var hapticsAvailable = false
     /// The Android release this copy carries holds root (`RootRelease`): Home
-    /// shows the Root section only then, and a start boots Magisk only then.
+    /// shows the Root section only then, and a start boots KernelSU only then.
     /// The device application reads it from the staged release; nothing else
     /// sets it.
     var rootAvailable = false
@@ -1164,23 +1164,34 @@ final class AppModel {
     /// The alert that asks before a safe start is up (`Model+Root.swift`).
     var rootSafeStartAlertShowing = false
     /// The boot of `bootRun` that the person started in safe mode: Android's
-    /// safe mode would not open the Magisk app, so its step waits for the next
+    /// safe mode would not open the KernelSU Manager, so its step waits for the next
     /// boot (`runRootAppStep`). A restart moves `bootRun` and ends it.
     @ObservationIgnored
     var safeBootRun: Int?
     /// This process's last start was a safe one, for the bug report.
     @ObservationIgnored
     var lastStartWasSafe = false
-    /// The boot screen's Magisk app step is under way: Android has booted with
+    /// The boot screen's KernelSU Manager step is under way: Android has booted with
     /// root and the app is being put in the guest (`runRootAppStep`). The
     /// screen adds its fifth step only while this is set.
     var rootAppInstalling = false
-    /// Counts the starts, restarts and run ends of the guest: a Magisk app
+    /// Counts the starts, restarts and run ends of the guest: a KernelSU Manager
     /// step belongs to the boot it began in and changes nothing of Home or
     /// the boot screen once this number has moved (`runRootAppStep`).
-    private(set) var bootRun = 0
+    private(set) var bootRun = 0 {
+        didSet {
+            managerSampling?.cancel()
+            managerSampling = nil
+            managerRead?.cancel()
+            managerRead = nil
+            managerStartup = nil
+        }
+    }
+    @ObservationIgnored var managerSampling: Task<Void, Never>?
+    @ObservationIgnored var managerRead: Task<Void, Never>?
+    @ObservationIgnored var managerStartup: ManagerStartupReport?
     /// Counts the changes of the Root switch and of what pauses it: a result
-    /// of a Magisk app step belongs to the period of the switch it began in,
+    /// of a KernelSU Manager step belongs to the period of the switch it began in,
     /// as well as to its boot (`runRootAppStep`).
     @ObservationIgnored
     var rootPeriod = 0
@@ -1198,11 +1209,11 @@ final class AppModel {
     /// again" does not read it again.
     @ObservationIgnored
     var runRecordHeld = false
-    /// The ramdisk the last boot before the run under way used, as its record
+    /// The kernel the last boot before the run under way used, as its record
     /// said: the previous session's, or a run of this process whose record
     /// was moved aside.
     @ObservationIgnored
-    var previousBootRamdisk: SessionRecord.BootRamdisk?
+    var previousAndroidKernel: SessionRecord.AndroidKernel?
     /// Settings' "Use the pointer as touch": the system pointer's clicks are the
     /// guest's touches and the guest has no mouse. Kept for the install
     /// (`PointerPreference`); off, Android sees a mouse with its own cursor.
@@ -1746,9 +1757,9 @@ final class AppModel {
         }
         print("Andarium: \(previous.record.summary)")
         if guest != nil, let notice = previous.notice { self.notice = notice }
-        previousBootRamdisk = previous.record.ramdisk
+        previousAndroidKernel = previous.record.androidKernel
         // A start with root that ended before Android booted is told by the
-        // record alone, which names the ramdisk of the boot that ended: a
+        // record alone, which names the kernel of the boot that ended: a
         // guest kernel's panic ends the process, so no run end is seen
         // (`RootFallbackRule`). The record stays where it is until the pause
         // is saved.
@@ -2398,10 +2409,14 @@ final class AppModel {
     /// and the host's records and the guest's counters inside it.
     func bugReportWork() -> @MainActor (@escaping @Sendable (BusyUpdate) -> Void) async throws -> URL {
         let root = rootReportEntry()
+        let reportBoot = bootRun
         let location = locationReportEntry()
         let bluetooth = driver?.bluetoothReportEntry()
         let entitlements = EntitlementReport.entry(host.memoryEntitlements)
-        return { [driver, diagnosticsDirectory, metricKitDirectory, diagnosticsContainers, plays = playsBugReport] update in
+        return { [weak self, driver, diagnosticsDirectory, metricKitDirectory, diagnosticsContainers, plays = playsBugReport] update in
+            // Snapshot before dumpstate can displace the app's startup messages.
+            let startup = await self?.managerStartupEntry(for: reportBoot)
+            try Task.checkCancellation()
             let file = if let driver, !plays {
                 try await driver.createBugReport(update: update)
             } else {
@@ -2411,7 +2426,7 @@ final class AppModel {
             // Android's own report.
             if let diagnosticsDirectory {
                 let stalls = await driver?.guestStallFiles() ?? []
-                let guest = stalls + [root, location, bluetooth, entitlements].compactMap { $0 }
+                let guest = stalls + [root, startup, location, bluetooth, entitlements].compactMap { $0 }
                 let earlierRun = driver?.retiredAnEarlierRun ?? false
                 _ = await Task.detached(priority: .userInitiated) {
                     BugReportAttachments.attach(
@@ -2760,11 +2775,24 @@ final class AppModel {
         // Without it saved, no run begins (the alert says why).
         saveRootStateIfPending()
         guard !rootStateUnsaved else { return }
-        switch lifecycle.start(mode, host: host, plan: plan) {
+        // Only publish an admitted start after its kernel and settings are settled.
+        // In particular, keep pending disk growth intact if a fallback cannot run.
+        let beforeStart = lifecycle
+        var next = lifecycle
+        switch next.start(mode, host: host, plan: plan) {
         case let .allowed(kind):
+            guard let begun = next.guest else { return }
+            let pinned = driver?.processKernelSU
+            let rooted = begun.bootsRooted(
+                mode: mode, releaseCarriesRoot: rootAvailable, withoutRootOnce: withoutRoot)
+            if let pinned, pinned != rooted {
+                showKernelReopen()
+                return
+            }
             // A start that ends before the runtime ran gives the root choices
             // back as they were (`runEnded`).
             rootBeforeStart = rootCaptured ?? guest?.root
+            lifecycle = next
             // A request to open an Android app that waited for this answer starts with it.
             androidAppsPersonStarted()
             restoredSnapshot = nil
@@ -2773,11 +2801,6 @@ final class AppModel {
             bootTracker = BootTracker()
             bootStartedUnfinished = driver?.firstBootPending() ?? false
             beginLocationRun()
-            // Whether this start asks for the Magisk ramdisk. Nothing of it is
-            // saved: which ramdisk a boot used is the runtime's record of that
-            // boot (`SessionRecord.ramdisk`).
-            let rooted = guest?.bootsRooted(
-                mode: mode, releaseCarriesRoot: rootAvailable, withoutRootOnce: withoutRoot) ?? false
             let reading = clock()
             slowStart.begin(at: reading, kind: kind, firstBootPending: bootStartedUnfinished, rooted: rooted)
             startTimeline = StartTimeline(at: reading)
@@ -2793,8 +2816,7 @@ final class AppModel {
             if case let .update(from, _) = plan { bootFrom = from } else { bootFrom = nil }
             rootAppInstalling = false
             bootRun &+= 1
-            // A safe start is a start with Magisk's ramdisk, with its modules off.
-            let safe = rooted && safeMode
+            let safe = rootSafeModeAvailable && rooted && safeMode
             safeBootRun = safe ? bootRun : nil
             lastStartWasSafe = safe
             if let current = guest {
@@ -2815,6 +2837,12 @@ final class AppModel {
                 // of the main actor that the root action's own write is in.
                 if driver.releasesRootChoicesAtJitDecision { holdRootChoicesForJitDecision() }
                 if !persistNow(), begun.root.startRooted {
+                    guard pinned != true else {
+                        lifecycle = beforeStart
+                        rootBeforeStart = nil
+                        rootHeldForJitDecision = nil
+                        return
+                    }
                     begun.root.startRooted = false
                     begun.root.startSafe = false
                     guest?.root.startRooted = false
@@ -2858,6 +2886,7 @@ final class AppModel {
         let firstStart = plan == .firstStart
         lifecycle.finishBoot(kind)
         rootBootFinished(kind)
+        if kind != .recovery { sampleManagerStartup() }
         // The display lets touches through to Android's screen reader only
         // while it is on, so a run under VoiceOver reads it as soon as Android
         // is up and goes on reading; without VoiceOver Settings reads it when

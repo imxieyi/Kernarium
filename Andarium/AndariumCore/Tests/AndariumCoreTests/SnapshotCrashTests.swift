@@ -158,12 +158,12 @@ struct SnapshotCrashTests {
             return choices
         }
 
-        /// Root on, with the Magisk app put in after the snapshot was taken:
+        /// Root on, with the KernelSU Manager put in after the snapshot was taken:
         /// the snapshot's data disk does not have it.
         static var rootAfterTheDivergence: RootState {
             var root = RootState()
             root.on = true
-            root.appVersionCode = 31_100
+            root.appVersionCode = 32_767
             root.appEverHandled = true
             return root
         }
@@ -187,7 +187,7 @@ struct SnapshotCrashTests {
         // The capacity is the snapshot's disk and the stale growth is gone.
         let settings = try #require(try scenario.app.load(), sourceLocation: sourceLocation)
         #expect(settings.capacityGiB == 8 && settings.pendingCapacityGiB == nil, sourceLocation: sourceLocation)
-        // The data disk is the snapshot's, so the Magisk app the application
+        // The data disk is the snapshot's, so the KernelSU Manager the application
         // put in later is not on it; the person's switch stays as it was.
         #expect(settings.root.on, sourceLocation: sourceLocation)
         #expect(settings.root.appVersionCode == nil && !settings.root.appEverHandled, sourceLocation: sourceLocation)

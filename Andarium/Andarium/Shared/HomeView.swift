@@ -350,7 +350,7 @@ struct HomeView: View {
                 title: String(localized: "System image updated"),
                 text: String(localized: "Updated to \(ReleaseLabel.revision(of: release)). The next start takes a little longer to finish it.")
             )
-            // A guest that boots Magisk is told once to take a snapshot first.
+            // A guest that boots KernelSU is told once to take a snapshot first.
             if model.rootUpdateNoticeIsShown(to: release) {
                 NoticeCard(
                     symbol: RootRow.symbol, color: .orange,

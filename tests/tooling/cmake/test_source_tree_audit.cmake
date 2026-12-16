@@ -237,6 +237,11 @@ list(
     "deckarium_stray\\.c: project C source is not allowed"
 )
 list(APPEND ACCEPTED "vendored_stray\\.c: project C source")
+uml_write_audit_fixture(kernel/mainline-6.18/modules/probe/kernarium_module_probe.c
+    "int fixture;")
+uml_write_audit_fixture(kernel/mainline-6.18/modules/probe/stray_host.c "int fixture;")
+list(APPEND ACCEPTED "kernarium_module_probe\\.c: project C source")
+list(APPEND REJECTED "stray_host\\.c: project C source is not allowed")
 
 uml_write_audit_fixture(darwin/cpu/fixture/cpu_layer.cpp
     "#include \"runtime/fixture.hpp\""

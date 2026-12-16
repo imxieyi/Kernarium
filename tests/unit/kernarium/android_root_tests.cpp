@@ -10,59 +10,70 @@
 namespace {
 
 using namespace kernarium::androidroot;
-using uml::android::RootMode;
 using uml::testing::require;
 
-/* A request of the current layout that states `root`. */
-kernarium_runtime_boot request(std::uint32_t root)
+kernarium_runtime_boot request(std::uint32_t choice)
 {
     kernarium_runtime_boot boot {};
     boot.struct_size = static_cast<std::uint32_t>(sizeof(boot));
-    boot.android_root = root;
+    boot.android_boot_mode = static_cast<std::uint32_t>(uml::android::BootMode::normal);
+    boot.android_kernelsu = choice;
     return boot;
 }
 
-void aRequestThatStatesNothingBootsTheReleasesOwnRamdisk()
+void stockIsTheDefaultAndLegacyRootIsIgnored()
 {
-    require(rootMode(request(0U)) == RootMode::off);
-    /* A zeroed request, as Kernarium makes one, is today's launch. */
-    kernarium_runtime_boot zeroed {};
-    zeroed.struct_size = static_cast<std::uint32_t>(sizeof(zeroed));
-    require(rootMode(zeroed) == RootMode::off);
+    require(!kernelSU(request(0U)));
+    auto boot = request(0U);
+    boot.android_root = 1U;
+    require(!kernelSU(boot));
+    require(!kernelSU(kernarium_runtime_boot {}));
 }
 
-void anyNonzeroWordAsksForTheRootBoot()
+void onlyExplicitNormalBootSelectsKernelSU()
 {
-    require(rootMode(request(1U)) == RootMode::on);
-    require(rootMode(request(2U)) == RootMode::on);
-    require(rootMode(request(0xffffffffU)) == RootMode::on);
+    require(kernelSU(request(1U)));
+    require(!kernelSU(request(2U)));
+    require(!kernelSU(request(0xffffffffU)));
+    auto boot = request(1U);
+    boot.android_boot_mode = static_cast<std::uint32_t>(uml::android::BootMode::recovery);
+    require(!kernelSU(boot));
+    boot.android_boot_mode = static_cast<std::uint32_t>(uml::android::BootMode::automatic);
+    require(!kernelSU(boot));
 }
 
-void aRequestThatEndsBeforeTheWordNeverStatesIt()
+void olderAndTruncatedRequestsStayOnStock()
 {
-    /* An older application's request is shorter than the word, and the bytes
-     * past its struct_size are not its own: whatever they hold is not read. */
-    kernarium_runtime_boot boot = request(1U);
-    boot.struct_size = static_cast<std::uint32_t>(bootSizeBeforeRoot);
-    require(rootMode(boot) == RootMode::off);
-    boot.struct_size = static_cast<std::uint32_t>(
-        bootSizeBeforeRoot + sizeof(boot.android_root) - 1U);
-    require(rootMode(boot) == RootMode::off);
-    boot.struct_size = static_cast<std::uint32_t>(
-        bootSizeBeforeRoot + sizeof(boot.android_root));
-    require(rootMode(boot) == RootMode::on);
+    auto boot = request(1U);
+    boot.android_root = 1U;
+    constexpr auto offset = offsetof(kernarium_runtime_boot, android_kernelsu);
+    constexpr auto oldEnd = offsetof(kernarium_runtime_boot, data_layout) + sizeof(std::uint32_t);
+    constexpr auto oldSize = (oldEnd + alignof(kernarium_runtime_boot) - 1U) &
+                             ~(alignof(kernarium_runtime_boot) - 1U);
+    static_assert(offset == oldSize);
+    boot.struct_size = static_cast<std::uint32_t>(oldSize);
+    boot.reserved_api65 = 1U;
+    require(!kernelSU(boot));
+    static_assert(KERNARIUM_RUNTIME_API_VERSION >= 66U);
+    for (std::size_t i = 0; i < sizeof(boot.android_kernelsu); ++i) {
+        boot.struct_size = static_cast<std::uint32_t>(offset + i);
+        require(!kernelSU(boot));
+    }
+    boot.struct_size = static_cast<std::uint32_t>(offset + sizeof(boot.android_kernelsu));
+    require(kernelSU(boot));
 }
 
-void theWordIsFollowedByTheSafeWordAndTheApiIsTheOneThatAddedIt()
+void switchingEitherWayRequiresANewProcess()
 {
-    /* A later field is a later API: nothing but the safe word may follow the
-     * word unnoticed, because every request that ends before it would then
-     * state it too. */
-    require(bootSizeBeforeRoot + sizeof(std::uint32_t) <=
-            sizeof(kernarium_runtime_boot));
-    require(bootSizeBeforeSafeMode ==
-            bootSizeBeforeRoot + sizeof(std::uint32_t));
-    require(KERNARIUM_RUNTIME_API_VERSION >= 46U);
+    ProcessKernel first;
+    require(first.admit(false));
+    require(first.admit(false));
+    require(!first.admit(true));
+    require(first.admit(false));
+    ProcessKernel second;
+    require(second.admit(true));
+    require(!second.admit(false));
+    require(second.admit(true));
 }
 
 /* A request of the current layout that states `safe`. */
@@ -82,7 +93,7 @@ void aRequestThatStatesNothingStartsNormally()
     require(!safeMode(zeroed));
     /* The word is its own: the root word does not ask for the safe start. */
     require(!safeMode(request(1U)));
-    require(rootMode(safeRequest(1U)) == RootMode::off);
+    require(!kernelSU(safeRequest(1U)));
 }
 
 void anyNonzeroSafeWordAsksForTheSafeStart()
@@ -126,14 +137,10 @@ void theSafeWordIsFollowedOnlyByTheDisplayEdgesPointerAndTheApiIsTheOneThatAdded
 int main()
 {
     static constexpr uml::testing::NamedTest tests[] = {
-        {"a-request-that-states-nothing-boots-the-releases-own-ramdisk",
-         aRequestThatStatesNothingBootsTheReleasesOwnRamdisk},
-        {"any-nonzero-word-asks-for-the-root-boot",
-         anyNonzeroWordAsksForTheRootBoot},
-        {"a-request-that-ends-before-the-word-never-states-it",
-         aRequestThatEndsBeforeTheWordNeverStatesIt},
-        {"the-word-is-followed-by-the-safe-word-and-the-api-is-the-one-that-added-it",
-         theWordIsFollowedByTheSafeWordAndTheApiIsTheOneThatAddedIt},
+        {"stock-is-the-default-and-legacy-root-is-ignored", stockIsTheDefaultAndLegacyRootIsIgnored},
+        {"only-explicit-normal-boot-selects-kernelsu", onlyExplicitNormalBootSelectsKernelSU},
+        {"older-and-truncated-requests-stay-on-stock", olderAndTruncatedRequestsStayOnStock},
+        {"switching-either-way-requires-a-new-process", switchingEitherWayRequiresANewProcess},
         {"a-request-that-states-nothing-starts-normally",
          aRequestThatStatesNothingStartsNormally},
         {"any-nonzero-safe-word-asks-for-the-safe-start",

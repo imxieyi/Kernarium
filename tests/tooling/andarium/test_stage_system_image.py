@@ -279,6 +279,23 @@ class StageSystemImageTests(unittest.TestCase):
         self.root = pathlib.Path(self._scratch.name)
         self.output = self.root / "out/andarium-system"
 
+    def test_manager_staging_preserves_manifest_and_replaces_only_the_staged_root(self):
+        spec = importlib.util.spec_from_file_location("stage_manager_test", SCRIPT)
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        manager = self.root / "Manager.apk"
+        manager.write_bytes(b"fixture")
+        scratch = self.root / "stage"
+        (scratch / "root").mkdir(parents=True)
+        (scratch / "release-manifest.json").write_bytes(b"original")
+        with mock.patch.object(module, "MANAGER_SHA256", hashlib.sha256(b"fixture").hexdigest()):
+            module.stage_manager(scratch, manager, True)
+        self.assertEqual((scratch / "kernelsu/Manager.apk").read_bytes(), b"fixture")
+        self.assertEqual((scratch / "release-manifest.json").read_bytes(), b"original")
+        self.assertFalse((scratch / "root").exists())
+        with self.assertRaisesRegex(module.StageError, "does not match"):
+            module.stage_manager(self.root, manager, False)
+
     def test_stages_the_four_files_of_an_explicit_release_at_their_release_paths(self):
         release = make_release(self.root / "releases")
         result = run("--release", str(release), "--output", str(self.output))

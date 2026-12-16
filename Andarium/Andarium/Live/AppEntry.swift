@@ -412,8 +412,8 @@ struct AppEntry {
             // row is not shown and a start boots the release's own ramdisk.
             runtime.rootRelease = carried?.root
             model.rootAvailable = carried?.root != nil
-            // "Start in safe mode" is offered only where the image turns the argument on.
-            model.rootSafeModeAvailable = carried?.root != nil && carried?.bootOptions.safeMode == true
+            // Recovery and fallback use stock. No provider-specific safe-mode command.
+            model.rootSafeModeAvailable = false
             runtime.bluetoothOffered = carried?.bootOptions.bluetooth == true
             // A release that names `edges` takes the screen's shape at boot: the start tells it (`AppModel.edgesToldAtBoot`).
             model.releaseTakesEdgesAtBoot = carried?.bootOptions.edges == true
@@ -811,8 +811,7 @@ enum SystemFolder {
 
     struct Release {
         var identity: ReleaseIdentity
-        /// What the release holds for root (`RootRelease`), nil for none: the
-        /// manifest's `root` object with both files in `root/`.
+        /// The bundled official Manager, independent of the ROM manifest.
         var root: RootRelease?
         /// What the manifest says a start can take beyond the ordinary one.
         var bootOptions = ReleaseBootOptions()
@@ -836,7 +835,7 @@ enum SystemFolder {
         guard actual == declared else { throw Problem.sizeDiffers(declared: declared, actual: actual) }
         let manifestData = try Data(contentsOf: folder.appendingPathComponent(manifest))
         return Release(
-            identity: identity, root: RootRelease.carried(in: folder, manifest: manifestData),
+            identity: identity, root: RootRelease.carried(in: folder),
             bootOptions: ReleaseBootOptions(manifest: manifestData))
     }
 }

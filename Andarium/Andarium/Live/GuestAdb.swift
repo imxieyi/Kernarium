@@ -367,9 +367,9 @@ nonisolated struct AdbGuestOperations: Sendable {
 
     /// Installs one APK from the file `open` opens, on the thread of the
     /// operation, so that the file that is checked is the file that is sent.
-    /// For the release's own Magisk app (`RootRelease.openApk`); cancellable
+    /// For the release's own KernelSU Manager (`RootRelease.openApk`); cancellable
     /// while it is sent, and nothing of it needs undoing in the guest. The boot
-    /// screen's step counts this call against its 45 second limit
+    /// screen's step counts this call against its shared time limit
     /// (`RootAppStep`), so the guest is asked to write back without waiting
     /// for it: the package manager's `Success` is the result.
     func installReleaseApk(

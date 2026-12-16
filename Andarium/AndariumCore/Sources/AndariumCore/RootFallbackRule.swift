@@ -22,7 +22,7 @@ public enum RootFallbackRule {
 
     /// Whether a session record, read at the next launch or at the end of a
     /// run, is the end of a start with root that never finished booting: the
-    /// record says the boot used the Magisk ramdisk, the guest's kernel
+    /// record says the boot used the KernelSU kernel, the guest's kernel
     /// panicked, crashed or ended the process with an error status, and the
     /// console had not said that Android booted, whether or not init had
     /// printed anything ("boot unobserved" is a failed start, as the first
@@ -34,7 +34,7 @@ public enum RootFallbackRule {
     /// system or the person ended the process), a host fault, an orderly end
     /// and a hibernation failure are ordinary and take today's paths.
     public static func endedBeforeBoot(_ record: SessionRecord) -> Bool {
-        guard !record.running, record.ramdisk == .root else { return false }
+        guard !record.running, record.usedKernelSU else { return false }
         switch record.bootProgress {
         case .unfinished?, .unobserved?: break
         case .completed?, nil: return false
@@ -62,10 +62,7 @@ public enum RootFallbackRule {
         case .bootStockOnce:
             state.attention = .failedStart
         case .turnOff:
-            state.on = false
-            state.appVersionCode = nil
-            state.appInstall = nil
-            state.appAbsentKept = false
+            state.setOn(false)
             state.attention = .turnedOffAfterFailure
         case .none:
             return false

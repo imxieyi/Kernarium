@@ -16,7 +16,7 @@ import SwiftUI
 /// for it (`NoGoogleNotice.showsOnBoot`).
 ///
 /// A start that has run for three minutes (`SlowStart`; eight for a first
-/// start and for the first after an update, unless that one boots Magisk)
+/// start and for the first after an update, unless that one boots KernelSU)
 /// without reaching Android puts a notice
 /// above the steps: what the screen is waiting for, the step and the time, Stop
 /// (which asks first) and, where Send feedback is compiled in, Send feedback.
@@ -157,7 +157,7 @@ struct BootView: View {
             steps[0] = Step(title: steps[0].title, detail: JitStatusLook.preparing.title, seconds: 0)
         }
         #endif
-        // A start with root that puts the Magisk app in the guest has one more
+        // A start with root that puts the KernelSU Manager in the guest has one more
         // step, after Startup; no other start does (`RootAppStep`).
         if model.rootAppInstalling, kind != .recovery {
             steps.append(Step(title: RootWords.stepTitle, detail: RootWords.stepDetail, seconds: 1.0))
@@ -174,7 +174,7 @@ struct BootView: View {
             try? await Task.sleep(for: .milliseconds(200))
         }
         if Task.isCancelled { return }
-        // Android is up. With root, the Magisk app is checked and put in before
+        // Android is up. With root, the KernelSU Manager is checked and put in before
         // the screen ends: the fifth step is added only when an install begins.
         await model.runRootAppStep(kind: kind) {
             withAnimation(.snappy) { stage = BootSteps.rootAppStep }

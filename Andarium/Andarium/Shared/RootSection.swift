@@ -5,9 +5,9 @@ import SwiftUI
 
 // MARK: Root
 
-/// Root access (Magisk) for the guest: one row with a switch and a note under
+/// Root access (KernelSU) for the guest: one row with a switch and a note under
 /// it, in a section of its own after Capabilities. Under the switch, a row for
-/// the Magisk app appears when the last start with root found it absent
+/// the KernelSU Manager appears when the last start with root found it absent
 /// (`RootState.appAbsentKept`), with Reinstall. It is shown only while the
 /// release this copy carries has root (`AppModel.rootAvailable`), so a copy
 /// without it has no trace of the feature. The switch applies at the next
@@ -27,10 +27,13 @@ struct RootSection: View {
                             title: RootWords.reinstall, identifier: "home-root-reinstall",
                             accessibilityName: RootWords.reinstallName, accessibilityHint: RootWords.reinstallHint,
                             isEnabled: !model.jitCoordinator.startWaitsForStikDebug,
-                            action: { model.reinstallMagiskApp() }))
+                            action: { model.reinstallKernelSUManager() }))
                 }
             } footer: {
                 SectionNote(RootWords.note)
+                if let release = model.driver?.rootRelease {
+                    SectionNote("Android 17 · Linux 6.18.67 · KernelSU Manager \(release.versionName)")
+                }
             }
             .id("root")
         }

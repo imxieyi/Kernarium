@@ -300,15 +300,18 @@ else
 	MESA_MACHINE_ARGS=
 fi
 
-cat >"$EPOXY_CROSS" <<EOF
+# Flex 2.7 emits _POSIX_C_SOURCE. Keep the Apple SDK's endian and extension
+# declarations visible when compiling its generated Mesa lexers. The shipped
+# libraries require DWARF for the dSYMs even with Release optimization.
+cat > "$EPOXY_CROSS" <<EOF
 [properties]
 needs_exe_wrapper = true
 
 [built-in options]
-c_args = ['-arch', 'arm64', '-target', '$TARGET', '-isysroot', '$SDK_ROOT', '-I$STAGE/include']
-cpp_args = ['-arch', 'arm64', '-target', '$TARGET', '-isysroot', '$SDK_ROOT', '-I$STAGE/include']
-objc_args = ['-arch', 'arm64', '-target', '$TARGET', '-isysroot', '$SDK_ROOT', '-I$STAGE/include']
-objcpp_args = ['-arch', 'arm64', '-target', '$TARGET', '-isysroot', '$SDK_ROOT', '-I$STAGE/include']
+c_args = ['-arch', 'arm64', '-target', '$TARGET', '-isysroot', '$SDK_ROOT', '-D_DARWIN_C_SOURCE', '-g', '-I$STAGE/include']
+cpp_args = ['-arch', 'arm64', '-target', '$TARGET', '-isysroot', '$SDK_ROOT', '-D_DARWIN_C_SOURCE', '-g', '-I$STAGE/include']
+objc_args = ['-arch', 'arm64', '-target', '$TARGET', '-isysroot', '$SDK_ROOT', '-D_DARWIN_C_SOURCE', '-g', '-I$STAGE/include']
+objcpp_args = ['-arch', 'arm64', '-target', '$TARGET', '-isysroot', '$SDK_ROOT', '-D_DARWIN_C_SOURCE', '-g', '-I$STAGE/include']
 c_link_args = ['-arch', 'arm64', '-target', '$TARGET', '-isysroot', '$SDK_ROOT', '-L$STAGE/lib'$OBJC_RUNTIME_LINK]
 cpp_link_args = ['-arch', 'arm64', '-target', '$TARGET', '-isysroot', '$SDK_ROOT', '-L$STAGE/lib'$OBJC_RUNTIME_LINK]
 objc_link_args = ['-arch', 'arm64', '-target', '$TARGET', '-isysroot', '$SDK_ROOT', '-L$STAGE/lib'$OBJC_RUNTIME_LINK]
@@ -444,7 +447,9 @@ mesa_setup() {
 MESA_BUILD="$BUILDS/Mesa"
 MESA_PKG_CONFIG="$BUILDS/empty-mesa-pkgconfig"
 mkdir -p -- "$MESA_PKG_CONFIG"
-MESA_TOOL_PATH="$(dirname -- "$PYTHON"):$(dirname -- "$MESON"):$(dirname -- "$NINJA"):$APPLE_GPU_TOOL_PATH"
+# Keep the parser generators selected above after clearing the environment.
+# In particular, Apple's bundled Bison is too old for Mesa's grammar.
+MESA_TOOL_PATH="$(dirname -- "$BISON"):$(dirname -- "$FLEX"):$(dirname -- "$PYTHON"):$(dirname -- "$MESON"):$(dirname -- "$NINJA"):$APPLE_GPU_TOOL_PATH"
 # The protocol producer runs out of tree against authenticated source, so
 # its Git banner records the real prepared topic rather than an outer repo.
 VENUS_PROTOCOL_BUILD="$BUILDS/venus-protocol"

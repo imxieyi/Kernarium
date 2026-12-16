@@ -75,7 +75,8 @@ final class StubDriver: RuntimeDriver {
         // uses; a test that plays a boot that never began, or one that
         // restarted into recovery, sets `sessionRecord` itself.
         if recordsTheBoot {
-            let ramdisk = mode == .recovery ? "recovery" : guest.root.startRooted ? "root" : "stock"
+            let ramdisk = mode == .recovery ? "recovery" : "stock"
+            let kernel = mode == .normal && guest.root.startRooted ? "kernelsu" : "stock"
             sessionRecord = SessionRecord(text: """
                 uml-session 8
                 state running
@@ -85,6 +86,7 @@ final class StubDriver: RuntimeDriver {
                 started \(Int(Date().timeIntervalSince1970))
                 boot unobserved
                 restarts 0
+                android-kernel \(kernel)
                 ramdisk \(ramdisk)
 
                 """)
@@ -101,6 +103,7 @@ final class StubDriver: RuntimeDriver {
     var savedGuest: Guest?
     /// What the carried release holds for root, and the guest's shell, as a
     /// test with root plays them (`RootStartTests`); none for any other.
+    var processKernelSU: Bool?
     var rootRelease: RootRelease?
     var rootApkURL: URL?
     var guestShell: (any GuestShell)?
@@ -273,7 +276,7 @@ final class StubDriver: RuntimeDriver {
         return installOutcome
     }
 
-    /// How many times the model asked for the release's own Magisk app to be
+    /// How many times the model asked for the release's own KernelSU Manager to be
     /// put in; the same `install` answers it.
     private(set) var rootInstalls = 0
     func installRootApp() async throws {

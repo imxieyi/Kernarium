@@ -1893,6 +1893,62 @@
         }
       }
     },
+    "ADB over network" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ADB por red"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ネットワーク経由のADB"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "通过网络使用ADB"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "透過網路使用ADB"
+          }
+        }
+      }
+    },
+    "ADB over network could not start." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pudo iniciar ADB por red."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ネットワーク経由のADBを開始できませんでした。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法启动通过网络使用ADB。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "無法啟動透過網路使用ADB。"
+          }
+        }
+      }
+    },
     "Accessibility" : {
       "localizations" : {
         "es" : {
@@ -1950,62 +2006,6 @@
         }
       }
     },
-    "ADB over network" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ADB por red"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ネットワーク経由のADB"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "通过网络使用ADB"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "透過網路使用ADB"
-          }
-        }
-      }
-    },
-    "ADB over network could not start." : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "No se pudo iniciar ADB por red."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ネットワーク経由のADBを開始できませんでした。"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "无法启动通过网络使用ADB。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "無法啟動透過網路使用ADB。"
-          }
-        }
-      }
-    },
     "Add" : {
       "localizations" : {
         "es" : {
@@ -2034,34 +2034,6 @@
         }
       }
     },
-    "Add a name" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Añade un nombre"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "名前を追加"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "添加名称"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "新增名稱"
-          }
-        }
-      }
-    },
     "Add Port Forward" : {
       "localizations" : {
         "es" : {
@@ -2086,6 +2058,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "加入連接埠轉送"
+          }
+        }
+      }
+    },
+    "Add a name" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Añade un nombre"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "名前を追加"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "添加名称"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "新增名稱"
           }
         }
       }
@@ -2823,6 +2823,28 @@
         }
       }
     },
+    "Andarium will retry on the next KernelSU start. Switch to the stock kernel to disable root." : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "次回KernelSUで起動するときに再試行します。Rootを無効にするには標準カーネルに切り替えてください。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "下次使用KernelSU启动时会重试。如需关闭Root，请切换到普通内核。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "下次使用KernelSU啟動時會重試。如需關閉Root，請切換到一般核心。"
+          }
+        }
+      }
+    },
     "Android" : {
       "localizations" : {
         "es" : {
@@ -2851,34 +2873,6 @@
         }
       }
     },
-    "Android already received this message." : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Android ya recibió este mensaje."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "このSMSはすでにAndroidに届いています。"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Android此前已收到这条短信。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Android先前已收到這則簡訊。"
-          }
-        }
-      }
-    },
     "Android App" : {
       "localizations" : {
         "es" : {
@@ -2903,6 +2897,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Android應用程式"
+          }
+        }
+      }
+    },
+    "Android already received this message." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Android ya recibió este mensaje."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このSMSはすでにAndroidに届いています。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Android此前已收到这条短信。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Android先前已收到這則簡訊。"
           }
         }
       }
@@ -4236,34 +4258,6 @@
         }
       }
     },
-    "answers on port 8080" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "responde en el puerto 8080"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ポート8080で応答する"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "在端口8080上响应"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "在連接埠8080上回應"
-          }
-        }
-      }
-    },
     "App" : {
       "localizations" : {
         "es" : {
@@ -4373,35 +4367,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "應用程式未安裝"
-          }
-        }
-      }
-    },
-    "Applies at the next start. Turn it off here, not with Magisk’s Uninstall." : {
-      "comment" : "Note under the Root section. Magisk's own button is Uninstall (アンインストール, 卸载, 解除安裝).",
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Se aplica en el próximo inicio. Desactívalo aquí, sin usar la opción Desinstalar de Magisk."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "次回の起動から有効です。オフにするときはここを使い、Magiskの“アンインストール”は使わないでください。"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "下次启动时生效。请在此处关闭，不要使用Magisk中的“卸载”。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "下次啟動時生效。請在此處關閉，不要使用Magisk中的「解除安裝」。"
           }
         }
       }
@@ -4603,35 +4568,6 @@
         }
       }
     },
-    "Apps you allow in Magisk can read and change everything in the virtual machine, including other apps’ data. Some apps don’t run on a rooted device. You can turn root off whenever the virtual machine is stopped." : {
-      "comment" : "Body of the alert that asks before root access is turned on.",
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Las aplicaciones a las que concedas permisos en Magisk pueden leer y modificar todo en la máquina virtual, incluidos los datos de otras aplicaciones. Algunas aplicaciones no funcionan con acceso root. Puedes desactivar el acceso root cuando la máquina virtual esté detenida."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Magiskで許可したアプリは、ほかのアプリのデータを含め、仮想マシン内のすべてを読み取り、変更できます。root化された端末では動作しないアプリもあります。rootは仮想マシンの停止中にいつでもオフにできます。"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "你在Magisk中允许的应用可以读取和更改虚拟机中的所有内容，包括其他应用的数据。有些应用无法在已Root的设备上运行。虚拟机停止时，你可以随时关闭Root。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "你在Magisk中允許的應用程式可以讀取和更改虛擬機器中的所有內容，包括其他應用程式的資料。有些應用程式無法在已Root的裝置上執行。虛擬機器停止時，你可以隨時關閉Root。"
-          }
-        }
-      }
-    },
     "Architecture" : {
       "comment" : "CPU architecture of the virtual machine.",
       "localizations" : {
@@ -4697,35 +4633,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Al menos %@"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@以上"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "至少%@"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "至少%@"
-          }
-        }
-      }
-    },
-    "at least %@" : {
-      "comment" : "A size that is only a lower bound, inside a line.",
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "al menos %@"
           }
         },
         "ja" : {
@@ -4862,6 +4769,35 @@
         }
       }
     },
+    "Bluetooth LE" : {
+      "comment" : "The row under Capabilities that lets the virtual machine use Bluetooth Low Energy devices. LE stands for Low Energy.",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bluetooth LE"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bluetooth LE"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "低功耗蓝牙"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "低功耗藍牙"
+          }
+        }
+      }
+    },
     "Bluetooth is restricted" : {
       "localizations" : {
         "es" : {
@@ -4914,35 +4850,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "此裝置上的藍牙受到限制。開啟此開關會說明原因。"
-          }
-        }
-      }
-    },
-    "Bluetooth LE" : {
-      "comment" : "The row under Capabilities that lets the virtual machine use Bluetooth Low Energy devices. LE stands for Low Energy.",
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bluetooth LE"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bluetooth LE"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "低功耗蓝牙"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "低功耗藍牙"
           }
         }
       }
@@ -5057,6 +4964,92 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Android內建"
+          }
+        }
+      }
+    },
+    "CPU" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "CPU"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "CPU"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "CPU"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "CPU"
+          }
+        }
+      }
+    },
+    "CPU %@" : {
+      "comment" : "VoiceOver: processor load, as in CPU 24%.",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "CPU %@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "CPU %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "CPU %@"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "CPU %@"
+          }
+        }
+      }
+    },
+    "CPU and memory" : {
+      "comment" : "Row of the Virtual machine section: virtual processors and RAM of the virtual machine.",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "CPU y memoria"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "CPUとメモリ"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "CPU和内存"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "CPU與記憶體"
           }
         }
       }
@@ -5853,6 +5846,34 @@
         }
       }
     },
+    "Close What’s New" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cerrar Novedades"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“新機能”を閉じる"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "关闭“新功能”"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "關閉「新功能」"
+          }
+        }
+      }
+    },
     "Close and reopen Andarium" : {
       "localizations" : {
         "es" : {
@@ -5933,34 +5954,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "請關閉並重新打開Andarium後再試一次。"
-          }
-        }
-      }
-    },
-    "Close What’s New" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cerrar Novedades"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "“新機能”を閉じる"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "关闭“新功能”"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "關閉「新功能」"
           }
         }
       }
@@ -6440,92 +6433,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "正在計算檔案數量…"
-          }
-        }
-      }
-    },
-    "CPU" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "CPU"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "CPU"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "CPU"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "CPU"
-          }
-        }
-      }
-    },
-    "CPU %@" : {
-      "comment" : "VoiceOver: processor load, as in CPU 24%.",
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "CPU %@"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "CPU %@"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "CPU %@"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "CPU %@"
-          }
-        }
-      }
-    },
-    "CPU and memory" : {
-      "comment" : "Row of the Virtual machine section: virtual processors and RAM of the virtual machine.",
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "CPU y memoria"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "CPUとメモリ"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "CPU和内存"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "CPU與記憶體"
           }
         }
       }
@@ -7664,6 +7571,51 @@
         }
       }
     },
+    "Enable KernelSU for Android?" : {
+      "comment" : "Title of the alert that asks before KernelSU is turned on.",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "AndroidでKernelSUを有効にしますか？"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "为Android启用KernelSU？"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "為Android啟用KernelSU？"
+          }
+        }
+      }
+    },
+    "Enable KernelSU to manage app permissions in Android. Turning it off boots the stock kernel and keeps Manager and its settings." : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "オンにするとKernelSU Managerでアプリごとに許可できます。オフにすると標準カーネルで起動し、マネージャーと設定は残ります。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "开启后由KernelSU管理器逐个授权。关闭后用普通内核启动，保留管理器和授权记录。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "開啟後由KernelSU管理員逐一授權。關閉後以一般核心啟動，保留管理員和授權記錄。"
+          }
+        }
+      }
+    },
     "Enter who the message is from." : {
       "localizations" : {
         "es" : {
@@ -8174,35 +8126,6 @@
         }
       }
     },
-    "frame rate %@" : {
-      "comment" : "VoiceOver: the frames drawn per second, as in frame rate 58 fps.",
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Frecuencia de fotogramas %@"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "フレームレート%@"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "帧速率%@"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "影格速率%@"
-          }
-        }
-      }
-    },
     "Free on this %@" : {
       "localizations" : {
         "es" : {
@@ -8485,6 +8408,28 @@
         }
       }
     },
+    "Fully close Andarium, then open it and start Android again. For recovery, choose Recovery after reopening. This keeps your Android data." : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Andariumを完全に終了し、開き直してからAndroidを起動してください。復旧するには開き直した後にリカバリーを選びます。データは保持されます。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请完全退出Andarium，重新打开后再启动Android。如需进入恢复模式，请重开后选择恢复模式。切换内核不会清除数据盘。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "請完全退出Andarium，重新開啟後再啟動Android。如需進入復原模式，請重開後選擇復原模式。切換核心不會清除資料。"
+          }
+        }
+      }
+    },
     "Games run at a lower frame rate while this device is hot." : {
       "comment" : "The footnote of the Performance section while the choice is Limit frame rate and the device is not hot.",
       "localizations" : {
@@ -8596,35 +8541,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "圖形"
-          }
-        }
-      }
-    },
-    "graphics memory %@" : {
-      "comment" : "VoiceOver: the virtual machine's graphics memory in use.",
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "memoria gráfica %@"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "グラフィックスメモリ%@"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "显存%@"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "繪圖記憶體%@"
           }
         }
       }
@@ -8879,35 +8795,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "快照如何佔用空間"
-          }
-        }
-      }
-    },
-    "If a Magisk module is the problem, start in safe mode; if root is, start once without it." : {
-      "comment" : "Root card after the person stopped a start with root, where the release can start in safe mode.",
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Si el problema es un módulo de Magisk, inicia en modo seguro. Si es el acceso root, inicia una vez sin él."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Magiskモジュールが原因ならセーフモードで、rootが原因なら一度rootなしで起動してください。"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "如果问题出在Magisk模块，请以安全模式启动；如果出在Root，请不使用Root启动一次。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "如果問題出在Magisk模組，請以安全模式啟動；如果出在Root，請不使用Root啟動一次。"
           }
         }
       }
@@ -9254,34 +9141,6 @@
         }
       }
     },
-    "Install anyway" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Instalar de todos modos"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "それでもインストール"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "仍要安装"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "仍要安裝"
-          }
-        }
-      }
-    },
     "Install APK…" : {
       "localizations" : {
         "es" : {
@@ -9306,6 +9165,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "安裝APK…"
+          }
+        }
+      }
+    },
+    "Install anyway" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Instalar de todos modos"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "それでもインストール"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "仍要安装"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "仍要安裝"
           }
         }
       }
@@ -9451,31 +9338,24 @@
         }
       }
     },
-    "Installs the official Magisk app" : {
-      "comment" : "Detail of the boot step that installs the official Magisk app.",
+    "Installs the official KernelSU Manager" : {
       "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Instala la aplicación oficial Magisk"
-          }
-        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "公式のMagiskアプリをインストールしています"
+            "value" : "公式のKernelSU Managerをインストールします"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "正在安装官方Magisk应用"
+            "value" : "安装官方KernelSU管理器"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "正在安裝官方Magisk應用程式"
+            "value" : "安裝官方KernelSU管理員"
           }
         }
       }
@@ -9505,118 +9385,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "內部儲存空間"
-          }
-        }
-      }
-    },
-    "iOS closed Andarium" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "iOS cerró Andarium"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "iOSがAndariumを終了しました"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "iOS已关闭Andarium"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "iOS已關閉Andarium"
-          }
-        }
-      }
-    },
-    "iOS gives only an approximate location. Activate the line under the title to see why." : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "iOS solo proporciona una ubicación aproximada. Toca la opción bajo el título para saber por qué."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "iOSはおおよその位置情報のみ提供しています。タイトルの下の行をアクティブにすると、理由を確認できます。"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "iOS仅提供大致位置。激活标题下方的这一行可了解原因。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "iOS僅提供大約位置。啟用標題下方的這一行即可了解原因。"
-          }
-        }
-      }
-    },
-    "iOS is not allowing Andarium to use Bluetooth. Turn on Bluetooth for Andarium in Settings, then come back to use it." : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "iOS no permite que Andarium use Bluetooth. Activa el permiso de Bluetooth para Andarium en Ajustes y vuelve a la app."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "iOSはAndariumによるBluetoothの使用を許可していません。“設定”でAndariumの“Bluetooth”をオンにしてから、このアプリに戻って使用してください。"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "iOS不允许Andarium使用蓝牙。请在“设置”中为Andarium打开“蓝牙”，然后返回使用。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "iOS不允許Andarium使用藍牙。請在「設定」中為Andarium開啟「藍牙」，然後回來使用。"
-          }
-        }
-      }
-    },
-    "is forwarded to port 8080 in Android" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "se reenvía al puerto 8080 en Android"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Androidのポート8080に転送される"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "转发到Android中的端口8080"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "轉送到Android中的連接埠8080"
           }
         }
       }
@@ -10045,6 +9813,50 @@
         }
       }
     },
+    "KernelSU Manager" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "KernelSUマネージャー"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "KernelSU管理器"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "KernelSU管理員"
+          }
+        }
+      }
+    },
+    "KernelSU Manager not installed" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "KernelSU Managerをインストールできませんでした"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未能安装KernelSU管理器"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "無法安裝KernelSU管理員"
+          }
+        }
+      }
+    },
     "Lets a computer on your network, or an app on this device, connect with adb." : {
       "localizations" : {
         "es" : {
@@ -10272,6 +10084,62 @@
         }
       }
     },
+    "Location Services are off" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Localización está desactivada"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "位置情報サービスがオフです"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "定位服务已关闭"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "定位服務已關閉"
+          }
+        }
+      }
+    },
+    "Location Services are off on this device. Turning this on explains how to turn them on." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Localización está desactivada en este dispositivo. Al activar esta opción verás cómo activarla."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このデバイスでは位置情報サービスがオフです。オンにすると、オンにする方法が表示されます。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此设备上的定位服务已关闭。打开此开关会说明如何将其打开。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此裝置上的定位服務已關閉。開啟此開關會說明如何開啟。"
+          }
+        }
+      }
+    },
     "Location is off" : {
       "comment" : "Title of the notice shown over Android when it asks for the location while the Location switch is off.",
       "localizations" : {
@@ -10358,62 +10226,6 @@
         }
       }
     },
-    "Location Services are off" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Localización está desactivada"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "位置情報サービスがオフです"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "定位服务已关闭"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "定位服務已關閉"
-          }
-        }
-      }
-    },
-    "Location Services are off on this device. Turning this on explains how to turn them on." : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Localización está desactivada en este dispositivo. Al activar esta opción verás cómo activarla."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "このデバイスでは位置情報サービスがオフです。オンにすると、オンにする方法が表示されます。"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "此设备上的定位服务已关闭。打开此开关会说明如何将其打开。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "此裝置上的定位服務已關閉。開啟此開關會說明如何開啟。"
-          }
-        }
-      }
-    },
     "Looking for old apps…" : {
       "comment" : "Shown on the Old app compatibility page while the virtual machine is asked which installed apps it can apply to.",
       "localizations" : {
@@ -10439,122 +10251,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "正在尋找舊版應用程式…"
-          }
-        }
-      }
-    },
-    "Magisk app" : {
-      "comment" : "Boot step: the application puts the official Magisk app into the virtual machine. Magisk is the name of the app.",
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Aplicación Magisk"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Magiskアプリ"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Magisk应用"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Magisk應用程式"
-          }
-        }
-      }
-    },
-    "Magisk app not installed" : {
-      "comment" : "Title of the alert after the official Magisk app could not be put into the virtual machine.",
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Aplicación Magisk no instalada"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Magiskアプリは未インストールです"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Magisk应用未安装"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Magisk應用程式未安裝"
-          }
-        }
-      }
-    },
-    "Magisk modules and Zygisk stay off until you turn them on in the Magisk app. Apps you installed don’t open until Android restarts." : {
-      "comment" : "Message of the safe-start alert: what persists.",
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Los módulos de Magisk y Zygisk seguirán desactivados hasta que los actives en la app Magisk. Las apps que instalaste no se abrirán hasta que reinicies Android."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "MagiskモジュールとZygiskは、Magiskアプリでオンにするまでオフのままです。インストールしたアプリは、Androidを再起動するまで開きません。"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Magisk模块和Zygisk会保持关闭，直到你在Magisk应用中重新开启。在Android重启之前，你安装的应用无法打开。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Magisk模組和Zygisk會保持關閉，直到你在Magisk應用程式中重新開啟。在Android重新啟動之前，你安裝的應用程式無法打開。"
-          }
-        }
-      }
-    },
-    "Magisk modules can break this update. Take a snapshot first so you can go back." : {
-      "comment" : "Text of the Root is on card: a snapshot before an update of a virtual machine that starts with root.",
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Los módulos de Magisk pueden impedir que se complete la actualización. Crea antes una instantánea para poder volver al estado anterior."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Magiskモジュールがこのアップデートを妨げることがあります。元に戻せるように、先にスナップショットを作成してください。"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Magisk模块可能会破坏此次更新。请先创建快照，以便恢复。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Magisk模組可能會破壞此次更新。請先建立快照，以便回復。"
           }
         }
       }
@@ -10699,35 +10395,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "記憶體"
-          }
-        }
-      }
-    },
-    "memory %@" : {
-      "comment" : "VoiceOver: the virtual machine's memory in use, as in memory 1.4 GiB of 2.5 GiB.",
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "memoria %@"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "メモリ%@"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "内存%@"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "記憶體%@"
           }
         }
       }
@@ -11184,34 +10851,6 @@
         }
       }
     },
-    "New profile" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nuevo perfil"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "新規プロファイル"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "新建环境"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "新增環境"
-          }
-        }
-      }
-    },
     "New Shortcut" : {
       "localizations" : {
         "es" : {
@@ -11236,6 +10875,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "新增捷徑"
+          }
+        }
+      }
+    },
+    "New profile" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nuevo perfil"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "新規プロファイル"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "新建环境"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "新增環境"
           }
         }
       }
@@ -11297,34 +10964,6 @@
         }
       }
     },
-    "No access" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sin acceso"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "アクセスできません"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "无法访问"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "無法取用"
-          }
-        }
-      }
-    },
     "No Android apps yet" : {
       "localizations" : {
         "es" : {
@@ -11349,6 +10988,91 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "尚無Android應用程式"
+          }
+        }
+      }
+    },
+    "No Google apps" : {
+      "comment" : "The title of the panel on the boot screen of a first start: Android in the virtual machine has no Google apps, on purpose. The only text of the application that names Google. Google stays in Latin letters in every language.",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sin aplicaciones de Google"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Googleのアプリは非搭載"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "不含Google应用"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "不內建Google應用程式"
+          }
+        }
+      }
+    },
+    "No Results for “%@”" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No hay resultados para «%@»"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@”の検索結果なし"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未找到“%@”的相关结果"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "沒有「%@」的結果"
+          }
+        }
+      }
+    },
+    "No access" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sin acceso"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "アクセスできません"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法访问"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "無法取用"
           }
         }
       }
@@ -11378,35 +11102,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "未安裝為Android 4.0之前的版本開發的應用程式。"
-          }
-        }
-      }
-    },
-    "No app can get root until the Magisk app is installed. Andarium tries again at the next start." : {
-      "comment" : "Text of the alert after the official Magisk app could not be put into the virtual machine.",
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ninguna aplicación puede obtener root hasta que la aplicación Magisk esté instalada. Andarium volverá a intentarlo en el próximo inicio."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Magiskアプリがインストールされるまで、どのアプリにもrootを許可できません。次回の起動時に再試行します。"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "在安装Magisk应用之前，无法为任何应用授予Root。下次启动时会重试。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "在安裝Magisk應用程式之前，無法為任何應用程式授予Root。下次啟動時會重試。"
           }
         }
       }
@@ -11467,35 +11162,6 @@
         }
       }
     },
-    "No Google apps" : {
-      "comment" : "The title of the panel on the boot screen of a first start: Android in the virtual machine has no Google apps, on purpose. The only text of the application that names Google. Google stays in Latin letters in every language.",
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sin aplicaciones de Google"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Googleのアプリは非搭載"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "不含Google应用"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "不內建Google應用程式"
-          }
-        }
-      }
-    },
     "No license" : {
       "localizations" : {
         "es" : {
@@ -11520,63 +11186,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "無授權"
-          }
-        }
-      }
-    },
-    "no reading yet" : {
-      "comment" : "What VoiceOver says for a figure that has no value yet.",
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "no hay lectura todavía"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "まだ値がありません"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "暂无读数"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "尚無讀數"
-          }
-        }
-      }
-    },
-    "No Results for “%@”" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "No hay resultados para «%@»"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "“%@”の検索結果なし"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "未找到“%@”的相关结果"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "沒有「%@」的結果"
           }
         }
       }
@@ -11718,6 +11327,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "尚無"
+          }
+        }
+      }
+    },
+    "Not Now" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ahora no"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今はしない"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "以后"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "稍後再說"
           }
         }
       }
@@ -11947,14 +11584,8 @@
       }
     },
     "Not in Android" : {
-      "comment" : "Line under the Magisk app row on Home: the official app is not installed in the virtual machine.",
+      "comment" : "Shown when the KernelSU Manager is missing from Android.",
       "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "No está en Android"
-          }
-        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -12004,34 +11635,6 @@
       }
     },
     "Not now" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ahora no"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "今はしない"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "以后"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "稍後再說"
-          }
-        }
-      }
-    },
-    "Not Now" : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -12426,6 +12029,34 @@
         }
       }
     },
+    "Only Bluetooth Low Energy devices that don’t need pairing." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Solo dispositivos Bluetooth de bajo consumo que no requieran emparejamiento."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ペアリング不要のBluetooth Low Energyデバイスのみ使用できます。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "仅支持无需配对的低功耗蓝牙设备。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "僅支援無需配對的低功耗藍牙裝置。"
+          }
+        }
+      }
+    },
     "Only apps on this device can connect until this device joins Wi-Fi." : {
       "localizations" : {
         "es" : {
@@ -12478,34 +12109,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "只有此裝置上的應用程式可以連線。"
-          }
-        }
-      }
-    },
-    "Only Bluetooth Low Energy devices that don’t need pairing." : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Solo dispositivos Bluetooth de bajo consumo que no requieran emparejamiento."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ペアリング不要のBluetooth Low Energyデバイスのみ使用できます。"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "仅支持无需配对的低功耗蓝牙设备。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "僅支援無需配對的低功耗藍牙裝置。"
           }
         }
       }
@@ -12707,62 +12310,6 @@
         }
       }
     },
-    "opens 127.0.0.1:8080" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "abre 127.0.0.1:8080"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "127.0.0.1:8080を開く"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "打开127.0.0.1:8080"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "開啟127.0.0.1:8080"
-          }
-        }
-      }
-    },
-    "Opens an app in Android." : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Abre una aplicación en Android."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Androidでアプリを開きます。"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "在Android中打开应用。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "在Android中打開應用程式。"
-          }
-        }
-      }
-    },
     "Opens Andarium’s page in Settings." : {
       "comment" : "VoiceOver hint of the network notice's Open Settings button.",
       "localizations" : {
@@ -12844,6 +12391,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "打開電源、音量、返回、主畫面和設定"
+          }
+        }
+      }
+    },
+    "Opens an app in Android." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abre una aplicación en Android."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Androidでアプリを開きます。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在Android中打开应用。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在Android中打開應用程式。"
           }
         }
       }
@@ -13386,78 +12961,6 @@
         }
       }
     },
-    "portForwarding.on" : {
-      "comment" : "The label of a port forward's own switch on its page.",
-      "extractionState" : "extracted_with_value",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "On"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Activado"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "オン"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "打开"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "開啟"
-          }
-        }
-      }
-    },
-    "portForwarding.turnOff" : {
-      "comment" : "The menu and swipe action of a port forward in the list that switches that forward off.",
-      "extractionState" : "extracted_with_value",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Turn Off"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Desactivar"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "オフにする"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "关闭"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "關閉"
-          }
-        }
-      }
-    },
     "Power" : {
       "localizations" : {
         "es" : {
@@ -13880,14 +13383,8 @@
       }
     },
     "Reinstall" : {
-      "comment" : "Button on the Magisk app row on Home: starts Android and installs the official Magisk app.",
+      "comment" : "Button under Root that starts Android and reinstalls the official KernelSU Manager.",
       "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Reinstalar"
-          }
-        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -13908,31 +13405,24 @@
         }
       }
     },
-    "Reinstall Magisk app" : {
-      "comment" : "VoiceOver name of the Reinstall button on the Magisk app row.",
+    "Reinstall KernelSU Manager" : {
       "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Reinstalar la app de Magisk"
-          }
-        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Magiskアプリを再インストール"
+            "value" : "KernelSU Managerを再インストール"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "重新安装Magisk应用"
+            "value" : "重新安装KernelSU管理器"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "重新安裝Magisk應用程式"
+            "value" : "重新安裝KernelSU管理員"
           }
         }
       }
@@ -14017,6 +13507,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "重新命名…"
+          }
+        }
+      }
+    },
+    "Reopen Andarium to switch kernels" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "カーネルを切り替えるにはAndariumを開き直してください"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请重新打开Andarium以切换内核"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "請重新開啟Andarium以切換核心"
           }
         }
       }
@@ -14501,14 +14013,8 @@
       }
     },
     "Root" : {
-      "comment" : "Home section title: the virtual machine's root access (Magisk).",
+      "comment" : "Home section for the virtual machine’s KernelSU switch.",
       "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Root"
-          }
-        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -14529,31 +14035,25 @@
         }
       }
     },
-    "Root access" : {
-      "comment" : "Row title under Root: the switch that starts Android with Magisk, so apps the person allows in Magisk can run as root.",
+    "Root access (KernelSU)" : {
+      "comment" : "Switch on Home that chooses the KernelSU or stock kernel for Android.",
       "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Acceso root"
-          }
-        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "rootアクセス"
+            "value" : "Rootアクセス（KernelSU）"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Root权限"
+            "value" : "Root权限（KernelSU）"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Root權限"
+            "value" : "Root權限（KernelSU）"
           }
         }
       }
@@ -14758,6 +14258,34 @@
         }
       }
     },
+    "Screen Time or a profile on this device doesn’t allow it." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tiempo de uso o un perfil de este dispositivo no lo permite."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このデバイスの“スクリーンタイム”またはプロファイルで許可されていません。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此设备的“屏幕使用时间”或描述文件不允许使用。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此裝置的「螢幕使用時間」或描述檔不允許使用。"
+          }
+        }
+      }
+    },
     "Screen area" : {
       "comment" : "Heading over the screen area choices in the Display sheet: how much of the screen the virtual machine's display takes. Applies at the next start.",
       "localizations" : {
@@ -14812,34 +14340,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "螢幕閱讀器"
-          }
-        }
-      }
-    },
-    "Screen Time or a profile on this device doesn’t allow it." : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tiempo de uso o un perfil de este dispositivo no lo permite."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "このデバイスの“スクリーンタイム”またはプロファイルで許可されていません。"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "此设备的“屏幕使用时间”或描述文件不允许使用。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "此裝置的「螢幕使用時間」或描述檔不允許使用。"
           }
         }
       }
@@ -16140,109 +15640,6 @@
         }
       }
     },
-    "sms.sender.gsm7.hint" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "A phone number, or a name of up to %lld letters A–Z, digits, spaces and common symbols. Some symbols, such as €, count as two."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Un número de teléfono o un nombre de hasta %lld caracteres con letras A–Z, dígitos, espacios y símbolos comunes. Algunos símbolos, como €, cuentan como dos."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "電話番号、または半角の英数字、記号、スペースで%lld文字以内の名前。€など一部の記号は2文字として数えます。"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "电话号码，或不超过%lld个字符的名称，由英文字母、数字、空格和英文符号组成。€等部分符号占两个字符。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "電話號碼，或不超過%lld個字元的名稱，由英文字母、數字、空格和半形符號組成。€等部分符號佔兩個字元。"
-          }
-        }
-      }
-    },
-    "sms.sender.gsm7.refusal" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Shorten the name, or use only letters A–Z, digits, spaces and common symbols."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Acorta el nombre o usa solo letras A–Z, dígitos, espacios y símbolos comunes."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "名前を短くするか、半角の英数字、記号、スペースだけを使ってください。"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "请缩短名称，或只使用英文字母、数字、空格和英文符号。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "請縮短名稱，或只使用英文字母、數字、空格和半形符號。"
-          }
-        }
-      }
-    },
-    "spoken.of" : {
-      "comment" : "What VoiceOver says for a part of a whole, as memory 1.4 GiB of 2.5 GiB; the meters on screen use another key.",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$@ of %2$@"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$@ de %2$@"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%2$@中%1$@"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$@（共%2$@）"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$@（共%2$@）"
-          }
-        }
-      }
-    },
     "Start" : {
       "comment" : "Button that starts the virtual machine.",
       "localizations" : {
@@ -16302,14 +15699,8 @@
       }
     },
     "Start in safe mode" : {
-      "comment" : "Button on Home's Root cards and the unfinished-update card, and the alert's Start: starts Android with the Magisk modules off.",
+      "comment" : "Button in the safe-start preview and its confirmation alert.",
       "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Iniciar en modo seguro"
-          }
-        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -16326,35 +15717,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "以安全模式啟動"
-          }
-        }
-      }
-    },
-    "Start in safe mode tries it again with Magisk modules turned off." : {
-      "comment" : "Sentence added to the unfinished-update card where the release can start in safe mode; the button is named in it.",
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Iniciar en modo seguro vuelve a intentarlo con los módulos de Magisk desactivados."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "“セーフモードで起動”では、Magiskモジュールをオフにして再試行します。"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "使用“以安全模式启动”会在关闭Magisk模块后重试。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "使用「以安全模式啟動」會在關閉Magisk模組後重試。"
           }
         }
       }
@@ -16786,60 +16148,24 @@
         }
       }
     },
-    "Starting with root didn’t finish. Until you choose, Android starts without root. Safe mode turns off Magisk modules." : {
-      "comment" : "Root card after a start with root failed, where the release can start in safe mode.",
+    "Starts Android and installs the official KernelSU Manager" : {
       "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "El inicio con acceso root quedó incompleto. Hasta que elijas una opción, Android se iniciará sin acceso root. El modo seguro desactiva los módulos de Magisk."
-          }
-        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "rootでの起動が完了しませんでした。選択するまで、Androidはrootなしで起動します。セーフモードではMagiskモジュールがオフになります。"
+            "value" : "Androidを起動して公式のKernelSU Managerをインストールします"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "使用Root启动未能完成。在你做出选择之前，Android将不使用Root启动。安全模式会关闭Magisk模块。"
+            "value" : "启动Android并安装官方KernelSU管理器"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "使用Root啟動未能完成。在你做出選擇之前，Android將不使用Root啟動。安全模式會關閉Magisk模組。"
-          }
-        }
-      }
-    },
-    "Starts Android and installs the official Magisk app" : {
-      "comment" : "VoiceOver hint of the Reinstall button on the Magisk app row.",
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Inicia Android e instala la aplicación oficial de Magisk"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Androidを起動し、公式のMagiskアプリをインストールします"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "启动Android并安装官方Magisk应用"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "啟動Android並安裝官方Magisk應用程式"
+            "value" : "啟動Android並安裝官方KernelSU管理員"
           }
         }
       }
@@ -17185,41 +16511,6 @@
         }
       }
     },
-    "storage.of" : {
-      "comment" : "The storage row of Home and of the first start: the space the virtual machine's data takes of its capacity, as in 5.4 GiB of 16 GiB. Follows iOS's own form for storage in use.",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$@ of %2$@"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$@ de %2$@"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$@使用済み / %2$@"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "已使用%1$@/%2$@"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "已使用%1$@（共%2$@）"
-          }
-        }
-      }
-    },
     "Supported architectures" : {
       "localizations" : {
         "es" : {
@@ -17414,6 +16705,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "建立"
+          }
+        }
+      }
+    },
+    "Take a snapshot before updating Android with KernelSU enabled." : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "KernelSUが有効です。Androidの更新前にスナップショットを作成してください。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已启用KernelSU，建议在更新Android前创建快照。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已啟用KernelSU，建議在更新Android前建立快照。"
           }
         }
       }
@@ -18285,6 +17598,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "簡訊未傳送，Android沒有收到。"
+          }
+        }
+      }
+    },
+    "The next start installs the official KernelSU Manager if needed. Authorized apps can read and change other apps’ data in Android. Previous grants may become active again." : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "次回の起動時に必要に応じて公式のKernelSU Managerをインストールします。許可したアプリはAndroid内の他のアプリのデータを読み書きできます。以前の許可が再び有効になることがあります。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "下次启动时将按需安装官方KernelSU管理器。获得授权的应用可以读写虚拟机中其他应用的数据。以前授予的权限可能重新生效。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "下次啟動時將視需要安裝官方KernelSU管理員。獲授權的App可讀寫虛擬機內其他App的資料。之前授予的權限可能重新生效。"
           }
         }
       }
@@ -20683,6 +20018,63 @@
         }
       }
     },
+    "Turn Off" : {
+      "comment" : "The destructive button of the alert that turns the frame rate limit off, which takes effect at once.",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Desactivar"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "オフにする"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "关闭限制"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "關閉限制"
+          }
+        }
+      }
+    },
+    "Turn On" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Activar"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "オンにする"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "开启"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "開啟"
+          }
+        }
+      }
+    },
     "Turn it off in Android’s accessibility settings." : {
       "comment" : "Line under the Screen reader switch in Settings, which is dimmed because Andarium cannot tell which of several Android services is the screen reader. \"It\" is the screen reader; the settings are Android's own page, opened by the button below.",
       "localizations" : {
@@ -20766,35 +20158,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "關閉"
-          }
-        }
-      }
-    },
-    "Turn Off" : {
-      "comment" : "The destructive button of the alert that turns the frame rate limit off, which takes effect at once.",
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Desactivar"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "オフにする"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "关闭限制"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "關閉限制"
           }
         }
       }
@@ -20915,34 +20278,6 @@
         }
       }
     },
-    "Turn On" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Activar"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "オンにする"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "开启"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "開啟"
-          }
-        }
-      }
-    },
     "Turn on Camera for Andarium in Settings." : {
       "localizations" : {
         "es" : {
@@ -20967,35 +20302,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "請在「設定」中為Andarium開啟「相機」。"
-          }
-        }
-      }
-    },
-    "Turn on for “%@”?" : {
-      "comment" : "The title of the alert that asks before Old app compatibility is turned on for an app; the app's own name is quoted (Japanese and Traditional Chinese use their own corner quotes).",
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "¿Activar para «%@»?"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "“%@”で古いアプリの互換性をオンにしますか？"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "要为“%@”开启旧版应用兼容吗？"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "要為「%@」開啟舊版應用程式相容性嗎？"
           }
         }
       }
@@ -21056,35 +20362,6 @@
         }
       }
     },
-    "Turn on root access?" : {
-      "comment" : "Title of the alert that asks before root access is turned on.",
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "¿Activar el acceso root?"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "rootアクセスをオンにしますか？"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "要开启Root权限吗？"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "要開啟Root權限嗎？"
-          }
-        }
-      }
-    },
     "Turn on TalkBack?" : {
       "localizations" : {
         "es" : {
@@ -21137,6 +20414,35 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "請先在Android的「開發人員選項」中開啟USB偵錯。"
+          }
+        }
+      }
+    },
+    "Turn on for “%@”?" : {
+      "comment" : "The title of the alert that asks before Old app compatibility is turned on for an app; the app's own name is quoted (Japanese and Traditional Chinese use their own corner quotes).",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Activar para «%@»?"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@”で古いアプリの互換性をオンにしますか？"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "要为“%@”开启旧版应用兼容吗？"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "要為「%@」開啟舊版應用程式相容性嗎？"
           }
         }
       }
@@ -21620,6 +20926,35 @@
         }
       }
     },
+    "VRAM" : {
+      "comment" : "Graphics memory of the virtual machine (video RAM).",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "VRAM"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "VRAM"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "VRAM"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "VRAM"
+          }
+        }
+      }
+    },
     "Version %@" : {
       "localizations" : {
         "es" : {
@@ -21785,35 +21120,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "調高音量"
-          }
-        }
-      }
-    },
-    "VRAM" : {
-      "comment" : "Graphics memory of the virtual machine (video RAM).",
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "VRAM"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "VRAM"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "VRAM"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "VRAM"
           }
         }
       }
@@ -22156,6 +21462,529 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "你已停止虛擬機器"
+          }
+        }
+      }
+    },
+    "answers on port 8080" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "responde en el puerto 8080"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ポート8080で応答する"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在端口8080上响应"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在連接埠8080上回應"
+          }
+        }
+      }
+    },
+    "at least %@" : {
+      "comment" : "A size that is only a lower bound, inside a line.",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "al menos %@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@以上"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "至少%@"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "至少%@"
+          }
+        }
+      }
+    },
+    "frame rate %@" : {
+      "comment" : "VoiceOver: the frames drawn per second, as in frame rate 58 fps.",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Frecuencia de fotogramas %@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "フレームレート%@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "帧速率%@"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "影格速率%@"
+          }
+        }
+      }
+    },
+    "graphics memory %@" : {
+      "comment" : "VoiceOver: the virtual machine's graphics memory in use.",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "memoria gráfica %@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "グラフィックスメモリ%@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "显存%@"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "繪圖記憶體%@"
+          }
+        }
+      }
+    },
+    "iOS closed Andarium" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iOS cerró Andarium"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iOSがAndariumを終了しました"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iOS已关闭Andarium"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iOS已關閉Andarium"
+          }
+        }
+      }
+    },
+    "iOS gives only an approximate location. Activate the line under the title to see why." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iOS solo proporciona una ubicación aproximada. Toca la opción bajo el título para saber por qué."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iOSはおおよその位置情報のみ提供しています。タイトルの下の行をアクティブにすると、理由を確認できます。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iOS仅提供大致位置。激活标题下方的这一行可了解原因。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iOS僅提供大約位置。啟用標題下方的這一行即可了解原因。"
+          }
+        }
+      }
+    },
+    "iOS is not allowing Andarium to use Bluetooth. Turn on Bluetooth for Andarium in Settings, then come back to use it." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iOS no permite que Andarium use Bluetooth. Activa el permiso de Bluetooth para Andarium en Ajustes y vuelve a la app."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iOSはAndariumによるBluetoothの使用を許可していません。“設定”でAndariumの“Bluetooth”をオンにしてから、このアプリに戻って使用してください。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iOS不允许Andarium使用蓝牙。请在“设置”中为Andarium打开“蓝牙”，然后返回使用。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iOS不允許Andarium使用藍牙。請在「設定」中為Andarium開啟「藍牙」，然後回來使用。"
+          }
+        }
+      }
+    },
+    "is forwarded to port 8080 in Android" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "se reenvía al puerto 8080 en Android"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Androidのポート8080に転送される"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "转发到Android中的端口8080"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "轉送到Android中的連接埠8080"
+          }
+        }
+      }
+    },
+    "memory %@" : {
+      "comment" : "VoiceOver: the virtual machine's memory in use, as in memory 1.4 GiB of 2.5 GiB.",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "memoria %@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "メモリ%@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "内存%@"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "記憶體%@"
+          }
+        }
+      }
+    },
+    "no reading yet" : {
+      "comment" : "What VoiceOver says for a figure that has no value yet.",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "no hay lectura todavía"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "まだ値がありません"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "暂无读数"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "尚無讀數"
+          }
+        }
+      }
+    },
+    "opens 127.0.0.1:8080" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "abre 127.0.0.1:8080"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "127.0.0.1:8080を開く"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "打开127.0.0.1:8080"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "開啟127.0.0.1:8080"
+          }
+        }
+      }
+    },
+    "portForwarding.on" : {
+      "comment" : "The label of a port forward's own switch on its page.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "On"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Activado"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "オン"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "打开"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "開啟"
+          }
+        }
+      }
+    },
+    "portForwarding.turnOff" : {
+      "comment" : "The menu and swipe action of a port forward in the list that switches that forward off.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Turn Off"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Desactivar"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "オフにする"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "关闭"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "關閉"
+          }
+        }
+      }
+    },
+    "sms.sender.gsm7.hint" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A phone number, or a name of up to %lld letters A–Z, digits, spaces and common symbols. Some symbols, such as €, count as two."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un número de teléfono o un nombre de hasta %lld caracteres con letras A–Z, dígitos, espacios y símbolos comunes. Algunos símbolos, como €, cuentan como dos."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "電話番号、または半角の英数字、記号、スペースで%lld文字以内の名前。€など一部の記号は2文字として数えます。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "电话号码，或不超过%lld个字符的名称，由英文字母、数字、空格和英文符号组成。€等部分符号占两个字符。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "電話號碼，或不超過%lld個字元的名稱，由英文字母、數字、空格和半形符號組成。€等部分符號佔兩個字元。"
+          }
+        }
+      }
+    },
+    "sms.sender.gsm7.refusal" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shorten the name, or use only letters A–Z, digits, spaces and common symbols."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Acorta el nombre o usa solo letras A–Z, dígitos, espacios y símbolos comunes."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "名前を短くするか、半角の英数字、記号、スペースだけを使ってください。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请缩短名称，或只使用英文字母、数字、空格和英文符号。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "請縮短名稱，或只使用英文字母、數字、空格和半形符號。"
+          }
+        }
+      }
+    },
+    "spoken.of" : {
+      "comment" : "What VoiceOver says for a part of a whole, as memory 1.4 GiB of 2.5 GiB; the meters on screen use another key.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ of %2$@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ de %2$@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%2$@中%1$@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@（共%2$@）"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@（共%2$@）"
+          }
+        }
+      }
+    },
+    "storage.of" : {
+      "comment" : "The storage row of Home and of the first start: the space the virtual machine's data takes of its capacity, as in 5.4 GiB of 16 GiB. Follows iOS's own form for storage in use.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ of %2$@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ de %2$@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@使用済み / %2$@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已使用%1$@/%2$@"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已使用%1$@（共%2$@）"
           }
         }
       }

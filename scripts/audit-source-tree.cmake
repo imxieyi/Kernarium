@@ -416,11 +416,13 @@ foreach(
     list(APPEND C_SOURCES ${SCOPED_C_SOURCES})
 endforeach()
 list(REMOVE_DUPLICATES C_SOURCES)
-set(ALLOWED_C_SOURCES "${SOURCE_ROOT}/tests/consumer/apple/main.c")
+set(ALLOWED_C_SOURCES
+    "${SOURCE_ROOT}/tests/consumer/apple/main.c"
+    "${SOURCE_ROOT}/kernel/mainline-6.18/modules/probe/kernarium_module_probe.c")
 foreach(PATH IN LISTS C_SOURCES)
     if(PATH IN_LIST ALLOWED_C_SOURCES)
-        # The installed-package acceptance is a genuine C consumer and is
-        # not compiled into the host project.
+        # The installed-package acceptance is a genuine C consumer. The
+        # external kernel probe is owned by Kbuild. Neither is host code.
         continue()
     endif()
     list(APPEND VIOLATIONS "${PATH}: project C source is not allowed")

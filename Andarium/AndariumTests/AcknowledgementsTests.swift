@@ -110,39 +110,25 @@ struct AcknowledgementsTests {
         #expect(acknowledgements.project("android")?.introduction == nil)
     }
 
-    @Test func magiskAndBusyBoxAreListedOnlyWhereTheReleaseCarriesRoot() throws {
-        let magisk = try #require(acknowledgements.project("magisk"))
-        let busybox = try #require(acknowledgements.project("busybox"))
+    @Test func bothKernelSUComponentsAreListedWhenBundled() throws {
+        let kernel = try #require(acknowledgements.project("kernelsu"))
+        let manager = try #require(acknowledgements.project("kernelsu-manager"))
         let system = try #require(acknowledgements.groups.first { $0.id == "system" })
         let bundle = try bundle(embedding: [Acknowledgements.aotFramework])
-        for project in [magisk, busybox] {
+        for project in [kernel, manager] {
             #expect(project.requiresRoot == true && project.group == system.id)
             #expect(!acknowledgements.isShown(project, in: bundle))
             #expect(acknowledgements.isShown(project, in: bundle, rootCarried: true))
+            let source = try #require(acknowledgements.blocks(of: project).first { $0.title == "Source code" })
+            #expect(source.text.contains("https://github.com/tiann/KernelSU/tree/"))
         }
+        #expect(kernel.spdx == "GPL-2.0-only" && manager.spdx == "GPL-3.0-or-later")
+        #expect(acknowledgements.blocks(of: kernel).contains { $0.text.contains("Version 2, June 1991") })
+        #expect(acknowledgements.blocks(of: manager).contains { $0.text.contains("Version 3, 29 June 2007") })
         let without = acknowledgements.projects(in: system, in: bundle).map(\.id)
         let with = acknowledgements.projects(in: system, in: bundle, rootCarried: true).map(\.id)
-        #expect(!without.contains("magisk") && !without.contains("busybox"))
-        #expect(with.contains("magisk") && with.contains("busybox"))
-        // The others are as they were.
-        #expect(without == with.filter { $0 != "magisk" && $0 != "busybox" })
-    }
-
-    @Test func eachCarriesItsLicenceTextAndNamesWhereTheSourceIs() throws {
-        let magisk = try #require(acknowledgements.project("magisk"))
-        let busybox = try #require(acknowledgements.project("busybox"))
-        // The notice lines name the contributors and no person.
-        #expect(magisk.copyright == "The Magisk contributors" && magisk.license == "GNU GPL v3 or later")
-        #expect(magisk.spdx == "GPL-3.0-or-later")
-        #expect(busybox.copyright == "The BusyBox contributors" && busybox.license == "GNU GPL v2")
-        let three = acknowledgements.blocks(of: magisk)
-        let two = acknowledgements.blocks(of: busybox)
-        #expect(three.contains { $0.title == "GNU General Public License, Version 3" && $0.text.contains("Version 3, 29 June 2007") })
-        #expect(two.contains { $0.title == "GNU General Public License, Version 2" && $0.text.contains("Version 2, June 1991") })
-        for blocks in [three, two] {
-            let source = try #require(blocks.first { $0.title == "Source code" })
-            #expect(source.text.contains("https://github.com/topjohnwu/Magisk") && source.text.contains("v31.1"))
-        }
+        #expect(with.contains(kernel.id) && with.contains(manager.id))
+        #expect(without == with.filter { $0 != kernel.id && $0 != manager.id })
     }
 
     /// A bundle that embeds the named frameworks, as an app does.

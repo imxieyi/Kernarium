@@ -8,7 +8,7 @@ import Testing
 /// "Start in safe mode" as the model plays it against a driver that records:
 /// when Home offers it, what the start is written with before the runtime is
 /// handed it, which starts never carry it, how it answers the cards that
-/// offer it, and that the Magisk app waits for the next boot.
+/// offer it, and that the KernelSU Manager waits for the next boot.
 @MainActor
 final class RootSafeStartTests {
     // The model of a test adopts the process's App Intent hub, which the suites
@@ -19,7 +19,7 @@ final class RootSafeStartTests {
     private let host = HostDevice(
         name: "iPad", processorCount: 6, memory: MemoryPolicy(maximumsMiB: [4096]), freeStorageBytes: 40_000_000_000
     )
-    private let release = RootRelease(versionName: "v31.1", versionCode: 31100, apkPath: "root/Magisk-v31.1.apk")
+    private let release = RootRelease.manager
     private let target = "20261109-los24-r20"
 
     private final class Shell: GuestShell, @unchecked Sendable {
@@ -45,7 +45,7 @@ final class RootSafeStartTests {
             guest: guest, host: host, system: system, capabilities: .device, createRequirementBytes: 1)
         let driver = StubDriver(plan: plan)
         driver.rootRelease = release
-        driver.rootApkURL = URL(fileURLWithPath: "/release/root/Magisk-v31.1.apk")
+        driver.rootApkURL = URL(fileURLWithPath: "/release/kernelsu/Manager.apk")
         driver.guestShell = shell
         model.driver = driver
         model.rootAvailable = available
@@ -233,7 +233,7 @@ final class RootSafeStartTests {
         #expect(!model.rootSafeStartAlertShowing)
         model.startSafely()
         model.tryRootAgain()
-        model.reinstallMagiskApp()
+        model.reinstallKernelSUManager()
         model.start(.normal, withoutRoot: true)
         #expect(driver.begun.isEmpty, "a start went ahead while the call to StikDebug waited")
         #expect(model.guest?.root == before, "a root action wrote its choices before it was refused")
@@ -243,9 +243,9 @@ final class RootSafeStartTests {
         #expect(driver.begun.count == 1)
     }
 
-    // MARK: The Magisk app and the bug report
+    // MARK: The KernelSU Manager and the bug report
 
-    @Test func theMagiskAppStepWaitsForTheNextBootOfAnyKind() async {
+    @Test func theKernelSUManagerStepWaitsForTheNextBootOfAnyKind() async {
         let shell = Shell()
         let (model, driver) = model(shell: shell)
         model.startSafely()

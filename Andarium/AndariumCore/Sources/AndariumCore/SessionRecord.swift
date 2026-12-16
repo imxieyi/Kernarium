@@ -52,6 +52,10 @@ public struct SessionRecord: Equatable, Sendable {
     /// Magisk-patched one, or recovery's. The record of a boot the runtime
     /// never began has none.
     public var ramdisk: BootRamdisk?
+    /// Absent from legacy sessions. A ramdisk alone never proves that KernelSU ran.
+    public enum AndroidKernel: String, Equatable, Sendable { case stock, kernelsu }
+    public var androidKernel: AndroidKernel?
+    public var usedKernelSU: Bool { androidKernel == .kernelsu && ramdisk == .stock }
 
     public enum BootProgress: String, Equatable, Sendable {
         case completed, unfinished, unobserved
@@ -146,6 +150,7 @@ public struct SessionRecord: Equatable, Sendable {
         memory = fields["memory"].flatMap(Self.memory(from:))
         bootFinished = fields["boot"].flatMap { ["completed": true, "unfinished": false][$0] }
         bootProgress = fields["boot"].flatMap(BootProgress.init(rawValue:))
+        androidKernel = fields["android-kernel"].flatMap(AndroidKernel.init(rawValue:))
         ramdisk = fields["ramdisk"].flatMap(BootRamdisk.init(rawValue:))
         restarts = fields["restarts"].flatMap { Int($0) }
         terms = fields["terms"]

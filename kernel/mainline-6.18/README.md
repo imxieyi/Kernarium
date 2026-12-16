@@ -82,6 +82,33 @@ slices.
 scratch lock-checking builds selected via
 `UML_MAINLINE_618_KERNEL_ARTIFACT_DIR`; never accept a lockdep build.
 
+`build/build-kernel.sh --product android --module-probe` builds an experimental
+arm64 Android kernel and the external [module execution probe](modules/probe/README.md).
+Only this opt-in build permits `CONFIG_MODULES`; every other Android policy
+check remains in effect, and the release publisher still rejects its output.
+The probe is Android-only because it qualifies the Android root-module path.
+Module execution and KernelSU integration are not established by compilation.
+The optional external-module compile probe uses this same build context after
+installing target UAPI headers. Its object selector does not satisfy external
+Kconfig dependencies, and it leaves the release policy unchanged.
+
+Adding `--kprobe-probe` enables the experimental Darwin arm64 BRK/XOL and
+return-probe backend. The shared topic is available to the arm64 slice but
+does not advertise probes for the x86-64 userspace slice. Its host must permit
+unsigned RX slots and RX text-page replacement; signed iOS text is not
+qualified. Kprobes do not require Linux loadable-module support. A kernel build
+does not establish probe execution or KernelSU authorization, and this
+configuration is not an accepted artifact.
+
+`--kernelsu-builtin-probe` additionally builds the pinned official KernelSU
+topic into the experimental Android kernel. Its UML adapter preserves the
+six-argument syscall ABI and dispatches after ptrace and seccomp checks. Manager,
+application policy and SELinux support remain enabled, with
+`CONFIG_MODULES=n`. KernelSU's built-in mode and its systemless modules are
+distinct from Linux `.ko` loading; the separate `--module-probe` is not a
+prerequisite. Boot, authorization and signed iOS memory permissions need
+separate validation.
+
 ### Kernel self-protection
 
 Every product builds with `CONFIG_STACKPROTECTOR_STRONG` and

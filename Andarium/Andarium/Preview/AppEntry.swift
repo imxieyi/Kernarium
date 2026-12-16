@@ -247,7 +247,7 @@ struct AppEntry {
         "info-license": .license("mesa"),
         "info-license-gpl": .license("linux"),
         "info-acknowledgements-root": .acknowledgements,
-        "info-license-magisk": .license("magisk"),
+        "info-license-kernelsu": .license("kernelsu"),
         "whatsnew-history": .whatsNew,
     ]
 
@@ -1058,7 +1058,7 @@ struct AppEntry {
         case "erase":
             model.confirmingErase = true
         case "info", "info-acknowledgements", "info-license", "info-license-gpl", "whatsnew-info",
-             "whatsnew-history", "info-acknowledgements-root", "info-license-magisk":
+             "whatsnew-history", "info-acknowledgements-root", "info-license-kernelsu":
             model.sheet = .info
         #if FEEDBACK_MAIL
         case "home-menu", "welcome-menu":

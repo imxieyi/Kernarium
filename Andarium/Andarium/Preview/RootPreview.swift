@@ -6,7 +6,7 @@ import SwiftUI
 /// The preview's states of the root switch: Home with the row off, on and
 /// paused, the warning that asks before it turns on, the cards after a start
 /// that did not finish, the card before an update of a rooted guest, the row
-/// that puts the Magisk app back, the cards and the alert of a safe start, and the boot screen's step. The
+/// that puts the KernelSU Manager back, the cards and the alert of a safe start, and the boot screen's step. The
 /// mock release carries root only in these screens, and the safe start only in the `home-root-safe` ones,
 /// so every other screen is what it was without the feature.
 @MainActor
@@ -18,8 +18,8 @@ enum RootPreview {
     ]
 
     /// Info's screens of a copy whose release carries root: Acknowledgements
-    /// with Magisk and BusyBox, and Magisk's page.
-    static let infoScreens: Set<String> = ["info-acknowledgements-root", "info-license-magisk"]
+    /// with KernelSU and KernelSU Manager, and KernelSU's page.
+    static let infoScreens: Set<String> = ["info-acknowledgements-root", "info-license-kernelsu"]
 
     static func handles(_ screen: String) -> Bool {
         screen.hasPrefix("home-root") || screen.hasPrefix("boot-root") || infoScreens.contains(screen)
@@ -46,7 +46,7 @@ enum RootPreview {
                 model.askSafeStart()
             }
         case "home-root-safe-unfinished":
-            // An update that did not finish, on a guest that boots Magisk and has no Root card.
+            // An update that did not finish, on a guest that boots KernelSU and has no Root card.
             model.guest?.root.setOn(true)
             model.plan = .unfinishedUpdate(to: PreviewData.systemRelease, canRetry: true, canRestore: true)
             model.planAfterRestore = .update(from: PreviewData.previousSystemRelease, to: PreviewData.systemRelease)
@@ -78,15 +78,15 @@ enum RootPreview {
             model.guest?.root.setOn(true)
             model.guest?.root.attention = .stoppedStart
         case "home-root-update-notice":
-            // Home's card before an update of a guest that boots Magisk.
+            // Home's card before an update of a guest that boots KernelSU.
             model.guest?.root.setOn(true)
             model.plan = .update(from: PreviewData.previousSystemRelease, to: PreviewData.systemRelease)
         case "home-root-reinstall":
-            // The last start with root found the Magisk app absent and left it out.
+            // The last start with root found the KernelSU Manager absent and left it out.
             model.guest?.root.setOn(true)
             model.guest?.root.appAbsentKept = true
         case "home-root-app-alert":
-            // The alert a start with root leaves when the Magisk app could not be put in.
+            // The alert a start with root leaves when the KernelSU Manager could not be put in.
             model.guest?.root.setOn(true)
             Task { @MainActor in
                 try? await Task.sleep(for: .milliseconds(1800))

@@ -4,7 +4,7 @@ import AndariumCore
 import Foundation
 
 /// The root switch on the model. The guest's root state is `Guest.root`
-/// (AndariumCore); its three rules (when the Magisk app is put in, what
+/// (AndariumCore); its three rules (when the KernelSU Manager is put in, what
 /// becomes of it with root off, and what a failed start does) are the
 /// `Root...Rule` enums there.
 extension AppModel {
@@ -25,9 +25,7 @@ extension AppModel {
             rootWarningShowing = true
         } else {
             guard rootOn || rootAttention != nil else { return }
-            guest?.root.setOn(false)
-            rootPeriod &+= 1
-            persistNow()
+            commitKernelChoice(false)
         }
     }
 
@@ -35,9 +33,23 @@ extension AppModel {
     func confirmRoot() {
         rootWarningShowing = false
         guard guest != nil, rootAvailable else { return }
-        guest?.root.setOn(true)
+        commitKernelChoice(true)
+    }
+
+    private func commitKernelChoice(_ enabled: Bool) {
+        guard let previous = guest?.root else { return }
+        guest?.root.setOn(enabled)
+        if driver != nil, !persistNow() {
+            // Do not tell the user to reopen if the old choice is still on disk.
+            guest?.root = previous
+            return
+        }
         rootPeriod &+= 1
-        persistNow()
+        if let pinned = driver?.processKernelSU, pinned != enabled { showKernelReopen() }
+    }
+
+    func showKernelReopen() {
+        alert = AppAlert(title: RootWords.reopenTitle, message: RootWords.reopenMessage)
     }
 
     /// The warning's Cancel.
@@ -95,14 +107,14 @@ extension AppModel {
     /// The run of a start with root ended: a restart loop before Android booted
     /// is a failed start, and so is a kernel's error exit the record shows; a
     /// stop by the person before it is a stopped one. Whether the boot used
-    /// the Magisk ramdisk is the record's word.
+    /// the KernelSU kernel is the record's word.
     func rootRunEnded(_ end: RunEnd) {
-        guard let record = currentRootRecord, record.ramdisk == .root else { return }
+        guard let record = currentRootRecord, record.usedKernelSU else { return }
         let booted = bootTracker.isReady
         if RootFallbackRule.endedBeforeBoot(end, bootCompleted: booted) || RootFallbackRule.endedBeforeBoot(record) {
             // The pause is decided from this run's record, which stays until it is saved.
             runRecordHeld = true
-            previousBootRamdisk = record.ramdisk
+            previousAndroidKernel = record.androidKernel
             applyRootFallback()
             keepRunRecordIfDecided()
         } else if end.stoppedByUser, !booted {
@@ -112,10 +124,10 @@ extension AppModel {
         }
     }
 
-    /// Android booted with the Magisk ramdisk: a stopped start that waited for
+    /// Android booted with the KernelSU kernel: a stopped start that waited for
     /// the person's decision is answered by it.
     func rootBootFinished(_ kind: BootKind) {
-        guard kind != .recovery, guest?.root.attention == .stoppedStart, currentRootRecord?.ramdisk == .root else { return }
+        guard kind != .recovery, guest?.root.attention == .stoppedStart, currentRootRecord?.usedKernelSU == true else { return }
         guest?.root.attention = nil
     }
 
@@ -162,8 +174,7 @@ extension AppModel {
         rootSafeStartAlertShowing = false
     }
 
-    /// The alert's Start: the start the Start button makes, with Magisk's
-    /// modules off. It answers a pause as Try with root again does and a stopped
+    /// The alert's Start: the start the Start button makes, in Android safe mode. It answers a pause as Try with root again does and a stopped
     /// start as Start without root does, then goes through `start` (its
     /// admission, its refusals, an unfinished update tried again).
     func startSafely() {
@@ -185,7 +196,7 @@ extension AppModel {
     /// Whether Home's "Root is on" card stands under "System image updated"
     /// for the update to `release`: the notice itself is up (a restored older
     /// snapshot says the update itself), and the start that follows boots
-    /// Magisk, whose modules can hide what the update changes or keep Android
+    /// KernelSU, whose modules can hide what the update changes or keep Android
     /// from starting. The close button keeps it away for that release.
     func rootUpdateNoticeIsShown(to release: String) -> Bool {
         guard updateNoticeIsShown, let guest else { return false }
@@ -214,9 +225,9 @@ extension AppModel {
         closeRootUpdateNotice(for: release)
     }
 
-    // MARK: The Magisk app after Magisk's own uninstall
+    // MARK: Reinstalling a removed Manager
 
-    /// Home's "Magisk app / Not in Android / Reinstall" row: root is on and
+    /// Home's "KernelSU Manager / Not in Android / Reinstall" row: root is on and
     /// not paused, and the last start with root found the app absent and left
     /// it out (`RootState.appAbsentKept`).
     var rootAppReinstallOffered: Bool {
@@ -226,8 +237,8 @@ extension AppModel {
 
     /// The row's Reinstall: what the application remembers of the app is
     /// forgotten and Android starts through the Start button's path, whose
-    /// Magisk app step then puts the official app in and opens it.
-    func reinstallMagiskApp() {
+    /// KernelSU Manager step then puts the official app in and opens it.
+    func reinstallKernelSUManager() {
         guard rootAppReinstallOffered, !jitCoordinator.startWaitsForStikDebug else { return }
         rootActionCapture = guest?.root
         guest?.root.forgetApp()
@@ -236,44 +247,69 @@ extension AppModel {
         start(.normal)
     }
 
-    /// The report entry for a bug report. The ramdisk of the last boot is the
+    /// The report entry for a bug report. The kernel of the last boot is the
     /// record's: this run's when one has begun, the previous session's before.
     func rootReportEntry() -> BugReportArchive.Entry? {
         guard rootAvailable || rootOn, let state = guest?.root else { return nil }
-        let lastBoot = currentRootRecord?.ramdisk ?? previousBootRamdisk
+        let lastBoot = currentRootRecord?.androidKernel ?? previousAndroidKernel
         return RootReport.entry(
             state: state, release: driver?.rootRelease, lastBoot: lastBoot, safeStart: lastStartWasSafe)
     }
 }
 
 
-/// The boot screen's Magisk app step.
+/// The boot screen's KernelSU Manager step.
 extension AppModel {
-    /// Whether the boot under way used the Magisk ramdisk and may need the
-    /// app: the runtime's record of that boot says so (a restart in place may
-    /// have booted recovery, and a request may never have begun), and the
-    /// release holds both of root's files.
+    /// Trust this boot’s runtime record, never a persisted request or a previous run.
     private var bootedRooted: Bool {
-        guard rootAvailable, let driver, currentRootRecord?.ramdisk == .root else { return false }
+        guard rootAvailable, let driver, currentRootRecord?.usedKernelSU == true else { return false }
         return driver.rootRelease != nil && driver.rootApkURL != nil
     }
 
+    /// Keep early markers in memory even when the user exports a report much later.
+    /// No wait on the boot path, and no reads on stock or recovery boots.
+    func sampleManagerStartup() {
+        guard safeBootRun != bootRun, bootedRooted, managerStartup == nil else { return }
+        let run = bootRun
+        managerStartup = ManagerStartupReport()
+        managerSampling = Task { @MainActor [weak self] in
+            for delay in [1, 9, 30, 80] {
+                do { try await Task.sleep(for: .seconds(delay)) } catch { return }
+                guard self?.bootRun == run, !Task.isCancelled else { return }
+                _ = await self?.managerStartupEntry(for: run)
+            }
+        }
+    }
+
+    func managerStartupEntry(for run: Int) async -> BugReportArchive.Entry? {
+        guard bootRun == run, managerStartup != nil, !Task.isCancelled else { return nil }
+        // A report export can arrive during a scheduled read. Share its result
+        // so snapshots cannot finish out of order or open duplicate adb sessions.
+        if managerRead == nil, let shell = driver?.guestShell {
+            managerRead = Task { @MainActor [weak self] in
+                let snapshot = await ManagerStartupReport.sample(shell: shell)
+                guard let self, self.bootRun == run, !Task.isCancelled else { return }
+                self.managerStartup?.merge(snapshot)
+                self.managerRead = nil
+            }
+        }
+        await managerRead?.value
+        guard bootRun == run, !Task.isCancelled else { return nil }
+        return managerStartup?.entry
+    }
+
     /// After Android has booted and before the boot screen ends: with root,
-    /// asks the guest whether the official Magisk app is there and puts it in
+    /// asks the guest whether the official KernelSU Manager is there and puts it in
     /// when it is not (`RootAppStep`). `installing` is called once, when an
     /// install begins and not before, so that the screen adds its fifth step
     /// only for a boot that installs. A failure or the hard bound is told to the
     /// person in an alert and the boot goes on with root on and no app; the
-    /// next start tries again. Without root the same point removes the app only
-    /// where `RootOffRule` says so.
+    /// next start tries again. Stock boots leave the Manager and its data untouched.
     func runRootAppStep(kind: BootKind, installing: @escaping @MainActor () -> Void) async {
         guard kind != .recovery, let driver, let shell = driver.guestShell else { return }
         // Android's safe mode would not open the app: the next boot has the step.
         guard safeBootRun != bootRun else { return }
-        guard bootedRooted, let release = driver.rootRelease, let state = guest?.root else {
-            await runRootOffStep(driver: driver, shell: shell)
-            return
-        }
+        guard bootedRooted, let release = driver.rootRelease, let state = guest?.root else { return }
         // The step belongs to this boot and to the period of the switch it
         // began in: a Stop, a restart or a later start moves `bootRun`, a change
         // of the switch moves `rootPeriod`, and nothing it finds after either
@@ -316,7 +352,7 @@ extension AppModel {
         }
     }
 
-    /// What the step found of the app, kept for Home's Magisk app row; saved
+    /// What the step found of the app, kept for Home's KernelSU Manager row; saved
     /// only when it changes.
     private func foundApp(absentKept: Bool) {
         guard guest?.root.on == true, guest?.root.appAbsentKept != absentKept else { return }
@@ -324,19 +360,10 @@ extension AppModel {
         persistNow()
     }
 
-    /// Puts the release's Magisk app in the guest over the application's adb
+    /// Puts the release's KernelSU Manager in the guest over the application's adb
     /// install path, which replaces an older copy and keeps its data.
     private func installRootApp() async throws {
         guard let driver else { throw CancellationError() }
         try await driver.installRootApp()
-    }
-
-    /// A start without root, when `RootOffRule` removes the app the person
-    /// no longer has root for. The default rule keeps it, and this asks nothing.
-    private func runRootOffStep(driver: any RuntimeDriver, shell: any GuestShell) async {
-        guard let state = guest?.root, RootOffRule.removesApp(state: state) else { return }
-        guard await RootOffRule.removeAppIfAny(shell: shell, limit: .seconds(15)) else { return }
-        guest?.root.appEverHandled = false
-        persistNow()
     }
 }

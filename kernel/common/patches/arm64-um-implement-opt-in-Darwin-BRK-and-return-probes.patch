@@ -1,0 +1,1040 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: "github-actions[bot]"
+ <41898282+github-actions[bot]@users.noreply.github.com>
+Date: Wed, 16 Dec 2026 16:23:46 +0000
+Subject: [PATCH] arm64/um: implement opt-in Darwin BRK and return probes
+
+Preserve logical IRQ and per-CPU probe state through native A64 XOL traps. Publish RX slots and propagate text replacement errors. Reject unsupported instructions and keep signed iOS text unqualified.
+---
+ arch/arm64/um/Makefile               |   1 +
+ arch/arm64/um/asm/kprobes.h          |  41 ++++
+ arch/arm64/um/asm/linkage.h          |  10 +
+ arch/arm64/um/kprobes-decode.c       | 140 +++++++++++
+ arch/arm64/um/kprobes-decode.h       |  25 ++
+ arch/arm64/um/kprobes-trampoline.S   |  17 ++
+ arch/arm64/um/kprobes.c              | 335 +++++++++++++++++++++++++++
+ arch/um/Kconfig                      |  11 +
+ arch/um/include/asm/Kbuild           |   4 +
+ arch/um/include/asm/ptrace-generic.h |   1 +
+ arch/um/include/shared/uml-kprobes.h |  22 ++
+ arch/um/kernel/dyn.lds.S             |   1 +
+ arch/um/kernel/uml.lds.S             |   1 +
+ arch/um/os-Darwin/Makefile           |   3 +
+ arch/um/os-Darwin/kprobes.c          | 175 ++++++++++++++
+ arch/um/os-Darwin/signal.c           |  16 +-
+ include/linux/kprobes.h              |   5 +
+ kernel/kprobes.c                     |   8 +
+ 18 files changed, 814 insertions(+), 2 deletions(-)
+ create mode 100644 arch/arm64/um/asm/kprobes.h
+ create mode 100644 arch/arm64/um/asm/linkage.h
+ create mode 100644 arch/arm64/um/kprobes-decode.c
+ create mode 100644 arch/arm64/um/kprobes-decode.h
+ create mode 100644 arch/arm64/um/kprobes-trampoline.S
+ create mode 100644 arch/arm64/um/kprobes.c
+ create mode 100644 arch/um/include/shared/uml-kprobes.h
+ create mode 100644 arch/um/os-Darwin/kprobes.c
+
+diff --git a/arch/arm64/um/Makefile b/arch/arm64/um/Makefile
+index 1645f0810da2d767e9ec8e8dad251ffab40a1415..54de566f12bd3d50c1c98acf6b9a6badf5a9b359 100644
+--- a/arch/arm64/um/Makefile
++++ b/arch/arm64/um/Makefile
+@@ -21,5 +21,6 @@ include/generated/user_constants.h: $(obj)/user-offsets.s FORCE
+ 	$(call filechk,offsets,__USER_CONSTANT_H__)
+ 
+ obj-$(CONFIG_MODULES) += module.o
++obj-$(CONFIG_KPROBES) += kprobes.o kprobes-decode.o kprobes-trampoline.o
+ 
+ include $(srctree)/arch/um/scripts/Makefile.rules
+diff --git a/arch/arm64/um/asm/kprobes.h b/arch/arm64/um/asm/kprobes.h
+new file mode 100644
+index 0000000000000000000000000000000000000000..31d206d49535c084f8a2186c0a395413f21f1e62
+--- /dev/null
++++ b/arch/arm64/um/asm/kprobes.h
+@@ -0,0 +1,41 @@
++/* SPDX-License-Identifier: GPL-2.0-only */
++#ifndef _ASM_UM_ARM64_KPROBES_H
++#define _ASM_UM_ARM64_KPROBES_H
++
++#include <asm-generic/kprobes.h>
++
++#ifdef CONFIG_KPROBES
++#include <linux/types.h>
++#include <linux/ptrace.h>
++#include <linux/percpu.h>
++
++/* Darwin can refuse text replacement. Generic registration must see that. */
++#define __ARCH_WANT_KPROBES_PATCH_ERROR
++#define kretprobe_blacklist_size 0
++/* Aggregation copies a pointer to an already published, immutable RX slot. */
++#define flush_insn_slot(p) uml_kprobe_sync_core()
++typedef u32 kprobe_opcode_t;
++
++struct arch_specific_insn {
++	void *slot;
++	unsigned int kind;
++};
++
++struct prev_kprobe {
++	struct kprobe *kp;
++	unsigned int status;
++	int saved_irqflag;
++};
++
++struct kprobe_ctlblk {
++	unsigned int kprobe_status;
++	int saved_irqflag;
++	struct prev_kprobe prev_kprobe;
++};
++
++void arch_remove_kprobe(struct kprobe *p);
++int kprobe_fault_handler(struct pt_regs *regs, int trapnr);
++void __kretprobe_trampoline(void);
++void uml_kprobe_sync_core(void);
++#endif
++#endif
+diff --git a/arch/arm64/um/asm/linkage.h b/arch/arm64/um/asm/linkage.h
+new file mode 100644
+index 0000000000000000000000000000000000000000..06b4bdd860451e6755864df2fd28bc520d162fd4
+--- /dev/null
++++ b/arch/arm64/um/asm/linkage.h
+@@ -0,0 +1,10 @@
++/* SPDX-License-Identifier: GPL-2.0-only */
++#ifndef _ASM_UM_ARM64_LINKAGE_H
++#define _ASM_UM_ARM64_LINKAGE_H
++
++/* linux/linkage.h supplies the generic ELF annotations. Native arm64's
++ * linkage.h pulls in privileged assembler helpers and CPU-feature tables
++ * that do not describe the UML kernel running on a Darwin carrier.
++ */
++
++#endif
+diff --git a/arch/arm64/um/kprobes-decode.c b/arch/arm64/um/kprobes-decode.c
+new file mode 100644
+index 0000000000000000000000000000000000000000..bd6c97311492ee8c80ec5d0e7ea24f559e72d433
+--- /dev/null
++++ b/arch/arm64/um/kprobes-decode.c
+@@ -0,0 +1,140 @@
++// SPDX-License-Identifier: GPL-2.0-only
++/* Bounded A64 kernel decoder: reject unimplemented/privileged instruction
++ * classes rather than guessing that they are safe in an out-of-line slot.
++ */
++#include <linux/kprobes.h>
++#include "kprobes-decode.h"
++
++bool __kprobes uml_probe_exclusive(u32 insn)
++{
++	/* Includes ordered accesses; rejecting those too is conservative. */
++	return (insn & 0x3f000000U) == 0x08000000U;
++}
++
++bool __kprobes uml_probe_store_exclusive(u32 insn)
++{
++	return uml_probe_exclusive(insn) && !(insn & (1U << 22));
++}
++
++unsigned int __kprobes uml_probe_decode(u32 insn)
++{
++	if (insn == 0xd503201fU || (insn & 0xffffff3fU) == 0xd503241fU)
++		return UML_INSN_NOP; /* NOP and BTI hints, not PAC/AUT hints. */
++	if ((insn & 0x1f000000U) == 0x10000000U)
++		return UML_INSN_ADR;
++	if ((insn & 0x7c000000U) == 0x14000000U)
++		return UML_INSN_B;
++	if ((insn & 0xff000010U) == 0x54000000U)
++		return UML_INSN_BCOND;
++	if ((insn & 0x7e000000U) == 0x34000000U)
++		return UML_INSN_CB;
++	if ((insn & 0x7e000000U) == 0x36000000U)
++		return UML_INSN_TB;
++	if ((insn & 0xfffffc1fU) == 0xd61f0000U ||
++	    (insn & 0xfffffc1fU) == 0xd63f0000U ||
++	    (insn & 0xfffffc1fU) == 0xd65f0000U)
++		return ((insn >> 5) & 31) == 31 ? UML_INSN_REJECT : UML_INSN_BR;
++
++	/* Integer data processing, and ordinary single/pair loads/stores.
++	 * Literals, exclusives, MOPS, SVE/SME, authenticated branches, system
++	 * registers and exceptions never fall through to this allowlist.
++	 */
++	if ((insn & 0x1f000000U) == 0x11000000U ||
++	    (insn & 0x1f800000U) == 0x12000000U ||
++	    (insn & 0x1f800000U) == 0x12800000U ||
++	    (insn & 0x1f800000U) == 0x13000000U ||
++	    (insn & 0x1fa00000U) == 0x13800000U ||
++	    (insn & 0x1e000000U) == 0x0a000000U ||
++	    (insn & 0x3a000000U) == 0x28000000U ||
++	    (insn & 0x3b000000U) == 0x39000000U ||
++	    (insn & 0x3b200000U) == 0x38000000U ||
++	    (insn & 0x3b200c00U) == 0x38200800U)
++		return UML_INSN_XOL;
++	return UML_INSN_REJECT;
++}
++
++static u64 __kprobes extend(u64 value, unsigned int bits)
++{
++	u64 sign = 1ULL << (bits - 1);
++
++	return (value ^ sign) - sign;
++}
++
++static u64 __kprobes read_x(struct pt_regs *regs, unsigned int reg)
++{
++	return reg == 31 ? 0 : PT_REGS_X(regs, reg);
++}
++
++static bool __kprobes condition(unsigned int cond, unsigned long pstate)
++{
++	bool n = !!(pstate & (1UL << 31));
++	bool z = !!(pstate & (1UL << 30));
++	bool c = !!(pstate & (1UL << 29));
++	bool v = !!(pstate & (1UL << 28));
++	bool result;
++
++	switch (cond >> 1) {
++	case 0: result = z; break;
++	case 1: result = c; break;
++	case 2: result = n; break;
++	case 3: result = v; break;
++	case 4: result = c && !z; break;
++	case 5: result = n == v; break;
++	case 6: result = n == v && !z; break;
++	default: return true; /* AL and NV are unconditional in A64. */
++	}
++	return (cond & 1) ? !result : result;
++}
++
++void __kprobes uml_probe_simulate(u32 insn, unsigned int kind,
++				 unsigned long pc, struct pt_regs *regs)
++{
++	u64 target = pc + 4;
++	u64 value, offset;
++	unsigned int reg = insn & 31;
++	bool nonzero = !!(insn & (1U << 24));
++
++	switch (kind) {
++	case UML_INSN_NOP:
++		break;
++	case UML_INSN_ADR:
++		offset = extend(((u64)((insn >> 5) & 0x7ffff) << 2) |
++				((insn >> 29) & 3), 21);
++		value = (insn & (1U << 31)) ?
++			((u64)pc & ~0xfffULL) + (offset << 12) : pc + offset;
++		if (reg != 31)
++			PT_REGS_X(regs, reg) = value;
++		break;
++	case UML_INSN_B:
++		target = pc + (extend(insn & 0x3ffffffU, 26) << 2);
++		if (insn & (1U << 31))
++			PT_REGS_LR(regs) = pc + 4;
++		break;
++	case UML_INSN_BCOND:
++		if (condition(insn & 15, PT_REGS_PSTATE(regs)))
++			target = pc + (extend((insn >> 5) & 0x7ffff, 19) << 2);
++		break;
++	case UML_INSN_CB:
++		value = read_x(regs, reg);
++		if (!(insn & (1U << 31)))
++			value = (u32)value;
++		if ((value != 0) == nonzero)
++			target = pc + (extend((insn >> 5) & 0x7ffff, 19) << 2);
++		break;
++	case UML_INSN_TB:
++		value = read_x(regs, reg);
++		reg = ((insn >> 26) & 32) | ((insn >> 19) & 31);
++		if (!!(value & (1ULL << reg)) == nonzero)
++			target = pc + (extend((insn >> 5) & 0x3fff, 14) << 2);
++		break;
++	case UML_INSN_BR:
++		/* Read before writing LR: BLR x30 is a valid instruction. */
++		target = read_x(regs, (insn >> 5) & 31);
++		if ((insn & 0xfffffc1fU) == 0xd63f0000U)
++			PT_REGS_LR(regs) = pc + 4;
++		break;
++	default:
++		BUG();
++	}
++	PT_REGS_IP(regs) = target;
++}
+diff --git a/arch/arm64/um/kprobes-decode.h b/arch/arm64/um/kprobes-decode.h
+new file mode 100644
+index 0000000000000000000000000000000000000000..81f2e47a0cf27074020218e1182aee133a7fc77d
+--- /dev/null
++++ b/arch/arm64/um/kprobes-decode.h
+@@ -0,0 +1,25 @@
++/* SPDX-License-Identifier: GPL-2.0-only */
++#ifndef UML_KPROBES_DECODE_H
++#define UML_KPROBES_DECODE_H
++
++#include <linux/types.h>
++#include <asm/ptrace.h>
++
++enum uml_probe_insn {
++	UML_INSN_REJECT,
++	UML_INSN_XOL,
++	UML_INSN_NOP,
++	UML_INSN_ADR,
++	UML_INSN_B,
++	UML_INSN_BCOND,
++	UML_INSN_CB,
++	UML_INSN_TB,
++	UML_INSN_BR,
++};
++
++unsigned int uml_probe_decode(u32 insn);
++bool uml_probe_exclusive(u32 insn);
++bool uml_probe_store_exclusive(u32 insn);
++void uml_probe_simulate(u32 insn, unsigned int kind, unsigned long pc,
++			struct pt_regs *regs);
++#endif
+diff --git a/arch/arm64/um/kprobes-trampoline.S b/arch/arm64/um/kprobes-trampoline.S
+new file mode 100644
+index 0000000000000000000000000000000000000000..7e7eb66e2ba5bb34f7fa70f383f6dfd03d2d9892
+--- /dev/null
++++ b/arch/arm64/um/kprobes-trampoline.S
+@@ -0,0 +1,17 @@
++/* SPDX-License-Identifier: GPL-2.0-only */
++#include <linux/linkage.h>
++
++#ifdef __ELF__
++	.section .kprobes.text, "ax"
++#else
++	.text
++#endif
++	.align 2
++SYM_CODE_START(__kretprobe_trampoline)
++	brk #6
++SYM_CODE_END(__kretprobe_trampoline)
++
++SYM_FUNC_START(uml_kprobe_sync_core)
++	isb
++	ret
++SYM_FUNC_END(uml_kprobe_sync_core)
+diff --git a/arch/arm64/um/kprobes.c b/arch/arm64/um/kprobes.c
+new file mode 100644
+index 0000000000000000000000000000000000000000..80a22086a62edbde42837be6b3eeb658d46a3103
+--- /dev/null
++++ b/arch/arm64/um/kprobes.c
+@@ -0,0 +1,335 @@
++// SPDX-License-Identifier: GPL-2.0-only
++/* Darwin UML kprobes: Linux handlers, native A64 XOL, logical IRQ state.
++ * State transitions follow arm64/kernel/probes/kprobes.c (Linaro, GPL-2.0).
++ */
++#include <linux/atomic.h>
++#include <linux/cpu.h>
++#include <linux/extable.h>
++#include <linux/kallsyms.h>
++#include <linux/kprobes.h>
++#include <linux/printk.h>
++#include <linux/preempt.h>
++#include <linux/stop_machine.h>
++#include <linux/string.h>
++#include <asm/sections.h>
++#include <asm/irqflags.h>
++#include <uml-kprobes.h>
++#include "kprobes-decode.h"
++
++DEFINE_PER_CPU(struct kprobe *, current_kprobe);
++DEFINE_PER_CPU(struct kprobe_ctlblk, kprobe_ctlblk);
++
++bool __kprobes arch_within_kprobe_blacklist(unsigned long address)
++{
++	char name[KSYM_NAME_LEN];
++
++	if (address >= (unsigned long)__kprobes_text_start &&
++	    address < (unsigned long)__kprobes_text_end)
++		return true;
++	if (lookup_symbol_name(address, name))
++		return true;
++	/* Carrier/IRQ/current-task helpers run before per-CPU reentry state is
++	 * established, and while that state is restored. Do not instrument the
++	 * architecture/host boundary itself. Generic kernel sites remain usable.
++	 */
++	return !strncmp(name, "uml_", 4) || !strncmp(name, "darwin_", 7) ||
++	       !strncmp(name, "os_", 3);
++}
++
++struct uml_text_patch {
++	void *address;
++	u32 expected;
++	u32 opcode;
++	atomic_t owner;
++	int done;
++	int error;
++};
++
++static int __kprobes patch_stopped(void *arg)
++{
++	struct uml_text_patch *patch = arg;
++
++	if (atomic_inc_return(&patch->owner) == 1) {
++		patch->error = os_kprobe_patch(patch->address, patch->expected,
++					     patch->opcode);
++		smp_store_release(&patch->done, 1);
++	} else {
++		while (!smp_load_acquire(&patch->done))
++			cpu_relax();
++	}
++	/* Every carrier executes a context synchronization event after the
++	 * RX mapping and instruction-cache publication, not just the writer.
++	 */
++	uml_kprobe_sync_core();
++	return patch->error;
++}
++
++static int __kprobes patch_text(struct kprobe *p, u32 expected, u32 opcode)
++{
++	struct uml_text_patch patch = {
++		.address = p->addr, .expected = expected, .opcode = opcode,
++		.owner = ATOMIC_INIT(0),
++	};
++
++	/* Generic kprobes already holds cpus_read_lock and text_mutex. */
++	return stop_machine_cpuslocked(patch_stopped, &patch, cpu_online_mask);
++}
++
++int __kprobes arch_prepare_kprobe(struct kprobe *p)
++{
++	unsigned long size, offset, addr = (unsigned long)p->addr;
++	unsigned int index, kind;
++	u32 *scan;
++
++	memset(&p->ainsn, 0, sizeof(p->ainsn));
++	if ((addr & 3) || search_exception_tables(addr)) {
++		pr_warn_ratelimited("UML kprobe: reject unaligned/exception site %pS (%px)\n",
++				    p->addr, p->addr);
++		return -EINVAL;
++	}
++	if (!kallsyms_lookup_size_offset(addr, &size, &offset) || (offset & 3) ||
++	    !size || offset >= size) {
++		pr_warn_ratelimited("UML kprobe: reject site with invalid symbol range %pS (%px)\n",
++				    p->addr, p->addr);
++		return -EINVAL;
++	}
++
++	/* A BRK destroys the exclusive monitor. Linear prefix matching cannot
++	 * prove a site safe across branches (including backward loop edges).
++	 * Keep entry probes, but reject interior sites in any symbol containing
++	 * an exclusive/ordered access. Bound the entire scan, never a prefix.
++	 */
++	if (offset) {
++		if ((size & 3) || size / 4 > 4096) {
++			pr_warn_ratelimited("UML kprobe: reject malformed symbol %pS (%px), size=%lu offset=%lu\n",
++					    p->addr, p->addr, size, offset);
++			return -EINVAL;
++		}
++		scan = p->addr - offset / 4;
++		for (index = 0; index < size / 4; index++) {
++			if (uml_probe_exclusive(READ_ONCE(scan[index]))) {
++				pr_warn_ratelimited("UML kprobe: reject %pS (%px); exclusive op at %pS (%px)\n",
++						    p->addr, p->addr, &scan[index],
++						    &scan[index]);
++				return -EINVAL;
++			}
++		}
++	}
++	p->opcode = READ_ONCE(*p->addr);
++	kind = uml_probe_decode(p->opcode);
++	if (kind == UML_INSN_REJECT) {
++		pr_warn_ratelimited("UML kprobe: reject instruction at %pS (%px), opcode=%08x\n",
++				    p->addr, p->addr, p->opcode);
++		return -EINVAL;
++	}
++	p->ainsn.kind = kind;
++	if (kind == UML_INSN_XOL) {
++		int error = os_kprobe_slot_alloc(p->opcode, &p->ainsn.slot);
++
++		if (error)
++			pr_err_ratelimited("UML kprobe: XOL alloc failed at %pS (%px), opcode=%08x: %d\n",
++					   p->addr, p->addr, p->opcode, error);
++		return error;
++	}
++	return 0;
++}
++
++int __kprobes arch_arm_kprobe(struct kprobe *p)
++{
++	int error = patch_text(p, p->opcode, UML_BRK_KPROBE);
++
++	if (error)
++		pr_err_ratelimited("UML kprobe: BRK arm failed at %pS (%px), expected=%08x: %d\n",
++				   p->addr, p->addr, p->opcode, error);
++	return error;
++}
++
++int __kprobes arch_disarm_kprobe(struct kprobe *p)
++{
++	int error = patch_text(p, UML_BRK_KPROBE, p->opcode);
++
++	/* unregister_kprobe is void: its caller may immediately free p. Never
++	 * leave an installed BRK pointing at a freed descriptor on host failure.
++	 */
++	if (error) {
++		pr_err_ratelimited("UML kprobe: BRK disarm failed at %pS (%px), replacement=%08x: %d\n",
++				   p->addr, p->addr, p->opcode, error);
++		panic("UML kprobe: cannot disarm %px: %d", p->addr, error);
++	}
++	return 0;
++}
++
++void __kprobes arch_remove_kprobe(struct kprobe *p)
++{
++	if (p->ainsn.slot)
++		os_kprobe_slot_free(p->ainsn.slot);
++	p->ainsn.slot = NULL;
++}
++
++static void __kprobes restore_outer(struct kprobe_ctlblk *kcb)
++{
++	__this_cpu_write(current_kprobe, kcb->prev_kprobe.kp);
++	kcb->kprobe_status = kcb->prev_kprobe.status;
++	kcb->saved_irqflag = kcb->prev_kprobe.saved_irqflag;
++}
++
++static void __kprobes finish_probe(struct pt_regs *regs, int *resume_irq)
++{
++	struct kprobe *p = kprobe_running();
++	struct kprobe_ctlblk *kcb = get_kprobe_ctlblk();
++
++	*resume_irq = kcb->saved_irqflag;
++	if (kcb->kprobe_status == KPROBE_REENTER) {
++		restore_outer(kcb);
++		return;
++	}
++	kcb->kprobe_status = KPROBE_HIT_SSDONE;
++	if (p->post_handler)
++		p->post_handler(p, regs, 0);
++	reset_current_kprobe();
++	preempt_enable_no_resched();
++}
++
++static void __kprobes start_instruction(struct kprobe *p, struct pt_regs *regs,
++				       int *resume_irq)
++{
++	if (p->ainsn.slot) {
++		PT_REGS_IP(regs) = (unsigned long)p->ainsn.slot;
++		*resume_irq = 0;
++	} else {
++		uml_probe_simulate(p->opcode, p->ainsn.kind,
++				   (unsigned long)p->addr, regs);
++		finish_probe(regs, resume_irq);
++	}
++}
++
++static int __kprobes handle_trap(struct pt_regs *regs, int *resume_irq)
++{
++	struct kprobe_ctlblk *kcb = get_kprobe_ctlblk();
++	struct kprobe *cur = kprobe_running();
++	unsigned long pc = PT_REGS_IP(regs);
++	struct kprobe *p;
++
++#ifdef CONFIG_KRETPROBES
++	if (pc == (unsigned long)__kretprobe_trampoline) {
++		preempt_disable();
++		PT_REGS_IP(regs) = kretprobe_trampoline_handler(regs,
++						       (void *)PT_REGS_FP(regs));
++		preempt_enable_no_resched();
++		return UML_KPROBE_HANDLED;
++	}
++#endif
++	if (cur && cur->ainsn.slot &&
++	    (kcb->kprobe_status == KPROBE_HIT_SS ||
++	     kcb->kprobe_status == KPROBE_REENTER) &&
++	    pc == (unsigned long)cur->ainsn.slot + 4) {
++		PT_REGS_IP(regs) = (unsigned long)cur->addr + 4;
++		finish_probe(regs, resume_irq);
++		return UML_KPROBE_HANDLED;
++	}
++
++	/* Paired at completion, including across the two POSIX signal frames.
++	 * The logical IRQ mask also remains disabled while an XOL slot runs.
++	 */
++	preempt_disable();
++	p = get_kprobe((kprobe_opcode_t *)pc);
++	if (!p) {
++		preempt_enable_no_resched();
++		return UML_KPROBE_UNHANDLED;
++	}
++	if (cur) {
++		preempt_enable_no_resched(); /* The outer probe owns the pin. */
++		if (kcb->kprobe_status == KPROBE_REENTER)
++			panic("UML kprobe: recursive XOL reentry at %px", p->addr);
++		kprobes_inc_nmissed_count(p);
++		kcb->prev_kprobe.kp = cur;
++		kcb->prev_kprobe.status = kcb->kprobe_status;
++		kcb->prev_kprobe.saved_irqflag = kcb->saved_irqflag;
++		kcb->saved_irqflag = *resume_irq;
++		kcb->kprobe_status = KPROBE_REENTER;
++		__this_cpu_write(current_kprobe, p);
++		start_instruction(p, regs, resume_irq);
++		return UML_KPROBE_HANDLED;
++	}
++	__this_cpu_write(current_kprobe, p);
++	kcb->saved_irqflag = *resume_irq;
++	kcb->kprobe_status = KPROBE_HIT_ACTIVE;
++	if (p->pre_handler && p->pre_handler(p, regs)) {
++		reset_current_kprobe();
++		preempt_enable_no_resched();
++		return UML_KPROBE_HANDLED;
++	}
++	kcb->kprobe_status = KPROBE_HIT_SS;
++	start_instruction(p, regs, resume_irq);
++	return UML_KPROBE_HANDLED;
++}
++
++int __kprobes uml_kprobe_handle(struct uml_pt_regs *raw, int reason,
++				 int *resume_irq)
++{
++	struct pt_regs regs;
++	struct kprobe *cur;
++	struct kprobe_ctlblk *kcb;
++	int result = UML_KPROBE_UNHANDLED;
++
++	if (raw->is_user)
++		return result;
++	/* Only the fixed GP image is used, never the task's flexible FP tail. */
++	regs.regs = *raw;
++	if (reason == UML_KPROBE_TRAP) {
++		result = handle_trap(&regs, resume_irq);
++	} else if (reason == UML_KPROBE_FAULT) {
++		cur = kprobe_running();
++		kcb = get_kprobe_ctlblk();
++		if (cur && cur->ainsn.slot &&
++		    PT_REGS_IP(&regs) == (unsigned long)cur->ainsn.slot &&
++		    (kcb->kprobe_status == KPROBE_HIT_SS ||
++		     kcb->kprobe_status == KPROBE_REENTER)) {
++			PT_REGS_IP(&regs) = (unsigned long)cur->addr;
++			*resume_irq = kcb->saved_irqflag;
++			if (kcb->kprobe_status == KPROBE_REENTER)
++				restore_outer(kcb);
++			else {
++				reset_current_kprobe();
++				preempt_enable_no_resched();
++			}
++			result = UML_KPROBE_FAULT_REWOUND;
++		}
++	}
++	if (result != UML_KPROBE_UNHANDLED)
++		*raw = regs.regs;
++	return result;
++}
++
++int __kprobes kprobe_fault_handler(struct pt_regs *regs, int trapnr)
++{
++	int resume_irq = um_get_signals();
++
++	(void)trapnr;
++	if (uml_kprobe_handle(&regs->regs, UML_KPROBE_FAULT, &resume_irq) ==
++	    UML_KPROBE_FAULT_REWOUND)
++		um_set_signals(resume_irq);
++	/* Rewinding is not fault recovery: the normal fault path must run. */
++	return 0;
++}
++
++#ifdef CONFIG_KRETPROBES
++void __kprobes arch_prepare_kretprobe(struct kretprobe_instance *ri,
++				      struct pt_regs *regs)
++{
++	ri->ret_addr = (kprobe_opcode_t *)PT_REGS_LR(regs);
++	ri->fp = (void *)PT_REGS_FP(regs);
++	PT_REGS_LR(regs) = (unsigned long)__kretprobe_trampoline;
++}
++
++int __kprobes arch_trampoline_kprobe(struct kprobe *p)
++{
++	return p->addr == (kprobe_opcode_t *)__kretprobe_trampoline;
++}
++#endif
++
++int __init arch_init_kprobes(void)
++{
++	pr_info("UML kprobe: Darwin arm64 backend initialized\n");
++	return 0;
++}
+diff --git a/arch/um/Kconfig b/arch/um/Kconfig
+index 119ac6fb2f2fc68e5f1bbd3256b6d6ae997bd116..fb9c481c5797c27312b877a2650cf8eb027f6b9d 100644
+--- a/arch/um/Kconfig
++++ b/arch/um/Kconfig
+@@ -47,6 +47,17 @@ config UML
+ 	select SPARSE_IRQ
+ 	select MMU_GATHER_RCU_TABLE_FREE
+ 
++config UML_ARM64_KPROBES
++	bool "Experimental Darwin arm64 kernel probes"
++	depends on UML_ARM64 && !UML_X86_64_USERSPACE_ONLY
++	select HAVE_KPROBES
++	select HAVE_KRETPROBES
++	help
++	  Provide native A64 BRK/XOL probes on a Darwin host which permits
++	  unsigned RX memory and text replacement. Unsupported instructions
++	  and immutable code mappings are rejected, not silently bypassed.
++	  This does not enable probes for the x86-64 userspace slice.
++
+ config MMU
+ 	bool
+ 	default y
+diff --git a/arch/um/include/asm/Kbuild b/arch/um/include/asm/Kbuild
+index 424190cc8fce471fff02fca7353c8ce595f9a95f..61d1b5f2d7cf1960d7a5aa2ec2c84e038e52d16a 100644
+--- a/arch/um/include/asm/Kbuild
++++ b/arch/um/include/asm/Kbuild
+@@ -22,6 +22,10 @@ generic-y += runtime-const.h
+ generic-y += softirq_stack.h
+ generic-y += switch_to.h
+ generic-y += trace_clock.h
++# The generated asm directory precedes the subarchitecture's UML headers.
++# HEADER_ARCH is exported to Makefile.asm-headers without requiring auto.conf.
++ifneq ($(HEADER_ARCH),arm64)
+ generic-y += kprobes.h
++endif
+ generic-y += vga.h
+ generic-y += video.h
+diff --git a/arch/um/include/asm/ptrace-generic.h b/arch/um/include/asm/ptrace-generic.h
+index d7275885bc003bde8a98c0a7652f9061c664da10..f1427433c421f1ef4cd16822939bccfa066ce082 100644
+--- a/arch/um/include/asm/ptrace-generic.h
++++ b/arch/um/include/asm/ptrace-generic.h
+@@ -34,6 +34,7 @@ struct pt_regs {
+ #define PT_REGS_SYSCALL_NR(r) UPT_SYSCALL_NR(&(r)->regs)
+ 
+ #define instruction_pointer(regs) PT_REGS_IP(regs)
++#define instruction_pointer_set(regs, value) (PT_REGS_IP(regs) = (value))
+ 
+ #define PTRACE_OLDSETOPTIONS 21
+ 
+diff --git a/arch/um/include/shared/uml-kprobes.h b/arch/um/include/shared/uml-kprobes.h
+new file mode 100644
+index 0000000000000000000000000000000000000000..e2384f5802b613d5b7b4415ce2ef79b3323bef10
+--- /dev/null
++++ b/arch/um/include/shared/uml-kprobes.h
+@@ -0,0 +1,22 @@
++/* SPDX-License-Identifier: GPL-2.0-only */
++#ifndef UML_KPROBES_SHARED_H
++#define UML_KPROBES_SHARED_H
++
++/* Internal to Linux's kernel/USER_OBJS boundary, not a host bridge ABI. */
++#define UML_BRK_KPROBE 0xd4200080U
++#define UML_BRK_XOL    0xd42000a0U
++#define UML_BRK_RETURN 0xd42000c0U
++
++#define UML_KPROBE_TRAP 1
++#define UML_KPROBE_FAULT 2
++#define UML_KPROBE_UNHANDLED 0
++#define UML_KPROBE_HANDLED 1
++#define UML_KPROBE_FAULT_REWOUND 2
++
++struct uml_pt_regs;
++int uml_kprobe_handle(struct uml_pt_regs *regs, int reason, int *resume_irq);
++int os_kprobe_signal(int signal, void *context, int *resume_irq);
++int os_kprobe_slot_alloc(unsigned int opcode, void **slot);
++void os_kprobe_slot_free(void *slot);
++int os_kprobe_patch(void *address, unsigned int expected, unsigned int opcode);
++#endif
+diff --git a/arch/um/kernel/dyn.lds.S b/arch/um/kernel/dyn.lds.S
+index 21cb40a672f97440f555af3df2fbcaa7113997a0..d055da102408a5ee1baeab7933ac4d6ba963adf0 100644
+--- a/arch/um/kernel/dyn.lds.S
++++ b/arch/um/kernel/dyn.lds.S
+@@ -88,6 +88,7 @@ SECTIONS
+     TEXT_TEXT
+     SCHED_TEXT
+     LOCK_TEXT
++    KPROBES_TEXT
+     IRQENTRY_TEXT
+     SOFTIRQENTRY_TEXT
+     *(.fixup)
+diff --git a/arch/um/kernel/uml.lds.S b/arch/um/kernel/uml.lds.S
+index 30aa24348d60cd29e0e05bbf4175ff951ea22bb0..d50452e20969a8d39b151d2736bc23e647a51c01 100644
+--- a/arch/um/kernel/uml.lds.S
++++ b/arch/um/kernel/uml.lds.S
+@@ -36,6 +36,7 @@ SECTIONS
+     TEXT_TEXT
+     SCHED_TEXT
+     LOCK_TEXT
++    KPROBES_TEXT
+     IRQENTRY_TEXT
+     SOFTIRQENTRY_TEXT
+     *(.fixup)
+diff --git a/arch/um/os-Darwin/Makefile b/arch/um/os-Darwin/Makefile
+index 5198f30224d81b37c844027754f026a37f0bbe23..66098a11a6399e3a8e67fe70abf063663b6d2ce9 100644
+--- a/arch/um/os-Darwin/Makefile
++++ b/arch/um/os-Darwin/Makefile
+@@ -6,10 +6,13 @@
+ obj-y := compat.o file.o helper.o irq.o main.o mem.o process.o signal.o sigio.o \
+ 	start_up.o time.o tty.o umid.o util.o skas/
+ obj-$(CONFIG_SMP) += smp.o
++obj-$(CONFIG_KPROBES) += kprobes.o
+ 
+ USER_OBJS := compat.o file.o helper.o irq.o main.o mem.o process.o signal.o sigio.o \
+ 	start_up.o time.o tty.o umid.o util.o smp.o
+ 
++USER_OBJS += kprobes.o
++
+ CFLAGS_main.o += -Wno-frame-larger-than
+ 
+ include $(srctree)/arch/um/scripts/Makefile.rules
+diff --git a/arch/um/os-Darwin/kprobes.c b/arch/um/os-Darwin/kprobes.c
+new file mode 100644
+index 0000000000000000000000000000000000000000..42b9efe2d58a5f01b7b27229ea3549e9bce0f271
+--- /dev/null
++++ b/arch/um/os-Darwin/kprobes.c
+@@ -0,0 +1,175 @@
++// SPDX-License-Identifier: GPL-2.0-only
++#include <errno.h>
++#include <libkern/OSCacheControl.h>
++#include <mach/mach.h>
++#include <mach/arm/thread_status.h>
++#include <signal.h>
++#include <stdint.h>
++#include <string.h>
++#include <sys/mman.h>
++#include <sys/ucontext.h>
++#include <unistd.h>
++#include <os.h>
++#include <sysdep/ptrace.h>
++#include <uml-kprobes.h>
++
++#ifdef __ELF__
++#define KP_TEXT __attribute__((__section__(".kprobes.text"), __noinline__))
++#else
++#define KP_TEXT __attribute__((__noinline__))
++#endif
++
++static size_t KP_TEXT code_page_size(void)
++{
++	long size = sysconf(_SC_PAGESIZE);
++
++	if (size < 4096 || ((unsigned long)size & ((unsigned long)size - 1)))
++		return 0;
++	return (size_t)size;
++}
++
++static int KP_TEXT publish(void *memory, size_t length)
++{
++	/* Never create an RWX mapping or silently fall back to MAP_JIT. An
++	 * iOS/hardened host that refuses unsigned RX code is unsupported here.
++	 */
++	if (mprotect(memory, length, PROT_READ | PROT_EXEC) < 0)
++		return -errno;
++	sys_icache_invalidate(memory, length);
++	return 0;
++}
++
++int KP_TEXT os_kprobe_slot_alloc(unsigned int opcode, void **slot)
++{
++	size_t length = code_page_size();
++	unsigned int *words;
++	int error;
++
++	*slot = NULL;
++	if (!length)
++		return -EINVAL;
++	words = mmap(NULL, length, PROT_READ | PROT_WRITE,
++		     MAP_PRIVATE | MAP_ANON, -1, 0);
++	if (words == MAP_FAILED)
++		return -errno;
++	words[0] = opcode;
++	words[1] = UML_BRK_XOL;
++	error = publish(words, length);
++	if (error) {
++		munmap(words, length);
++		return error;
++	}
++	*slot = words;
++	return 0;
++}
++
++void KP_TEXT os_kprobe_slot_free(void *slot)
++{
++	if (slot)
++		munmap(slot, code_page_size());
++}
++
++int KP_TEXT os_kprobe_patch(void *address, unsigned int expected,
++			    unsigned int opcode)
++{
++	size_t length = code_page_size();
++	uintptr_t at = (uintptr_t)address;
++	vm_address_t page, region, target;
++	vm_size_t region_size = 0;
++	vm_region_basic_info_data_64_t info;
++	mach_msg_type_number_t count = VM_REGION_BASIC_INFO_COUNT_64;
++	mach_port_t object = MACH_PORT_NULL;
++	vm_prot_t current, maximum;
++	kern_return_t result;
++	void *copy;
++	int error;
++
++	if (!length || (at & 3))
++		return -EINVAL;
++	page = at & ~(length - 1);
++	region = page;
++	result = vm_region_64(mach_task_self(), &region, &region_size,
++			      VM_REGION_BASIC_INFO_64, (vm_region_info_t)&info,
++			      &count, &object);
++	if (object != MACH_PORT_NULL)
++		mach_port_deallocate(mach_task_self(), object);
++	if (result != KERN_SUCCESS || region > page ||
++	    region_size < page - region || region_size - (page - region) < length)
++		return -EFAULT;
++	if (info.protection != (VM_PROT_READ | VM_PROT_EXECUTE))
++		return -EPERM;
++	if (*(const unsigned int *)address != expected)
++		return -EAGAIN;
++
++	copy = mmap(NULL, length, PROT_READ | PROT_WRITE,
++		    MAP_PRIVATE | MAP_ANON, -1, 0);
++	if (copy == MAP_FAILED)
++		return -errno;
++	memcpy(copy, (const void *)page, length);
++	*(unsigned int *)((char *)copy + (at - page)) = opcode;
++	error = publish(copy, length);
++	if (error)
++		goto out;
++	/* Replace the whole host page atomically, preserving neighbouring
++	 * instructions and probes. No vCPU observes an NX window. The caller
++	 * holds text_mutex and has stopped every carrier; all execute ISB on
++	 * return. Signed iOS mappings may refuse OVERWRITE: return that error.
++	 */
++	target = page;
++	result = vm_remap(mach_task_self(), &target, length, 0,
++			  VM_FLAGS_FIXED | VM_FLAGS_OVERWRITE, mach_task_self(),
++			  (vm_address_t)copy, FALSE, &current, &maximum,
++			  VM_INHERIT_NONE);
++	if (result != KERN_SUCCESS) {
++		error = result == KERN_PROTECTION_FAILURE ? -EPERM : -EIO;
++		goto out;
++	}
++	if (target != page || current != (VM_PROT_READ | VM_PROT_EXECUTE))
++		os_dump_core();
++	sys_icache_invalidate((void *)page, length);
++	error = 0;
++out:
++	munmap(copy, length);
++	return error;
++}
++
++int KP_TEXT os_kprobe_signal(int signal, void *pointer, int *resume_irq)
++{
++	ucontext_t *context = pointer;
++	arm_thread_state64_t *state = &context->uc_mcontext->__ss;
++	struct uml_pt_regs regs;
++	int reason, result;
++	unsigned int index;
++
++	if (signal == SIGTRAP)
++		reason = UML_KPROBE_TRAP;
++	else if (signal == SIGSEGV || signal == SIGBUS || signal == SIGILL)
++		reason = UML_KPROBE_FAULT;
++	else
++		return 0;
++	memset(&regs, 0, sizeof(regs));
++	for (index = 0; index < 29; index++)
++		UPT_X(&regs, index) = state->__x[index];
++	UPT_FP(&regs) = __darwin_arm_thread_state64_get_fp(*state);
++	UPT_LR(&regs) = __darwin_arm_thread_state64_get_lr(*state);
++	UPT_SP(&regs) = __darwin_arm_thread_state64_get_sp(*state);
++	UPT_IP(&regs) = __darwin_arm_thread_state64_get_pc(*state);
++	UPT_PSTATE(&regs) = state->__cpsr;
++	result = uml_kprobe_handle(&regs, reason, resume_irq);
++	if (result == UML_KPROBE_UNHANDLED)
++		return 0;
++	for (index = 0; index < 29; index++)
++		state->__x[index] = UPT_X(&regs, index);
++	__darwin_arm_thread_state64_set_fp(*state, UPT_FP(&regs));
++	__darwin_arm_thread_state64_set_lr_fptr(*state,
++		(void (*)(void))UPT_LR(&regs));
++	__darwin_arm_thread_state64_set_sp(*state, UPT_SP(&regs));
++	__darwin_arm_thread_state64_set_pc_fptr(*state,
++		(void (*)(void))UPT_IP(&regs));
++	/* Only NZCV is mutable; user callbacks cannot raise privilege or set
++	 * DAIF. Interrupt masking lives in Darwin's logical per-vCPU state.
++	 */
++	state->__cpsr = (state->__cpsr & ~0xf0000000U) |
++		       (UPT_PSTATE(&regs) & 0xf0000000U);
++	return result == UML_KPROBE_HANDLED;
++}
+diff --git a/arch/um/os-Darwin/signal.c b/arch/um/os-Darwin/signal.c
+index a0ee4f8084e6b0da43293948ac9cf68e32e62175..93a8cd06a4cefb220343e6f7cf751f972c7ae191 100644
+--- a/arch/um/os-Darwin/signal.c
++++ b/arch/um/os-Darwin/signal.c
+@@ -17,6 +17,11 @@
+ #include <smp.h>
+ #include "internal.h"
+ #include "irq.h"
++#ifdef CONFIG_KPROBES
++#include <uml-kprobes.h>
++/* The signal/IRQ entry itself must never recursively hit a probe. */
++#pragma clang section text=".kprobes.text"
++#endif
+ 
+ struct darwin_signal_state {
+ 	volatile sig_atomic_t enabled;
+@@ -231,7 +236,10 @@ static void hard_handler(int signal, siginfo_t *info, void *pointer)
+ 		darwin_restore_irqs_trace(previous);
+ 	} else {
+ 		previous = darwin_mask_irqs_trace();
+-		common_signal_handler(signal, info, context);
++#ifdef CONFIG_KPROBES
++		if (!os_kprobe_signal(signal, context, &previous))
++#endif
++			common_signal_handler(signal, info, context);
+ 		darwin_restore_irqs_trace(previous);
+ 	}
+ 	errno = saved_errno;
+@@ -302,7 +310,11 @@ void set_handler(int signal)
+ 
+ 	action.sa_sigaction = hard_handler;
+ 	action.sa_flags = SA_SIGINFO | SA_ONSTACK;
+-	if (signal == SIGSEGV)
++	if (signal == SIGSEGV
++#ifdef CONFIG_KPROBES
++	    || signal == SIGTRAP
++#endif
++	   )
+ 		action.sa_flags |= SA_NODEFER;
+ 	sigemptyset(&action.sa_mask);
+ 	sigaddset(&action.sa_mask, SIGIO);
+diff --git a/include/linux/kprobes.h b/include/linux/kprobes.h
+index e6de7ae55bda0aa3e66217ace1accce3fd505404..78798ba90fc774860921381ff45105466679ea9e 100644
+--- a/include/linux/kprobes.h
++++ b/include/linux/kprobes.h
+@@ -271,8 +271,13 @@ extern unsigned long __stop_kprobe_blacklist[];
+ extern struct kretprobe_blackpoint kretprobe_blacklist[];
+ 
+ extern int arch_prepare_kprobe(struct kprobe *p);
++#ifdef __ARCH_WANT_KPROBES_PATCH_ERROR
++extern int arch_arm_kprobe(struct kprobe *p);
++extern int arch_disarm_kprobe(struct kprobe *p);
++#else
+ extern void arch_arm_kprobe(struct kprobe *p);
+ extern void arch_disarm_kprobe(struct kprobe *p);
++#endif
+ extern int arch_init_kprobes(void);
+ extern void kprobes_inc_nmissed_count(struct kprobe *p);
+ extern bool arch_within_kprobe_blacklist(unsigned long addr);
+diff --git a/kernel/kprobes.c b/kernel/kprobes.c
+index 9b4447879a2efc397889642ceef78241d13e56bb..a3cf7868bdd2bed3ed24ffbafd741b5dd728bdfc 100644
+--- a/kernel/kprobes.c
++++ b/kernel/kprobes.c
+@@ -1171,8 +1171,12 @@ static int arm_kprobe(struct kprobe *kp)
+ 
+ 	guard(cpus_read_lock)();
+ 	guard(mutex)(&text_mutex);
++#ifdef __ARCH_WANT_KPROBES_PATCH_ERROR
++	return __arm_kprobe(kp);
++#else
+ 	__arm_kprobe(kp);
+ 	return 0;
++#endif
+ }
+ 
+ static int disarm_kprobe(struct kprobe *kp, bool reopt)
+@@ -1182,8 +1186,12 @@ static int disarm_kprobe(struct kprobe *kp, bool reopt)
+ 
+ 	guard(cpus_read_lock)();
+ 	guard(mutex)(&text_mutex);
++#ifdef __ARCH_WANT_KPROBES_PATCH_ERROR
++	return __disarm_kprobe(kp, reopt);
++#else
+ 	__disarm_kprobe(kp, reopt);
+ 	return 0;
++#endif
+ }
+ 
+ /*

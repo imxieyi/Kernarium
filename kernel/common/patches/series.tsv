@@ -131,3 +131,6 @@ patch	um-tell-the-Darwin-host-which-code-pages-cannot-change.patch
 patch	drm-virtio-describe-each-committed-frame-s-colour-to-a-Darwin-host.patch
 patch	arm64-keep-address-authentication-keys-disabled-in-UML.patch
 patch	arm64-expose-UML-pointer-authentication-regsets.patch
+patch	arm64-um-apply-bounded-RELA-relocations-to-unpublished-modules.patch
+patch	arm64-um-implement-opt-in-Darwin-BRK-and-return-probes.patch
+patch	arm64-um-integrate-pinned-official-KernelSU-with-UML-syscall-adapter.patch

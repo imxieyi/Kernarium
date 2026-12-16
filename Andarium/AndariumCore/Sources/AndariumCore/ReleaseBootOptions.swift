@@ -8,9 +8,8 @@ import Foundation
 /// an option has no such list, and the application offers nothing for it.
 public struct ReleaseBootOptions: Equatable, Sendable {
     /// The release turns the host's one-shot safe-mode argument
-    /// (`androidboot.kernarium.safe_mode=1`) into Android's own safe mode, in
-    /// which Magisk keeps its modules and Zygisk off: the application offers
-    /// "Start in safe mode" only then.
+    /// (`androidboot.kernarium.safe_mode=1`) into Android's own safe mode.
+    /// This release capability alone does not enable the action in Andarium.
     public var safeMode: Bool
 
     /// The release carries the guest's Bluetooth Low Energy support

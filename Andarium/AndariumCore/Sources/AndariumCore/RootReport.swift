@@ -10,12 +10,12 @@ public enum RootReport {
     /// The entry's name in the report's archive.
     public static let name = "andarium/root.txt"
 
-    /// `lastBoot` is the ramdisk the last boot used as the runtime's record of
-    /// that boot says (`SessionRecord.ramdisk`), nil when no record says.
+    /// `lastBoot` is the kernel the last boot used as the runtime's record of
+    /// that boot says (`SessionRecord.androidKernel`), nil when no record says.
     /// `safeStart` is that this process's last start was the person's "Start in
     /// safe mode"; the runtime's own start log carries what it did with it.
     public static func entry(
-        state: RootState, release: RootRelease?, lastBoot: SessionRecord.BootRamdisk? = nil, safeStart: Bool = false
+        state: RootState, release: RootRelease?, lastBoot: SessionRecord.AndroidKernel? = nil, safeStart: Bool = false
     ) -> BugReportArchive.Entry {
         .init(
             name: name,
@@ -23,12 +23,12 @@ public enum RootReport {
     }
 
     public static func text(
-        state: RootState, release: RootRelease?, lastBoot: SessionRecord.BootRamdisk? = nil, safeStart: Bool = false
+        state: RootState, release: RootRelease?, lastBoot: SessionRecord.AndroidKernel? = nil, safeStart: Bool = false
     ) -> String {
-        let booted = lastBoot.map { $0 == .root ? "yes" : "no" } ?? "unknown"
+        let booted = lastBoot.map { $0 == .kernelsu ? "yes" : "no" } ?? "unknown"
         var lines = [
             "root switch: \(state.on ? "on" : "off")",
-            "last start booted the Magisk ramdisk: \(booted)",
+            "last start booted the KernelSU kernel: \(booted)",
         ]
         if safeStart { lines.append("last start: safe mode") }
         switch state.attention {
@@ -37,9 +37,9 @@ public enum RootReport {
         case .stoppedStart?: lines.append("a start with root was stopped before Android booted")
         case nil: break
         }
-        lines.append("the release carries root: \(release.map { "Magisk \($0.versionName) (\($0.versionCode))" } ?? "no")")
+        lines.append("bundled Manager: \(release.map { "KernelSU Manager \($0.versionName) (\($0.versionCode))" } ?? "no")")
         lines.append(
-            "Magisk app version code the application recorded: \(state.appVersionCode.map(String.init) ?? "none")")
+            "KernelSU Manager version code the application recorded: \(state.appVersionCode.map(String.init) ?? "none")")
         if let install = state.appInstall {
             let why: String
             switch install.reason {
@@ -47,9 +47,9 @@ public enum RootReport {
             case .older: why = "the app there was older than the release's"
             case .notRecorded: why = "the app there was not recorded as put in by the application for this release"
             }
-            lines.append("last Magisk app install: \(install.installed ? "done" : "did not finish"), \(why)")
+            lines.append("last KernelSU Manager install: \(install.installed ? "done" : "did not finish"), \(why)")
             if let opened = install.opened {
-                lines.append("Magisk app on the screen after that install: \(opened ? "yes" : "no")")
+                lines.append("KernelSU Manager on the screen after that install: \(opened ? "yes" : "no")")
             }
         }
         return lines.joined(separator: "\n") + "\n"

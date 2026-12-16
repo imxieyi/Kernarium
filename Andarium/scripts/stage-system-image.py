@@ -47,6 +47,7 @@ ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_ACCEPTANCE = ROOT / "android/lineage-24/metadata/accepted-release.env"
 DEFAULT_RELEASES = ROOT / ".build/android/releases"
 DEFAULT_OUTPUT = ROOT / ".build/andarium-system"
+MANAGER_SHA256 = "6ec8cf9be90b88328e9298702b43be42c1d12f8843c34dddf8de6bee38115790"
 # The tracked metadata of this checkout that an unsigned proof's missing fields
 # come from: the image line's, and the accepted Android kernel's, whose runtime
 # the application packages.
@@ -574,6 +575,20 @@ def copy(source: Path, destination: Path) -> None:
         shutil.copyfile(source, destination)
 
 
+def stage_manager(scratch: Path, manager: Path, has_root: bool) -> None:
+    # Keep the verified manifest byte-identical for AOT. The app
+    # carries the Manager independently of the ROM's root metadata.
+    if manager.is_symlink() or not manager.is_file():
+        raise StageError("expected a regular KernelSU Manager APK")
+    target = scratch / "kernelsu/Manager.apk"
+    target.parent.mkdir()
+    copy(manager, target)
+    if sha256_of(target) != MANAGER_SHA256:
+        raise StageError("KernelSU Manager APK does not match v3.3.2 (32767)")
+    if has_root:
+        shutil.rmtree(scratch / "root")
+
+
 def stage(
     release: Path,
     output: Path,
@@ -581,6 +596,7 @@ def stage(
     extra: list[str] = (),
     check=None,
     seal=None,
+    manager: Path | None = None,
 ) -> None:
     """Stages the release's files and the `extra` ones (its root files, only at their
     two canonical paths); `manifest` stands for the manifest's bytes. The staged
@@ -610,6 +626,8 @@ def stage(
             (scratch / MANIFEST).write_bytes(seal(scratch))
         if check is not None:
             check(scratch)
+        if manager is not None:
+            stage_manager(scratch, manager, bool(extra))
         previous = None
         if output.exists():
             previous = Path(tempfile.mkdtemp(prefix=f".{output.name}.old.", dir=output.parent))
@@ -696,6 +714,10 @@ def main(argv: list[str] | None = None) -> int:
     )
     parser.add_argument("--output", type=Path, default=DEFAULT_OUTPUT)
     parser.add_argument(
+        "--kernelsu-manager", type=Path, metavar="APK",
+        help="stage the pinned Manager instead of the release's Magisk files",
+    )
+    parser.add_argument(
         "--acceptance", type=Path, default=DEFAULT_ACCEPTANCE, help=argparse.SUPPRESS
     )
     parser.add_argument("--releases", type=Path, default=DEFAULT_RELEASES, help=argparse.SUPPRESS)
@@ -751,7 +773,10 @@ def main(argv: list[str] | None = None) -> int:
             def check(staged_directory: Path, artifact: Path = arguments.aot_artifact) -> None:
                 check_aot_artifact(artifact, staged_directory)
 
-        stage(release, arguments.output, staged_manifest, root_files, check, seal)
+        if arguments.kernelsu_manager is not None and arguments.unsigned_proof:
+            raise StageError("KernelSU staging requires a signed Android release")
+        stage(release, arguments.output, staged_manifest, root_files, check, seal,
+              manager=arguments.kernelsu_manager)
         if seal is not None:
             notes = proof_notes(manifest, staged)
             if root_files:
@@ -761,6 +786,8 @@ def main(argv: list[str] | None = None) -> int:
     except StageError as error:
         fail(str(error))
     with_root = " with Magisk root files" if root_files else ""
+    if arguments.kernelsu_manager is not None:
+        with_root = " with KernelSU Manager"
     if notes:
         print(
             f"staged UNSIGNED PROOF {manifest['product_family']} {manifest['release_id']}{with_root}: {arguments.output}"

@@ -34,7 +34,7 @@ final class RootUITests: XCTestCase {
         let app = launch("home")
         XCTAssertTrue(app.staticTexts["Virtual machine"].waitForExistence(timeout: 20))
         XCTAssertFalse(rootSwitch(app).exists, "the Root row is on Home for a release that has no root")
-        XCTAssertFalse(app.staticTexts["Root access"].exists)
+        XCTAssertFalse(app.staticTexts["Root access (KernelSU)"].exists)
     }
 
     @MainActor
@@ -45,9 +45,9 @@ final class RootUITests: XCTestCase {
         XCTAssertEqual(toggle.value as? String, "0")
         // The whole sentence is past the 128 characters an identifier query may have.
         XCTAssertTrue(
-            app.staticTexts.matching(NSPredicate(format: "label ENDSWITH %@", "not with Magisk\u{2019}s Uninstall.")).firstMatch.exists,
-            "the note does not say to turn root off here")
-        XCTAssertFalse(app.buttons["home-root-reinstall"].exists, "a guest that found nothing absent has the Magisk app row")
+            app.staticTexts.matching(NSPredicate(format: "label ENDSWITH %@", "keeps Manager and its settings.")).firstMatch.exists,
+            "the note does not explain what switching off preserves")
+        XCTAssertFalse(app.buttons["home-root-reinstall"].exists, "a guest that found nothing absent has the KernelSU Manager row")
         XCTAssertFalse(app.staticTexts["Paused after a failed start"].exists)
         // Capabilities is above it and Backup below it, in the order VoiceOver reads.
         let capabilities = app.staticTexts["Capabilities"].firstMatch
@@ -64,8 +64,8 @@ final class RootUITests: XCTestCase {
         let toggle = rootSwitch(app)
         XCTAssertTrue(toggle.waitForExistence(timeout: 20))
         flip(toggle)
-        XCTAssertTrue(app.alerts["Turn on root access?"].waitForExistence(timeout: 10), "no warning")
-        XCTAssertTrue(app.alerts.staticTexts.containing(NSPredicate(format: "label CONTAINS 'You can turn root off whenever the virtual machine is stopped'")).firstMatch.exists)
+        XCTAssertTrue(app.alerts["Enable KernelSU for Android?"].waitForExistence(timeout: 10), "no warning")
+        XCTAssertTrue(app.alerts.staticTexts.containing(NSPredicate(format: "label CONTAINS 'Previous grants may become active again'")).firstMatch.exists)
         app.alerts.buttons["Cancel"].tap()
         XCTAssertTrue(app.alerts.firstMatch.waitForNonExistence(timeout: 5))
         XCTAssertEqual(toggle.value as? String, "0", "Cancel turned root on")
@@ -77,7 +77,7 @@ final class RootUITests: XCTestCase {
         let toggle = rootSwitch(app)
         XCTAssertTrue(toggle.waitForExistence(timeout: 20))
         flip(toggle)
-        XCTAssertTrue(app.alerts["Turn on root access?"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.alerts["Enable KernelSU for Android?"].waitForExistence(timeout: 10))
         app.alerts.buttons["Turn On"].firstMatch.tap()
         XCTAssertTrue(app.alerts.firstMatch.waitForNonExistence(timeout: 5))
         XCTAssertEqual(toggle.value as? String, "1", "Turn On left root off")
@@ -96,7 +96,7 @@ final class RootUITests: XCTestCase {
     @MainActor
     func testTheWarningIsTheOneThePreviewAsksFor() {
         let app = launch("home-root-warning")
-        XCTAssertTrue(app.alerts["Turn on root access?"].waitForExistence(timeout: 20))
+        XCTAssertTrue(app.alerts["Enable KernelSU for Android?"].waitForExistence(timeout: 20))
         XCTAssertTrue(app.alerts.buttons["Turn On"].exists && app.alerts.buttons["Cancel"].exists)
     }
 
@@ -112,9 +112,9 @@ final class RootUITests: XCTestCase {
     @MainActor
     func testTheBootScreenOfAStartThatInstallsTheAppHasAFifthStep() {
         let app = launch("boot-root")
-        let step = app.staticTexts["Magisk app"].firstMatch
-        XCTAssertTrue(step.waitForExistence(timeout: 20), "no Magisk app step")
-        XCTAssertTrue(app.staticTexts["Installs the official Magisk app"].exists)
+        let step = app.staticTexts["KernelSU Manager"].firstMatch
+        XCTAssertTrue(step.waitForExistence(timeout: 20), "no KernelSU Manager step")
+        XCTAssertTrue(app.staticTexts["Installs the official KernelSU Manager"].exists)
         // The step comes after Startup, the last of the four.
         let startup = app.staticTexts["Startup"].firstMatch
         XCTAssertTrue(startup.exists)
@@ -125,15 +125,15 @@ final class RootUITests: XCTestCase {
     func testAStartWithoutRootKeepsTheFourSteps() {
         let app = launch("boot")
         XCTAssertTrue(app.staticTexts["Startup"].firstMatch.waitForExistence(timeout: 20))
-        XCTAssertFalse(app.staticTexts["Magisk app"].exists, "a start without root has the Magisk app step")
+        XCTAssertFalse(app.staticTexts["KernelSU Manager"].exists, "a start without root has the KernelSU Manager step")
     }
 
     @MainActor
-    func testTheAlertSaysTheMagiskAppCouldNotBeInstalled() {
+    func testTheAlertSaysTheKernelSUManagerCouldNotBeInstalled() {
         let app = launch("home-root-app-alert")
-        let alert = app.alerts["Magisk app not installed"]
+        let alert = app.alerts["KernelSU Manager not installed"]
         XCTAssertTrue(alert.waitForExistence(timeout: 20), "no alert")
-        XCTAssertTrue(alert.staticTexts.containing(NSPredicate(format: "label CONTAINS 'tries again at the next start'")).firstMatch.exists)
+        XCTAssertTrue(alert.staticTexts.containing(NSPredicate(format: "label CONTAINS 'retry on the next KernelSU start'")).firstMatch.exists)
         alert.buttons["OK"].tap()
         XCTAssertTrue(app.alerts.firstMatch.waitForNonExistence(timeout: 5))
     }
@@ -194,9 +194,9 @@ final class RootUITests: XCTestCase {
         let app = launch("home-root-notice-stopped")
         XCTAssertTrue(app.staticTexts["Start was stopped"].firstMatch.waitForExistence(timeout: 20), "no card")
         app.buttons["Start without root"].firstMatch.tap()
-        // The start leaves Home, and a start without root has no Magisk app step.
+        // The start leaves Home, and a start without root has no KernelSU Manager step.
         XCTAssertTrue(app.staticTexts["Start was stopped"].firstMatch.waitForNonExistence(timeout: 10), "the card stayed")
-        XCTAssertFalse(app.staticTexts["Magisk app"].exists)
+        XCTAssertFalse(app.staticTexts["KernelSU Manager"].exists)
     }
 
     // MARK: Start in safe mode
@@ -220,7 +220,7 @@ final class RootUITests: XCTestCase {
         let without = app.buttons["Start without root"].firstMatch
         XCTAssertTrue(safe.exists && safe.isHittable, "Start in safe mode cannot be reached")
         XCTAssertTrue(without.exists && without.isHittable, "Start without root cannot be reached")
-        XCTAssertTrue(app.staticTexts.containing(NSPredicate(format: "label CONTAINS 'start in safe mode'")).firstMatch.exists,
+        XCTAssertTrue(app.staticTexts.containing(NSPredicate(format: "label CONTAINS 'start once without it'")).firstMatch.exists,
                       "the card does not say when to pick which")
         XCTAssertTrue(app.buttons["Dismiss"].firstMatch.exists)
     }
@@ -256,13 +256,13 @@ final class RootUITests: XCTestCase {
         let app = launch("home-root-safe-alert")
         let alert = app.alerts["Start in safe mode?"]
         XCTAssertTrue(alert.waitForExistence(timeout: 20), "no alert")
-        XCTAssertTrue(alert.staticTexts.containing(NSPredicate(format: "label CONTAINS 'Zygisk'")).firstMatch.exists,
-                      "the alert does not say what stays off")
+        XCTAssertTrue(alert.staticTexts.containing(NSPredicate(format: "label CONTAINS 'start once without it'")).firstMatch.exists,
+                      "missing suggestion to start without root")
         alert.buttons["Start"].tap()
         XCTAssertTrue(app.staticTexts["Start was stopped"].firstMatch.waitForNonExistence(timeout: 10), "the card stayed")
         XCTAssertTrue(app.staticTexts["Startup"].firstMatch.waitForExistence(timeout: 20), "Android did not start")
-        // Android's safe mode does not open the Magisk app: the boot has four steps.
-        XCTAssertFalse(app.staticTexts["Magisk app"].exists)
+        // Android's safe mode does not open the KernelSU Manager: the boot has four steps.
+        XCTAssertFalse(app.staticTexts["KernelSU Manager"].exists)
     }
 
     @MainActor
@@ -273,7 +273,7 @@ final class RootUITests: XCTestCase {
         let restore = app.buttons["Restore"].firstMatch
         XCTAssertTrue(safe.exists && safe.isHittable, "no safe start on the update card")
         XCTAssertTrue(restore.exists && restore.isHittable, "Restore went")
-        XCTAssertTrue(app.staticTexts["Start in safe mode tries it again with Magisk modules turned off."].firstMatch.exists)
+        XCTAssertTrue(app.staticTexts["If root is the problem, start once without it."].firstMatch.exists)
     }
 
     @MainActor
@@ -350,12 +350,12 @@ final class RootUITests: XCTestCase {
     }
 
     @MainActor
-    func testTheMagiskAppRowOffersReinstallAndReinstallStartsAndroid() {
+    func testTheKernelSUManagerRowOffersReinstallAndReinstallStartsAndroid() {
         let app = launch("home-root-reinstall")
         let reinstall = app.buttons["home-root-reinstall"].firstMatch
         XCTAssertTrue(reinstall.waitForExistence(timeout: 20), "no Reinstall button")
         XCTAssertTrue(app.staticTexts["Not in Android"].exists)
-        XCTAssertEqual(reinstall.label, "Reinstall Magisk app", "VoiceOver names the button for the app")
+        XCTAssertEqual(reinstall.label, "Reinstall KernelSU Manager", "VoiceOver names the button for the app")
         XCTAssertTrue(reinstall.isHittable)
         // The row is under the switch.
         XCTAssertLessThan(rootSwitch(app).frame.minY, reinstall.frame.minY)
@@ -363,22 +363,20 @@ final class RootUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["Startup"].firstMatch.waitForExistence(timeout: 20), "Android did not start")
     }
 
-    /// A row of the acknowledgements list, found by its name whatever the row
-    /// puts together with it (the license beneath).
-    private func acknowledgement(_ name: String, in app: XCUIApplication) -> XCUIElement {
-        app.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH %@", name)).firstMatch
+    /// KernelSU and its Manager share a name prefix but have distinct project IDs.
+    private func acknowledgement(_ id: String, in app: XCUIApplication) -> XCUIElement {
+        app.descendants(matching: .any).matching(identifier: "acknowledgement-\(id)").firstMatch
     }
 
     @MainActor
-    func testTheAcknowledgementsListMagiskAndBusyBoxOnlyWhereTheReleaseCarriesRoot() {
-        let with = launch("info-acknowledgements-root")
-        XCTAssertTrue(acknowledgement("Linux", in: with).waitForExistence(timeout: 20), "the list did not open")
-        XCTAssertTrue(acknowledgement("Magisk", in: with).exists, "no Magisk where the release carries root")
-        XCTAssertTrue(acknowledgement("BusyBox", in: with).exists, "no BusyBox where the release carries root")
-        with.terminate()
-        let without = launch("info-acknowledgements")
-        XCTAssertTrue(acknowledgement("Linux", in: without).waitForExistence(timeout: 20), "the list did not open")
-        XCTAssertFalse(acknowledgement("Magisk", in: without).exists, "Magisk is listed for a release without root")
-        XCTAssertFalse(acknowledgement("BusyBox", in: without).exists, "BusyBox is listed for a release without root")
+    func testTheAcknowledgementsListBothKernelSUProjectsOnlyWhenBundled() {
+        for (screen, bundled) in [("info-acknowledgements-root", true), ("info-acknowledgements", false)] {
+            let app = launch(screen)
+            XCTAssertTrue(acknowledgement("linux", in: app).waitForExistence(timeout: 20), "the list did not open")
+            for id in ["kernelsu", "kernelsu-manager"] {
+                XCTAssertEqual(acknowledgement(id, in: app).exists, bundled, "unexpected visibility for \(id)")
+            }
+            app.terminate()
+        }
     }
 }

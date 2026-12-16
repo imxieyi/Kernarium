@@ -313,12 +313,13 @@ protocol RuntimeDriver: AnyObject, OldAppsSource, AndroidAppsSource, JitDriver {
     /// (`AppModel.holdRootChoicesForJitDecision`), since nothing else lets them go.
     var releasesRootChoicesAtJitDecision: Bool { get }
     /// The root the carried release holds (`RootRelease`), nil when it holds
-    /// none: the boot screen's Magisk app step needs it.
+    /// none: the boot screen's KernelSU Manager step needs it.
     var rootRelease: RootRelease? { get }
-    /// The release's own copy of the official Magisk app, which the step puts
+    var processKernelSU: Bool? { get }
+    /// The release's own copy of the official KernelSU Manager, which the step puts
     /// in the guest; nil with no root.
     var rootApkURL: URL? { get }
-    /// Puts the release's own copy of the Magisk app in the guest, reading it
+    /// Puts the release's own copy of the KernelSU Manager in the guest, reading it
     /// from the file it opens without following a link (`RootRelease.openApk`).
     /// Throws when that file is not the release's regular file or the install
     /// fails. A driver with no root has none to put in.
@@ -336,7 +337,7 @@ protocol RuntimeDriver: AnyObject, OldAppsSource, AndroidAppsSource, JitDriver {
     /// Whether the earlier run's record kept beside the others is this
     /// process's own: a retirement moved one aside (`RunRecord`).
     var retiredAnEarlierRun: Bool { get }
-    /// The guest's shell, for the short questions about the Magisk app; nil
+    /// The guest's shell, for the short questions about the KernelSU Manager; nil
     /// when there is none to ask.
     var guestShell: (any GuestShell)? { get }
     /// The runtime's port forwarding; nil where the driver carries none, and
@@ -366,6 +367,7 @@ extension RuntimeDriver {
     var releasesRootChoicesAtJitDecision: Bool { false }
     /// A driver with no release to read has no root to offer.
     var rootRelease: RootRelease? { nil }
+    var processKernelSU: Bool? { nil }
     var rootApkURL: URL? { nil }
     func installRootApp() async throws { throw CancellationError() }
     var guestShell: (any GuestShell)? { nil }

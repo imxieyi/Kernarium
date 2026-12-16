@@ -136,7 +136,7 @@ extension AppModel {
             // the data disk is the snapshot's already, whether or not its
             // record could be written. The recovery that ends the restore at
             // the next start settles the settings on disk, and this guest is
-            // saved over them before it, so it forgets the Magisk app now.
+            // saved over them before it, so it forgets the KernelSU Manager now.
             if refusal == .restoreUnfinished {
                 self.guest?.root.dataDiskReplaced()
                 persistNow()

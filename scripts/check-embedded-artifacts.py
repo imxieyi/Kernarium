@@ -546,6 +546,9 @@ def root_binding_holds(report, descriptor, manifest, installed):
     schema 6 or 7 descriptor names none, so the release has no root record; a schema
     8 descriptor names the digest of its root record, or none. Without this a
     release with root files and one without would both pass under one descriptor."""
+    # Only Android release validation needs the POSIX file-handling tools.
+    import magisk_image
+
     schema = descriptor.get("LINEAGE24_ACCEPTED_SCHEMA", "")
     bound = descriptor.get(ROOT_RECORD_KEY)
     if not schema.isdigit():

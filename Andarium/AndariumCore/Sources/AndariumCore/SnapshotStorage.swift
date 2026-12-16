@@ -166,7 +166,7 @@ extension TwoDiskStorage {
     /// snapshot's, so the capacity is at least its size (a larger pending
     /// growth stays), and the guest's backup policy is applied again, because
     /// the clone carried the snapshot's exclusion. What the application
-    /// remembers of the Magisk app is forgotten too, since the snapshot may
+    /// remembers of the KernelSU Manager is forgotten too, since the snapshot may
     /// not have the app (`RootState.dataDiskReplaced`). `guest` is the choices in
     /// memory, or nil to read them from disk; with none there is nothing to
     /// settle.

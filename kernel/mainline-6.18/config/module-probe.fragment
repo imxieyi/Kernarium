@@ -1,0 +1,14 @@
+# SPDX-License-Identifier: GPL-2.0-or-later
+# Experimental module-loader qualification; never an accepted release profile.
+CONFIG_MODULES=y
+CONFIG_MODULE_UNLOAD=y
+# CONFIG_MODULE_FORCE_LOAD is not set
+# CONFIG_MODULE_FORCE_UNLOAD is not set
+# Preserve the product's built-in features when MODULES makes their Kconfig
+# defaults tristate again. Only the external execution probe is a module.
+CONFIG_TCP_CONG_BIC=y
+CONFIG_TCP_CONG_WESTWOOD=y
+CONFIG_TCP_CONG_HTCP=y
+CONFIG_IP_NF_MANGLE=y
+CONFIG_IP6_NF_MANGLE=y
+CONFIG_HW_RANDOM=y

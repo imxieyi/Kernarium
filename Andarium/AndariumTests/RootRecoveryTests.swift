@@ -6,8 +6,8 @@ import Testing
 @testable import Andarium
 
 /// What Home does for a rooted guest beyond the switch: the card before an
-/// update that tells the person to take a snapshot, and the Magisk app row
-/// that puts the app back after Magisk's own uninstall.
+/// update that tells the person to take a snapshot, and the KernelSU Manager row
+/// that puts the app back after the person removes it.
 @MainActor
 final class RootRecoveryTests {
     // The model of a test adopts the process's App Intent hub, which the suites
@@ -18,7 +18,7 @@ final class RootRecoveryTests {
     private let host = HostDevice(
         name: "iPad", processorCount: 6, memory: MemoryPolicy(maximumsMiB: [4096]), freeStorageBytes: 40_000_000_000
     )
-    private let release = RootRelease(versionName: "v31.1", versionCode: 31100, apkPath: "root/Magisk-v31.1.apk")
+    private let release = RootRelease.manager
     private let from = "20261108-los24-r18"
     private let to = "20261109-los24-r20"
 
@@ -34,7 +34,7 @@ final class RootRecoveryTests {
             guest: guest, host: host, system: system, capabilities: .device, createRequirementBytes: 1)
         let driver = StubDriver(plan: plan)
         driver.rootRelease = release
-        driver.rootApkURL = URL(fileURLWithPath: "/release/root/Magisk-v31.1.apk")
+        driver.rootApkURL = URL(fileURLWithPath: "/release/kernelsu/Manager.apk")
         driver.guestShell = shell
         model.driver = driver
         model.rootAvailable = available
@@ -51,11 +51,11 @@ final class RootRecoveryTests {
             if command.hasPrefix("pm list") { return GuestShellOutput(text: listing, exitCode: exit) }
             if command.hasPrefix("am get-started-user-state") { return GuestShellOutput(text: "RUNNING_UNLOCKED\n", exitCode: 0) }
             if command.hasPrefix("cmd package resolve-activity") {
-                return GuestShellOutput(text: "priority=0 preferredOrder=0 match=0x108000 specificIndex=-1 isDefault=false\ncom.topjohnwu.magisk/.ui.MainActivity\n", exitCode: 0)
+                return GuestShellOutput(text: "priority=0 preferredOrder=0 match=0x108000 specificIndex=-1 isDefault=false\nme.weishu.kernelsu/.ui.MainActivity\n", exitCode: 0)
             }
-            if command.hasPrefix("am start") { return GuestShellOutput(text: "Starting: Intent { cmp=com.topjohnwu.magisk/.ui.MainActivity }\n", exitCode: 0) }
+            if command.hasPrefix("am start") { return GuestShellOutput(text: "Starting: Intent { cmp=me.weishu.kernelsu/.ui.MainActivity }\n", exitCode: 0) }
             if command.hasPrefix("dumpsys activity activities") {
-                return GuestShellOutput(text: "  topDisplayFocusedRootTask=Task{4125ccd #6 type=standard A=10126:com.topjohnwu.magisk}\n", exitCode: 0)
+                return GuestShellOutput(text: "  topDisplayFocusedRootTask=Task{4125ccd #6 type=standard A=10126:me.weishu.kernelsu}\n", exitCode: 0)
             }
             return GuestShellOutput(text: "", exitCode: 0)
         }
@@ -63,10 +63,10 @@ final class RootRecoveryTests {
 
     // MARK: The card before an update
 
-    @Test func theCardStandsOnlyBeforeAnUpdateThatBootsMagisk() {
+    @Test func theCardStandsOnlyBeforeAnUpdateThatBootsKernelSU() {
         let (model, _) = model(plan: .update(from: from, to: to))
         #expect(model.rootUpdateNoticeIsShown(to: to))
-        // Root off, no release with root, or a pause: the next start boots no Magisk.
+        // Root off, no release with root, or a pause: the next start boots no KernelSU.
         let (off, _) = self.model(rootOn: false, plan: .update(from: from, to: to))
         #expect(!off.rootUpdateNoticeIsShown(to: to))
         let (without, _) = self.model(available: false, plan: .update(from: from, to: to))
@@ -74,7 +74,7 @@ final class RootRecoveryTests {
         let (paused, _) = self.model(plan: .update(from: from, to: to))
         paused.guest?.root.attention = .failedStart
         #expect(!paused.rootUpdateNoticeIsShown(to: to))
-        // A stop is no failure: the next start boots Magisk still.
+        // A stop is no failure: the next start boots KernelSU still.
         let (stopped, _) = self.model(plan: .update(from: from, to: to))
         stopped.guest?.root.attention = .stoppedStart
         #expect(stopped.rootUpdateNoticeIsShown(to: to))
@@ -121,11 +121,11 @@ final class RootRecoveryTests {
         #expect(!model.snapshots.taking)
     }
 
-    // MARK: The Magisk app row
+    // MARK: The KernelSU Manager row
 
     @Test func anAppTheStepFoundAbsentAndLeftOutMakesTheRowAndAPresentOneTakesItAway() async {
         let (model, driver) = model(shell: Shell(listing: ""))
-        model.guest?.root.appVersionCode = 31100
+        model.guest?.root.appVersionCode = 32767
         model.start(.normal)
         #expect(!model.rootAppReinstallOffered)
         await model.runRootAppStep(kind: .normal) {}
@@ -136,7 +136,7 @@ final class RootRecoveryTests {
         // The row shows when the guest is stopped: root on and not paused.
         #expect(model.rootAppReinstallOffered)
         // A later rooted start that finds the app clears it.
-        driver.guestShell = Shell(listing: "package:com.topjohnwu.magisk versionCode:31100\n")
+        driver.guestShell = Shell(listing: "package:me.weishu.kernelsu versionCode:32767\n")
         model.start(.normal)
         await model.runRootAppStep(kind: .normal) {}
         #expect(model.guest?.root.appAbsentKept == false)
@@ -146,7 +146,7 @@ final class RootRecoveryTests {
 
     @Test func aGuestThatCouldNotBeAskedChangesWhatTheLastAnswerWas() async {
         let (model, _) = model(shell: Shell(listing: "", exit: 1))
-        model.guest?.root.appVersionCode = 31100
+        model.guest?.root.appVersionCode = 32767
         model.guest?.root.appAbsentKept = true
         model.start(.normal)
         await model.runRootAppStep(kind: .normal) {}
@@ -161,7 +161,7 @@ final class RootRecoveryTests {
         await model.runRootAppStep(kind: .normal) {}
         #expect(driver.rootInstalls == 1)
         #expect(model.guest?.root.appAbsentKept == false)
-        #expect(model.guest?.root.appVersionCode == 31100)
+        #expect(model.guest?.root.appVersionCode == 32767)
     }
 
     @Test func theRowIsOnlyForARootedGuestThatIsNotPaused() {
@@ -182,29 +182,29 @@ final class RootRecoveryTests {
 
     @Test func reinstallForgetsTheAppStartsAndroidAndTheStepInstallsIt() async {
         let (model, driver) = model(shell: Shell(listing: ""))
-        model.guest?.root.appVersionCode = 31100
+        model.guest?.root.appVersionCode = 32767
         model.guest?.root.appInstall = .init(reason: .absent, installed: true)
         model.guest?.root.appAbsentKept = true
         let period = model.rootPeriod
-        model.reinstallMagiskApp()
+        model.reinstallKernelSUManager()
         #expect(model.guest?.root.appAbsentKept == false)
         #expect(model.guest?.root.appVersionCode == nil && model.guest?.root.appInstall == nil)
         #expect(model.guest?.root.on == true)
         #expect(model.rootPeriod != period)
-        // One start, through the Start button's path, with the Magisk ramdisk.
+        // One start, through the Start button's path, with the KernelSU kernel.
         #expect(driver.begun.count == 1 && driver.begun.first?.mode == .normal)
         #expect(driver.begunGuests.last?.root.startRooted == true)
         #expect(driver.savedWhenBegun.last.flatMap { $0 }?.root.appAbsentKept == false)
         // The rule now installs: the app is absent and nothing is recorded.
         await model.runRootAppStep(kind: .normal) {}
         #expect(driver.rootInstalls == 1)
-        #expect(model.guest?.root.appVersionCode == 31100)
+        #expect(model.guest?.root.appVersionCode == 32767)
         #expect(model.guest?.root.appAbsentKept == false)
     }
 
     @Test func reinstallWithNoRowDoesNothing() {
         let (model, driver) = model()
-        model.reinstallMagiskApp()
+        model.reinstallKernelSUManager()
         #expect(driver.begun.isEmpty)
     }
 
@@ -213,7 +213,7 @@ final class RootRecoveryTests {
         model.guest?.root.appAbsentKept = true
         model.host = HostDevice(
             name: "iPad", processorCount: 6, memory: MemoryPolicy(maximumsMiB: [4096]), freeStorageBytes: 0)
-        model.reinstallMagiskApp()
+        model.reinstallKernelSUManager()
         #expect(driver.begun.isEmpty)
         #expect(model.startBlocked)
     }

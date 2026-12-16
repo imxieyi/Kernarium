@@ -47,7 +47,7 @@ public struct Guest: Equatable, Codable, Sendable {
     /// a new guest and for one stored before the switch existed. A game
     /// controller's rumble is the controller's and not governed by it.
     public var haptics: Bool
-    /// The person's choice to start Android with root (Magisk), and what the
+    /// The person's choice to start Android with root (KernelSU), and what the
     /// application keeps beside it (`RootState`). Off for a new guest and for
     /// one stored before the switch existed.
     public var root = RootState()
@@ -76,8 +76,10 @@ public struct Guest: Equatable, Codable, Sendable {
 
     private enum CodingKeys: String, CodingKey {
         case cores, memoryMiB, capacityGiB, pendingCapacityGiB, microphone
-        case includeInBackups, location, haptics, camera, root, background, bluetooth, clipboard
+        case includeInBackups, location, haptics, camera, background, bluetooth, clipboard
         case portForwards, portForwardingOn, screenReader
+        // Previous providers' settings (including grants and warnings) are not consent.
+        case root = "kernelSU"
     }
 
     public init(
@@ -187,7 +189,7 @@ public struct Guest: Equatable, Codable, Sendable {
         guest.capacityGiB = effectiveCapacityGiB
         guest.pendingCapacityGiB = nil
         guest.usedBytes = 0
-        // The data held the Magisk app and what it was given: the choice stays
+        // The data held the KernelSU Manager and what it was given: the choice stays
         // and the application's memory of them goes.
         guest.root.attention = nil
         guest.root.dataDiskReplaced()

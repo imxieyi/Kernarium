@@ -105,7 +105,7 @@ index fc4b11b5702854b92f7a626abd660ac53bc08788..dae21a2e5fb54c3d56a9421012707c15
  # The AArch64 tagged-address ABI of arm64 Linux's ARM64_TAGGED_ADDR_ABI:
  # PR_SET_TAGGED_ADDR_CTRL, NT_ARM_TAGGED_ADDR_CTRL and the
 diff --git a/arch/arm64/um/Makefile b/arch/arm64/um/Makefile
-index 786b0401ddfb057bb2b33cb36f9ac861a0c50475..89176bf972fd567496f592b236b613f19b48a2c5 100644
+index 18d256e91e49eb17bec32b5902799d0c60a82777..4b4dccd3482989fa995cb04ab68569a8e335be30 100644
 --- a/arch/arm64/um/Makefile
 +++ b/arch/arm64/um/Makefile
 @@ -11,22 +11,29 @@ obj-$(CONFIG_UML_ARM64_TAGGED_ADDR_ABI) += tagged_addr.o

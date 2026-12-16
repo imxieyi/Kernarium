@@ -2,16 +2,17 @@
 
 import Foundation
 
-/// The boot screen's Magisk app step: after Android has booted with root, the
-/// application asks the guest whether the official Magisk app is there and puts
+/// The boot screen's KernelSU Manager step: after Android has booted with root, the
+/// application asks the guest whether the official KernelSU Manager is there and puts
 /// it in when it is not (`RootInstallRule`). The check, the install and the
-/// opening of the app (`MagiskAppOpening`) are bounded together by `limit`;
+/// opening of the app (`KernelSUManagerOpening`) are bounded together by `limit`;
 /// past it, or on a failure, the boot goes on with root on and no app, and
 /// Home says so. An app that was put in and did not open is not a failure: the
 /// state records it. A cancelled caller is released at once.
 public enum RootAppStep {
-    /// The hard bound on the check and the install together.
-    public static let limit = Duration.seconds(45)
+    /// A cold first boot can still be committing the APK after 45 seconds,
+    /// especially without JIT. Keep a single deadline for probe, install and open.
+    public static let limit = Duration.seconds(180)
     /// The bound on the short command that checks for the app.
     static let commandLimit = Duration.seconds(10)
 
@@ -22,7 +23,7 @@ public enum RootAppStep {
         /// Nothing was installed: the app is there.
         case appPresent
         /// The guest said the app is absent and `RootInstallRule` kept it out
-        /// (the person removed it, or hid it with Magisk): nothing was
+        /// (the person removed it): nothing was
         /// installed, and Home offers to put it back (`RootState.appAbsentKept`).
         case absentKept
         /// The app was put in; the state records it.
@@ -68,14 +69,17 @@ public enum RootAppStep {
         installing: @escaping @Sendable () async -> Void,
         install: @escaping @Sendable () async throws -> Void,
         limit: Duration = RootAppStep.limit,
-        opening: MagiskAppOpening.Policy = .standard,
-        sleep: @escaping @Sendable (Duration) async -> Void = MagiskAppOpening.pause,
+        opening: KernelSUManagerOpening.Policy = .standard,
+        sleep: @escaping @Sendable (Duration) async -> Void = KernelSUManagerOpening.pause,
         clocking: Clocking = .live
     ) async -> Outcome {
         let attempt = Attempt(state)
         let deadline = clocking.now().advanced(by: limit)
+        #if DEBUG
+        let started = ContinuousClock.now
+        #endif
         let outcome = await bounded(until: deadline, clocking) { () -> Outcome in
-            let presence = await MagiskApp.presence(shell: shell, limit: commandLimit)
+            let presence = await KernelSUManager.presence(shell: shell, limit: commandLimit)
             if Task.isCancelled { return .failed(state) }
             let action = RootInstallRule.decide(
                 presence: presence, carriedVersionCode: release.versionCode, state: state)
@@ -91,16 +95,31 @@ public enum RootAppStep {
             tried.appInstall = .init(reason: reason, installed: false)
             attempt.set(tried)
             await installing()
+            #if DEBUG
+            print("Manager installation started")
+            #endif
             do {
                 try await install()
             } catch {
+                #if DEBUG
+                print("Manager installation ended after \(started.duration(to: .now)): \(type(of: error))")
+                #endif
                 return .failed(tried)
             }
+            #if DEBUG
+            print("Manager installation confirmed after \(started.duration(to: .now))")
+            #endif
             var done = RootInstallRule.recorded(state, versionCode: release.versionCode)
             done.appInstall = .init(reason: reason, installed: true)
             return .installed(done)
         }
-        guard let outcome else { return .failed(attempt.state) }
+        guard let outcome else {
+            #if DEBUG
+            let reason = Task.isCancelled ? "cancelled" : "deadline reached"
+            print("Manager check/install \(reason) after \(started.duration(to: .now))")
+            #endif
+            return .failed(attempt.state)
+        }
         // Opening the app is inside the same bound, up to the same deadline.
         // It says nothing of the install it follows but whether the app was
         // seen on the screen: an app that did not open is recorded, not failed.
@@ -108,9 +127,12 @@ public enum RootAppStep {
         var opened = false
         if clocking.now() < deadline {
             opened = await bounded(until: deadline, clocking) {
-                await MagiskAppOpening.run(shell: shell, policy: opening, sleep: sleep)
+                await KernelSUManagerOpening.run(shell: shell, policy: opening, sleep: sleep)
             } ?? false
         }
+        #if DEBUG
+        print("Manager foreground confirmed=\(opened) after \(started.duration(to: .now))")
+        #endif
         learned.appInstall?.opened = opened
         return .installed(learned)
     }

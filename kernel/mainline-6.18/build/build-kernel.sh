@@ -23,7 +23,9 @@ usage() {
 	cat <<'EOF'
 Usage: kernel/mainline-6.18/build/build-kernel.sh \
        --build PATH [--slice arm64|x86_64] [--jobs N]
-       [--product linux|android] [--lockdep]
+       [--product linux|android] [--lockdep] [--module-probe] [--kprobe-probe]
+       [--kernelsu-builtin-probe]
+       [--external-module PATH --external-symbol NAME]
 
 The compiler, linker, make program, cross prefix, and tool overrides are
 configured through UML_KERNEL_{MAKE,CC,HOST_CC,LD,CROSS_COMPILE,AR,NM,OBJCOPY,
@@ -49,6 +51,26 @@ The source is always read from the required, Git-ignored
 kernel/mainline-6.18/source-location.conf. --lockdep also applies
 config/lockdep.fragment last, for a lock-checking probe kernel, which is never
 an accepted artifact.
+--module-probe builds an experimental Android arm64 kernel with module
+loading and unloading enabled, followed by an external self-test module.
+It preserves every other Android policy check. Its output is not a release
+artifact, does not enable KernelSU, and must not be published or installed
+as an accepted runtime. A successful build is not a module execution test.
+--kprobe-probe enables the experimental Darwin arm64 BRK/XOL backend without
+requiring Linux module loading. It requires a host that permits unsigned RX
+memory and text replacement; it does not qualify signed iOS code or KernelSU
+runtime.
+--kernelsu-builtin-probe requires --kprobe-probe and the pinned KernelSU topic.
+It must not be combined with --module-probe. It installs target UAPI headers
+and builds KernelSU into the experimental kernel with CONFIG_MODULES disabled.
+Manager, app-policy and SELinux checks remain enabled; runtime is unqualified.
+--external-module and --external-symbol require --module-probe. After the
+kernel and self-test module, install target UAPI headers and compile this
+external source with CONFIG_NAME=m in the same Kbuild context. This selects
+an external object only; it does not satisfy its Kconfig dependencies or
+establish architecture, hook, loader, or runtime support. The external output
+is under BUILD_PATH/external-module, with external-module-stage.txt recording
+whether the build reached headers, external Kbuild, or completion.
 EOF
 }
 
@@ -56,6 +78,11 @@ BUILD_DIR=''
 SLICE=arm64
 PRODUCT=linux
 LOCKDEP=0
+MODULE_PROBE=0
+KPROBE_PROBE=0
+KERNELSU_BUILTIN_PROBE=0
+EXTERNAL_MODULE=''
+EXTERNAL_SYMBOL=''
 while [ "$#" -gt 0 ]; do
 	case "$1" in
 	--slice)
@@ -82,6 +109,28 @@ while [ "$#" -gt 0 ]; do
 		LOCKDEP=1
 		shift
 		;;
+	--module-probe)
+		MODULE_PROBE=1
+		shift
+		;;
+	--kprobe-probe)
+		KPROBE_PROBE=1
+		shift
+		;;
+	--kernelsu-builtin-probe)
+		KERNELSU_BUILTIN_PROBE=1
+		shift
+		;;
+	--external-module)
+		[ "$#" -ge 2 ] && [ -n "$2" ] || fail "--external-module requires a path"
+		EXTERNAL_MODULE=$2
+		shift 2
+		;;
+	--external-symbol)
+		[ "$#" -ge 2 ] && [ -n "$2" ] || fail "--external-symbol requires a name"
+		EXTERNAL_SYMBOL=$2
+		shift 2
+		;;
 	-h | --help)
 		usage
 		exit 0
@@ -105,6 +154,30 @@ uml_kernel_select_slice "$LINE_ROOT" "$SLICE" ||
 	usage >&2
 	exit 2
 }
+if [ "$MODULE_PROBE" -eq 1 ]; then
+	[ "$PRODUCT" = android ] && [ "$SLICE" = arm64 ] && [ "$LOCKDEP" -eq 0 ] ||
+		fail "--module-probe requires --product android --slice arm64 without --lockdep"
+fi
+if [ "$KPROBE_PROBE" -eq 1 ]; then
+	[ "$PRODUCT" = android ] && [ "$SLICE" = arm64 ] && [ "$LOCKDEP" -eq 0 ] ||
+		fail "--kprobe-probe requires --product android --slice arm64 without --lockdep"
+fi
+if [ "$KERNELSU_BUILTIN_PROBE" -eq 1 ]; then
+	[ "$KPROBE_PROBE" -eq 1 ] && [ "$MODULE_PROBE" -eq 0 ] &&
+		[ "$PRODUCT" = android ] && [ "$SLICE" = arm64 ] && [ "$LOCKDEP" -eq 0 ] &&
+		[ -z "$EXTERNAL_MODULE$EXTERNAL_SYMBOL" ] ||
+		fail "--kernelsu-builtin-probe requires Android arm64 kprobes, no module probe and no external module"
+fi
+if [ -n "$EXTERNAL_MODULE$EXTERNAL_SYMBOL" ]; then
+	[ "$MODULE_PROBE" -eq 1 ] && [ -n "$EXTERNAL_MODULE" ] && [ -n "$EXTERNAL_SYMBOL" ] ||
+		fail "external modules require --module-probe, --external-module and --external-symbol"
+	case "$EXTERNAL_SYMBOL" in
+	CONFIG_*|[!A-Z]*|*[!A-Z0-9_]*) fail "external symbol must be an uppercase name without CONFIG_" ;;
+	esac
+	[ -f "$EXTERNAL_MODULE/Kbuild" ] || [ -f "$EXTERNAL_MODULE/Makefile" ] ||
+		fail "external module has no Kbuild or Makefile: $EXTERNAL_MODULE"
+	EXTERNAL_MODULE=$(CDPATH= cd -- "$EXTERNAL_MODULE" && pwd -P)
+fi
 [ -x "$SOURCE_LOCATION" ] || fail "missing source-location verifier: $SOURCE_LOCATION"
 SOURCE_DIR=$("$SOURCE_LOCATION" --require-source) ||
 	fail "kernel build requires a valid kernel/mainline-6.18/source-location.conf"
@@ -269,19 +342,52 @@ fi
 if [ "$LOCKDEP" -eq 1 ]; then
 	set -- "$@" "$CONFIG_DIR/lockdep.fragment"
 fi
+if [ "$MODULE_PROBE" -eq 1 ]; then
+	set -- "$@" "$CONFIG_DIR/module-probe.fragment"
+fi
+if [ "$KPROBE_PROBE" -eq 1 ]; then
+	set -- "$@" "$CONFIG_DIR/kprobe-probe.fragment"
+fi
+if [ "$KERNELSU_BUILTIN_PROBE" -eq 1 ]; then
+	[ -f "$SOURCE_DIR/drivers/kernelsu/upstream-version.mk" ] ||
+		fail "the replay lacks the pinned official KernelSU topic"
+	set -- "$@" "$CONFIG_DIR/kernelsu-builtin-probe.fragment"
+fi
 uml_kernel_config_compose "$SOURCE_DIR" "$BUILD_DIR/.config" "$@" ||
 	fail "cannot compose the kernel configuration"
 run_make olddefconfig
 uml_kernel_config_verify "$BUILD_DIR/.config" "$@" ||
 	fail "kernel configuration does not match its fragments"
+if [ "$MODULE_PROBE" -eq 1 ]; then
+	if grep -E '^CONFIG_[A-Z0-9_]+=m$' "$BUILD_DIR/.config" >&2; then
+		fail "module-probe requires product features built-in, not in-tree modules"
+	fi
+fi
+if [ "$KERNELSU_BUILTIN_PROBE" -eq 1 ] &&
+	grep -Eq '^CONFIG_MODULES=(y|m)$' "$BUILD_DIR/.config"; then
+	fail "kernelsu-builtin-probe requires CONFIG_MODULES=n"
+fi
 if [ "$PRODUCT" = android ]; then
+	forbidden_options="$CONFIG_DIR/android-forbidden-options.txt"
+	if [ "$MODULE_PROBE" -eq 1 ]; then
+		# Only this explicit experimental build may override MODULES. The
+		# release verifier and publisher still use the original policy.
+		forbidden_options="$BUILD_DIR/module-probe-forbidden-options.txt"
+		awk '$0 != "CONFIG_MODULES" { print }' \
+			"$CONFIG_DIR/android-forbidden-options.txt" >"$forbidden_options"
+	fi
 	# Fail before the long build when a symbol the product needs was dropped
 	# or one it must not have came back.
 	python3 -B "$COMMON_ROOT/artifacts/verify-config-policy.py" \
 		--config "$BUILD_DIR/.config" \
 		--required "$CONFIG_DIR/android-required-builtins.txt" \
-		--forbidden "$CONFIG_DIR/android-forbidden-options.txt" ||
+		--forbidden "$forbidden_options" ||
 		fail "the Android kernel configuration violates its product policy"
+fi
+if [ "$KERNELSU_BUILTIN_PROBE" -eq 1 ]; then
+	run_make -j"$UML_KERNEL_JOBS" "INSTALL_HDR_PATH=$BUILD_DIR/usr" headers_install
+	[ -s "$BUILD_DIR/usr/include/linux/unistd.h" ] ||
+		fail "KernelSU requires installed target UAPI headers"
 fi
 run_make -j"$UML_KERNEL_JOBS"
 [ -f "$BUILD_DIR/vmlinux" ] ||
@@ -292,5 +398,28 @@ python3 -B "$COMMON_ROOT/abi/bridge_imports.py" \
 if [ "$(uname -s)" = Darwin ]; then
 	python3 "$COMMON_ROOT/tooling/verify-console-input.py" \
 		--source "$SOURCE_DIR" --build "$BUILD_DIR"
+fi
+if [ "$MODULE_PROBE" -eq 1 ]; then
+	probe_build="$BUILD_DIR/module-probe"
+	mkdir -p -- "$probe_build"
+	run_make -j"$UML_KERNEL_JOBS" \
+		"M=$LINE_ROOT/modules/probe" "MO=$probe_build" modules
+	[ -s "$probe_build/kernarium_module_probe.ko" ] ||
+		fail "module build completed without producing the probe .ko"
+	printf '%s\n' "experimental module build only; execution and KernelSU are NOT verified"
+fi
+if [ -n "$EXTERNAL_MODULE" ]; then
+	external_build="$BUILD_DIR/external-module"
+	mkdir -p -- "$external_build"
+	printf '%s\n' uapi-headers >"$BUILD_DIR/external-module-stage.txt"
+	run_make -j"$UML_KERNEL_JOBS" "INSTALL_HDR_PATH=$BUILD_DIR/usr" headers_install
+	[ -s "$BUILD_DIR/usr/include/linux/unistd.h" ] ||
+		fail "target UAPI headers were not installed"
+	printf '%s\n' module-kbuild >"$BUILD_DIR/external-module-stage.txt"
+	# Do not override architecture capabilities, disable modpost failures, or
+	# turn a Kconfig dependency into a claimed feature. This is a compile probe.
+	run_make -k -j"$UML_KERNEL_JOBS" "M=$EXTERNAL_MODULE" \
+		"MO=$external_build" "CONFIG_$EXTERNAL_SYMBOL=m" modules
+	printf '%s\n' complete >"$BUILD_DIR/external-module-stage.txt"
 fi
 printf '%s\n' "built $PRODUCT $UML_KERNEL_SLICE 4k Darwin UML kernel: $BUILD_DIR/vmlinux"

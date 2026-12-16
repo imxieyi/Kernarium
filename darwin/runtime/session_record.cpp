@@ -68,6 +68,8 @@ std::atomic<bool> boot_reported{false};
 std::atomic<std::uint32_t> boot_restarts{0};
 /* The ramdisk the boot that begins uses (set_session_boot_ramdisk). */
 std::atomic<BootRamdisk> boot_ramdisk{BootRamdisk::unreported};
+enum class AndroidKernel : std::uint8_t { unreported, stock, kernelsu };
+std::atomic<AndroidKernel> android_kernel{AndroidKernel::unreported};
 std::atomic<int> console_descriptors[console_slots] = {-1, -1, -1, -1};
 
 std::atomic<int> record_descriptor{-1};
@@ -1603,6 +1605,11 @@ std::size_t format_state(char *buffer, char *scratch, SessionEnd end,
 			.text("\nrestarts ")
 			.number(boot_restarts.load(std::memory_order_relaxed));
 	if (boot_reported.load(std::memory_order_relaxed)) {
+		switch (android_kernel.load(std::memory_order_relaxed)) {
+		case AndroidKernel::stock: record.text("\nandroid-kernel stock"); break;
+		case AndroidKernel::kernelsu: record.text("\nandroid-kernel kernelsu"); break;
+		case AndroidKernel::unreported: break;
+		}
 		switch (boot_ramdisk.load(std::memory_order_relaxed)) {
 		case BootRamdisk::stock: record.text("\nramdisk stock"); break;
 		case BootRamdisk::root: record.text("\nramdisk root"); break;
@@ -2085,6 +2092,13 @@ void set_session_boot_facts(bool console_reports_completion,
 		std::memory_order_relaxed);
 	boot_restarts.store(restarts, std::memory_order_relaxed);
 	boot_ramdisk.store(BootRamdisk::unreported, std::memory_order_relaxed);
+	android_kernel.store(AndroidKernel::unreported, std::memory_order_relaxed);
+}
+
+void set_session_android_kernel(bool kernelsu) noexcept
+{
+	android_kernel.store(kernelsu ? AndroidKernel::kernelsu : AndroidKernel::stock,
+		std::memory_order_relaxed);
 }
 
 void set_session_boot_ramdisk(BootRamdisk ramdisk) noexcept
@@ -2248,6 +2262,7 @@ void reset_session_record() noexcept
 	boot_reported.store(false, std::memory_order_relaxed);
 	boot_restarts.store(0, std::memory_order_relaxed);
 	boot_ramdisk.store(BootRamdisk::unreported, std::memory_order_relaxed);
+	android_kernel.store(AndroidKernel::unreported, std::memory_order_relaxed);
 	crash_recorded.store(false, std::memory_order_release);
 	while (state_checkpointing.test_and_set(std::memory_order_seq_cst))
 		sched_yield();

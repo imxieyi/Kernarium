@@ -43,7 +43,6 @@ APPROVED_PARAGRAPH = (
 )
 ROW_TITLE = "Translated system libraries"
 SWIFT = REPOSITORY / "Andarium/Andarium/Shared/Acknowledgements.swift"
-MAGISK = REPOSITORY / "android/lineage-24/metadata/magisk.env"
 CATALOG = REPOSITORY / "Andarium/Localization/Localizable.xcstrings"
 
 
@@ -484,60 +483,35 @@ class GeneratedFromTests(unittest.TestCase):
         self.assertEqual(module.BUNDLED_ACKNOWLEDGEMENTS, ack.RESOURCE.name)
         self.assertEqual(REPOSITORY / module.ACKNOWLEDGEMENTS_GENERATOR, SCRIPT)
 
-    def test_the_magisk_version_the_pages_state_is_the_releases(self) -> None:
-        # The one thing of the Android release besides the AOT notices that the
-        # generator states: the tag that the source of Magisk is named at.
-        text = MAGISK.read_text(encoding="utf-8")
-        self.assertIn(f"LINEAGE24_MAGISK_VERSION='{ack.MAGISK_VERSION}'", text)
-
 
 class RootProjectsTests(unittest.TestCase):
-    """Magisk and BusyBox: shown only where the release carries root, each with
-    the full text of its license and one statement of where the source is."""
-
     def setUp(self) -> None:
         self.document = json.loads(ack.RESOURCE.read_text(encoding="utf-8"))
         self.projects = {p["id"]: p for p in self.document["projects"]}
 
-    def test_both_are_in_the_resource_for_root_only(self) -> None:
-        for identifier, shared in (("magisk", "gpl-3.0"), ("busybox", "gpl-2.0")):
+    def test_both_sources_and_licenses_are_in_the_resource(self) -> None:
+        for expected in ack.kernelsu_projects():
+            self.assertEqual(self.projects[expected["id"]], expected)
+        for identifier, license_id, spdx, revision in (
+            ("kernelsu", "gpl-2.0", "GPL-2.0-only", ack.KSU_REVISION),
+            ("kernelsu-manager", "gpl-3.0", "GPL-3.0-or-later", ack.MANAGER_REVISION),
+        ):
             with self.subTest(project=identifier):
                 project = self.projects[identifier]
                 self.assertIs(project["requires_root"], True)
                 self.assertEqual(project["group"], "system")
-                self.assertEqual(project["licenses"], [shared])
-                self.assertTrue(self.document["licenses"][shared]["text"].strip())
+                self.assertEqual(project["licenses"], [license_id])
+                self.assertEqual(project["spdx"], spdx)
+                self.assertTrue(self.document["licenses"][license_id]["text"].strip())
+                self.assertIn(ack.KSU_SOURCE + "/tree/" + revision, project["texts"][0]["text"])
+        self.assertIn(ack.MANAGER_VERSION, self.projects["kernelsu-manager"]["texts"][0]["text"])
         self.assertNotIn("requires_root", self.projects["linux"])
-
-    def test_the_notice_lines_name_the_contributors_and_no_person(self) -> None:
-        wanted = {
-            "magisk": ("The Magisk contributors", "GNU GPL v3 or later", "GPL-3.0-or-later"),
-            "busybox": ("The BusyBox contributors", "GNU GPL v2", "GPL-2.0-only"),
-        }
-        for identifier, (copyright, label, spdx) in wanted.items():
-            with self.subTest(project=identifier):
-                project = self.projects[identifier]
-                self.assertEqual(
-                    (project["copyright"], project["license"], project["spdx"]),
-                    (copyright, label, spdx),
-                )
-
-    def test_each_names_the_magisk_project_and_the_version_as_the_source(self) -> None:
-        for identifier in ("magisk", "busybox"):
-            with self.subTest(project=identifier):
-                notice = next(
-                    t for t in self.projects[identifier]["texts"] if t["title"] == "Source code"
-                )
-                self.assertEqual(notice["text"], ack.MAGISK_SOURCE_NOTICE)
-        self.assertIn(ack.MAGISK_SOURCE, ack.MAGISK_SOURCE_NOTICE)
-        self.assertEqual(ack.MAGISK_SOURCE, "https://github.com/topjohnwu/Magisk")
-        self.assertEqual(ack.MAGISK_SOURCE_NOTICE.count(ack.MAGISK_VERSION), 2)
 
     def test_requires_root_means_true(self) -> None:
         document = copy.deepcopy(self.document)
-        next(p for p in document["projects"] if p["id"] == "magisk")["requires_root"] = False
+        next(p for p in document["projects"] if p["id"] == "kernelsu")["requires_root"] = False
         found = ack.check_document(document, ack.embedded_frameworks(), ack.device_components())
-        self.assertTrue(any("magisk: requires_root is False" in line for line in found), found)
+        self.assertTrue(any("kernelsu: requires_root is False" in line for line in found), found)
 
     def test_the_gpl3_text_is_taken_only_from_copies_that_agree(self) -> None:
         root = pathlib.Path(self.enterContext(tempfile.TemporaryDirectory()))

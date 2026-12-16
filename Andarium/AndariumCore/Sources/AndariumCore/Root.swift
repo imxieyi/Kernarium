@@ -3,22 +3,13 @@
 import Darwin
 import Foundation
 
-/// What the Android release Andarium carries holds for root: a copy of its own
-/// ramdisk with Magisk patched in and the official Magisk app, in the release's
-/// `root/` directory. A release made before root has none, and the switch is
-/// then not offered. The runtime takes the ramdisk from the release itself and
-/// from no other file (`darwin/device/block/README.md`, "Boot selection"); the
-/// application reads here what it needs to install the app.
+/// The pinned, unmodified Manager is an app resource. The upstream Android
+/// manifest is kept byte-identical for AOT, including its unused legacy metadata.
 public struct RootRelease: Equatable, Sendable {
-    /// Where the runtime finds the patched ramdisk, relative to the release.
-    public static let bootImage = "root/init_boot-magisk.img"
-
-    /// "v31.1".
+    public static let manager = RootRelease(
+        versionName: "v3.3.2", versionCode: 32767, apkPath: "kernelsu/Manager.apk")
     public var versionName: String
-    /// Magisk's own version code, 31100 for v31.1: the daemon accepts a
-    /// manager app whose code is at least its own.
     public var versionCode: Int
-    /// The unmodified official app, relative to the release.
     public var apkPath: String
 
     public init(versionName: String, versionCode: Int, apkPath: String) {
@@ -27,75 +18,26 @@ public struct RootRelease: Equatable, Sendable {
         self.apkPath = apkPath
     }
 
-    /// The `root` object of a release manifest (schema 8), or nil when the
-    /// release carries none or it is not one this reader accepts: a version
-    /// that is no positive integer, a name that is no single short line, or a path that leaves the release's
-    /// `root/` directory.
-    public init?(manifest: Data) {
-        guard let object = try? JSONSerialization.jsonObject(with: manifest) as? [String: Any],
-            let root = object["root"] as? [String: Any],
-            let magisk = root["magisk"] as? [String: Any],
-            let name = magisk["version_name"] as? String, Self.isVersionName(name),
-            let number = magisk["version_code"] as? NSNumber, Self.isVersionCode(number),
-            let apk = root["apk"] as? [String: Any], let apkPath = apk["path"] as? String,
-            Self.isRootPath(apkPath),
-            let image = root["boot_image"] as? [String: Any], let imagePath = image["path"] as? String,
-            imagePath == Self.bootImage
-        else { return nil }
-        self.init(versionName: name, versionCode: number.intValue, apkPath: apkPath)
+    public static func carried(in folder: URL) -> RootRelease? {
+        guard let descriptor = try? FileChunkReader.openRegularFile(manager.apkPath, under: folder) else { return nil }
+        Darwin.close(descriptor)
+        return manager
     }
 
-    /// One line of at most 32 bytes: the name goes into a bug report's line.
-    static func isVersionName(_ name: String) -> Bool {
-        guard !name.isEmpty, name.utf8.count <= 32 else { return false }
-        return !name.unicodeScalars.contains {
-            CharacterSet.controlCharacters.contains($0) || CharacterSet.newlines.contains($0)
-        }
-    }
-
-    /// An integer from 1 to what an Android version code holds (2^31 - 1),
-    /// written as one: 3.5, 31100.0 and a boolean are not.
-    static func isVersionCode(_ number: NSNumber) -> Bool {
-        guard CFGetTypeID(number) != CFBooleanGetTypeID(), !CFNumberIsFloatType(number) else { return false }
-        guard let code = Int(exactly: number) else { return false }
-        return code >= 1 && code <= Int(Int32.max)
-    }
-
-    /// A release-relative path inside `root/`, with no dot segments.
-    static func isRootPath(_ path: String) -> Bool {
-        guard path.hasPrefix("root/"), path.count > "root/".count, path.count <= 128 else { return false }
-        return !path.split(separator: "/", omittingEmptySubsequences: false)
-            .contains { $0.isEmpty || $0 == "." || $0 == ".." }
-    }
-
-    /// The release in `folder`, when its manifest has a `root` object whose
-    /// two files are both there as regular files, each reached without a link
-    /// in its path under `folder`: a partial `root/` is no root.
-    public static func carried(in folder: URL, manifest: Data) -> RootRelease? {
-        guard let release = RootRelease(manifest: manifest) else { return nil }
-        func regular(_ path: String) -> Bool {
-            guard let descriptor = try? FileChunkReader.openRegularFile(path, under: folder) else { return false }
-            Darwin.close(descriptor)
-            return true
-        }
-        guard regular(bootImage), regular(release.apkPath) else { return nil }
-        return release
-    }
-
-    /// Opens the Magisk app file of the release in `folder` for the upload:
+    /// Opens the KernelSU Manager file of the release in `folder` for the upload:
     /// the file `carried` saw, reached without a link, checked as a regular
     /// file on the descriptor it was opened on and read from that descriptor.
     public func openApk(in folder: URL, capacity: Int) throws -> FileChunkReader {
         try FileChunkReader(regularFileAt: apkPath, under: folder, capacity: capacity)
     }
 
-    /// The Magisk app file inside the release `folder`.
+    /// The KernelSU Manager file inside the release `folder`.
     public func apkURL(in folder: URL) -> URL { folder.appendingPathComponent(apkPath) }
 }
 
 /// The guest's root: the person's switch, and what the application keeps so
-/// that a start that cannot boot with Magisk does not trap the person
-/// (`RootFallbackRule`) and the Magisk app is put in once and not forced back
+/// that a start that cannot boot with KernelSU does not trap the person
+/// (`RootFallbackRule`) and the KernelSU Manager is put in once and not forced back
 /// (`RootInstallRule`). It belongs to the guest: erasing the guest returns it
 /// to off.
 public struct RootState: Equatable, Codable, Sendable {
@@ -113,11 +55,7 @@ public struct RootState: Equatable, Codable, Sendable {
     /// The person's switch. Off for a new guest and for one stored before the
     /// switch existed.
     public var on = false
-    /// The start that is being handed to the runtime asks for the Magisk
-    /// ramdisk. Never saved: whether a boot used it is the runtime's own
-    /// record of that boot (`SessionRecord.ramdisk`), which a restart in
-    /// place or a process that ended before the runtime began cannot make
-    /// stale.
+    /// Per-start request only. The actual selection is reported by the runtime.
     public var startRooted = false
     /// The start that is being handed to the runtime is the person's "Start in
     /// safe mode": a start with root that asks the runtime for the one-shot
@@ -126,16 +64,14 @@ public struct RootState: Equatable, Codable, Sendable {
     public var startSafe = false
     /// What Home owes the person, if anything.
     public var attention: Attention?
-    /// The version code the application itself put the Magisk app in at, in
-    /// this period of root being on; nil before. An app it only saw is not
-    /// recorded, since the application cannot tell whose it is. Turning root
-    /// off ends the period.
+    /// The Manager version Andarium installed on this data disk. Merely seeing
+    /// a package is not an installation receipt. Switching kernels preserves it.
     public var appVersionCode: Int?
-    /// The application has put the Magisk app in this guest at some time.
+    /// The application has put the KernelSU Manager in this guest at some time.
     /// Turning root off does not clear it.
     public var appEverHandled = false
 
-    /// The last install of the Magisk app the application ran, and why, for
+    /// The last install of the KernelSU Manager the application ran, and why, for
     /// the bug report.
     public struct AppInstall: Equatable, Codable, Sendable {
         public enum Reason: String, Codable, Sendable {
@@ -152,7 +88,7 @@ public struct RootState: Equatable, Codable, Sendable {
         /// The install ended well; false for one that failed or ran out of time.
         public var installed: Bool
         /// Whether the app was on Android's screen after that install
-        /// (`MagiskAppOpening`); nil when no open was tried, as for an install
+        /// (`KernelSUManagerOpening`); nil when no open was tried, as for an install
         /// that failed or one an older application recorded.
         public var opened: Bool?
 
@@ -165,12 +101,8 @@ public struct RootState: Equatable, Codable, Sendable {
 
     public var appInstall: AppInstall?
 
-    /// The last start with root found the Magisk app absent and
-    /// `RootInstallRule` kept it out: the person removed it, or hid it with
-    /// Magisk's own "Hide the Magisk app", or removed Magisk's environment with
-    /// its Uninstall. Home then offers to put the app back. An install, a
-    /// start that finds the app, a change of the switch and a replaced data
-    /// disk clear it.
+    /// The last KernelSU boot found no Manager despite an installation receipt.
+    /// Home offers Reinstall until a new observation, switch or disk replacement.
     public var appAbsentKept = false
 
     /// The release the person closed the rooted update notice for (Home's
@@ -183,20 +115,19 @@ public struct RootState: Equatable, Codable, Sendable {
     /// Starts are without root while a failed start waits for the person.
     public var paused: Bool { attention == .failedStart }
 
-    /// The switch changed by the person. Off ends the period (and what waited
-    /// for a decision); on, with nothing pending, begins a new one.
+    /// A power-cycle changes the kernel only. Keep the Manager installation receipt.
     public mutating func setOn(_ on: Bool) {
         self.on = on
         attention = nil
         appAbsentKept = false
         if !on {
-            appVersionCode = nil
-            appInstall = nil
+            startRooted = false
+            startSafe = false
         }
     }
 
     /// The data disk was replaced by another (a snapshot restored), which may
-    /// not have the Magisk app the application put in: what it remembers of
+    /// not have the KernelSU Manager the application put in: what it remembers of
     /// the app is forgotten, as in a new guest, and the next start with root
     /// asks the guest again. The switch stays.
     public mutating func dataDiskReplaced() {
@@ -206,7 +137,7 @@ public struct RootState: Equatable, Codable, Sendable {
         appAbsentKept = false
     }
 
-    /// "Reinstall" beside the Magisk app row: what the application remembers of
+    /// "Reinstall" beside the KernelSU Manager row: what the application remembers of
     /// the app is forgotten, so that the next start with root puts it in
     /// (`RootInstallRule`), and the row goes. The switch stays.
     public mutating func forgetApp() {
@@ -215,7 +146,7 @@ public struct RootState: Equatable, Codable, Sendable {
         appAbsentKept = false
     }
 
-    /// What a Magisk app step that began earlier learned of the app, added to
+    /// What a KernelSU Manager step that began earlier learned of the app, added to
     /// the state as it is now. Only the app's own bookkeeping changes: the
     /// switch, the pause and what Home owes are the person's and this
     /// start's to change, and a step that ran while root was turned off
@@ -228,7 +159,7 @@ public struct RootState: Equatable, Codable, Sendable {
     }
 
     /// "Try with root again": the pause ends and the start that follows boots
-    /// Magisk (`AppModel.tryRootAgain` makes it at once).
+    /// KernelSU (`AppModel.tryRootAgain` makes it at once).
     public mutating func tryAgain() {
         on = true
         attention = nil
@@ -251,7 +182,7 @@ public struct RootState: Equatable, Codable, Sendable {
 }
 
 extension Guest {
-    /// Whether a start in `mode` boots the Magisk ramdisk: a normal start, with
+    /// Whether a start in `mode` boots the KernelSU kernel: a normal start, with
     /// the switch on, in a release that carries root, and no failed start
     /// waiting for the person. `withoutRootOnce` is the person's "Start without
     /// root" for this start alone.
@@ -260,12 +191,12 @@ extension Guest {
     }
 }
 
-/// The Magisk app and how the guest is asked about it.
-public enum MagiskApp {
-    public static let package = "com.topjohnwu.magisk"
+/// The KernelSU Manager and how the guest is asked about it.
+public enum KernelSUManager {
+    public static let package = "me.weishu.kernelsu"
 
     /// One line per package whose name contains the filter:
-    /// `package:com.topjohnwu.magisk versionCode:31100`.
+    /// `package:me.weishu.kernelsu versionCode:32767`.
     static let probeCommand = "pm list packages --show-versioncode \(package)"
     /// What the guest says of the app.
     public enum Presence: Equatable, Sendable {
@@ -295,13 +226,5 @@ public enum MagiskApp {
     public static func presence(shell: any GuestShell, limit: Duration) async -> Presence {
         guard let output = try? await shell.run(probeCommand, limit: limit) else { return .unknown }
         return presence(of: output)
-    }
-
-    static let uninstallCommand = "pm uninstall --user 0 \(package)"
-
-    /// Removes the app; whether the guest says it did.
-    public static func uninstall(shell: any GuestShell, limit: Duration) async -> Bool {
-        guard let output = try? await shell.run(uninstallCommand, limit: limit) else { return false }
-        return output.exitCode == 0
     }
 }
