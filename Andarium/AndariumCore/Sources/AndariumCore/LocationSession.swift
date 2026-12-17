@@ -97,11 +97,24 @@ public final class LocationStream {
 /// position the receiver holds. A failure shows in `failure` until a
 /// position is accepted or a reading starts or ends.
 ///
+/// A custom position (`CustomLocation`) replaces iOS altogether while the
+/// session is given one: iOS's access is not needed and not looked at, the
+/// position source is never started, and the session reports the position
+/// itself, precise and dated now, when the reading starts and every
+/// `customPeriod` after (the guest's receiver widens a precise fix older than
+/// 10 seconds). Giving one, changing it and taking it away are changes.
+///
 /// The session runs on the main actor, where Core Location delivers.
 @MainActor
 public final class LocationSession {
     private let updates: any LocationUpdates
     private let sink: any LocationSink
+    private let ticker: any LocationTicker
+    /// The position the person chose, while the guest takes it instead of
+    /// this device's.
+    private var custom: CustomLocation?
+    /// How often a custom position is reported again.
+    public static let customPeriod: Duration = .seconds(1)
 
     private var switchOn = false
     private var authorization = LocationAuthorization.notDetermined
@@ -142,14 +155,22 @@ public final class LocationSession {
     /// coarse, is a precise one and is never handed to the guest.
     public static let reducedAccuracyFloor = 1_000.0
 
-    /// `clocks` are the two clocks a position is judged by; a test gives its
-    /// own.
-    public init(updates: any LocationUpdates, sink: any LocationSink, clocks: LocationClocks = .system) {
+    /// `clocks` are the two clocks a position is judged by, and `ticker`
+    /// what repeats a custom position; a test gives its own.
+    public init(
+        updates: any LocationUpdates, sink: any LocationSink, clocks: LocationClocks = .system,
+        ticker: (any LocationTicker)? = nil
+    ) {
         self.updates = updates
         self.sink = sink
         self.clocks = clocks
+        self.ticker = ticker ?? TaskLocationTicker()
         stream.session = self
     }
+
+    /// Whether the guest takes a custom position now rather than this
+    /// device's.
+    public var isCustom: Bool { custom != nil }
 
     /// Whether positions are being read for the guest now.
     public var isLocating: Bool { locating }
@@ -161,10 +182,17 @@ public final class LocationSession {
     /// What is wanted now: `enabled` is the person's switch as the screens
     /// show it, `authorization` what iOS says, `foreground` that Andarium is
     /// active and not holding the guest still, and `running` that a normal
-    /// run of the guest has begun and not ended. The end of a run forgets the
-    /// receiver's power.
-    public func update(enabled: Bool, authorization: LocationAuthorization, foreground: Bool, running: Bool) {
+    /// run of the guest has begun and not ended. `custom` is the position the
+    /// person chose, when the guest takes it instead of this device's. The end
+    /// of a run forgets the receiver's power.
+    public func update(
+        enabled: Bool, authorization: LocationAuthorization, foreground: Bool, running: Bool,
+        custom: CustomLocation? = nil
+    ) {
         observeClocks()
+        let custom = custom.flatMap { $0.isValid ? $0 : nil }
+        let source = custom != self.custom
+        self.custom = custom
         let changed = authorization != self.authorization
         if changed { deniedUnder = nil }
         // The first answer of a launch is no change when it is Precise:
@@ -181,7 +209,7 @@ public final class LocationSession {
         self.foreground = foreground
         if !running { receiverPowered = false }
         self.running = running
-        if answer || ending { startReading() }
+        if answer || ending || source { startReading() }
         reconcile()
     }
 
@@ -216,7 +244,7 @@ public final class LocationSession {
 
     fileprivate func deliver(_ position: LocationFix, from stream: LocationStream) {
         observeClocks()
-        guard stream === self.stream, locating else { return }
+        guard stream === self.stream, locating, custom == nil else { return }
         var fix = position
         fix.approximate = authorization.isApproximate
         if fix.approximate, (fix.horizontalAccuracy ?? 0) < Self.reducedAccuracyFloor { return }
@@ -245,7 +273,7 @@ public final class LocationSession {
         // The refusal of the current reading is latched before the clocks can
         // replace the reading it belongs to: the event that finds a step of the
         // wall clock must still end the reading.
-        guard stream === self.stream, locating, self.failure != failure else {
+        guard stream === self.stream, locating, custom == nil, self.failure != failure else {
             observeClocks()
             return
         }
@@ -261,8 +289,8 @@ public final class LocationSession {
     }
 
     private var wanted: Bool {
-        switchOn && authorization.allowsLocating && foreground && running && receiverPowered
-            && deniedUnder == nil
+        let allowed = custom != nil || (authorization.allowsLocating && deniedUnder == nil)
+        return switchOn && allowed && foreground && running && receiverPowered
     }
 
     /// Everything that changes starts a new reading, at once: the receiver's
@@ -279,6 +307,7 @@ public final class LocationSession {
         failure = nil
         locating = false
         sink.clear()
+        ticker.stop()
         updates.discard()
     }
 
@@ -312,14 +341,36 @@ public final class LocationSession {
         if want, !locating {
             locating = true
             failure = nil
+            if custom != nil {
+                reportCustom()
+                let serial = stream.serial
+                ticker.start(every: Self.customPeriod) { [weak self] in
+                    guard let self else { return }
+                    // A step of the wall clock begins a new reading, which
+                    // reports for itself and has a ticker of its own.
+                    self.observeClocks()
+                    guard self.stream.serial == serial, self.locating else { return }
+                    self.reportCustom()
+                }
+                return
+            }
             updates.start(stream)
             if let held { sink.report(held) }
         } else if !want, locating {
             locating = false
             failure = nil
+            ticker.stop()
             updates.stop()
             sink.clear()
         }
+    }
+
+    /// The custom position, dated now on the wall clock. The checks a
+    /// position of iOS's passes are for the system's cache and its clock; this
+    /// one is made here, now.
+    private func reportCustom() {
+        guard let custom else { return }
+        sink.report(custom.fix(at: clocks.wall()))
     }
 }
 

@@ -67,7 +67,7 @@ extension AppModel {
     /// the switch as the screens show it and iOS's access.
     var locationNoticeCause: LocationNoticeCause? {
         guard guest != nil else { return nil }
-        return LocationNoticeCause.standing(switchShownOn: locationShownOn, access: locationAuthorization)
+        return LocationNoticeCause.standing(switchShownOn: locationShownOn, access: effectiveLocationAuthorization)
     }
 
     /// A normal session is in front of the person: the notice cannot be seen
@@ -134,7 +134,7 @@ extension AppModel {
     /// first where it was never asked, and the run's one notice is done.
     func turnOnLocationFromNotice() {
         var next = locationNotice
-        next.turnedOn(accessAllows: locationAuthorization.allowsLocating, at: locationNoticeClock())
+        next.turnedOn(accessAllows: effectiveLocationAuthorization.allowsLocating, at: locationNoticeClock())
         let before = locationNotice
         commitLocationNotice(from: before, to: next)
         setLocation(true)
@@ -191,6 +191,7 @@ extension AppModel {
     func locationReportEntry() -> BugReportArchive.Entry? {
         guard guest != nil else { return nil }
         return LocationReport.entry(
-            switchOn: locationShownOn, access: locationAuthorization, requests: locationNotice.requests)
+            switchOn: locationShownOn, access: locationAuthorization,
+            source: locationUsesCustom ? .custom : .device, requests: locationNotice.requests)
     }
 }
