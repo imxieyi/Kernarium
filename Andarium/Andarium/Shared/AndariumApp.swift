@@ -11,6 +11,7 @@ final class AndariumApp: UIResponder, UIApplicationDelegate {
         // environment when the runtime thread creates the guest's screen.
         // Set them here, before any scene or runtime exists.
         MesaShaderCache.configureBeforeFirstUse()
+        StandardStreams.dropWhenFull()
         return true
     }
 
@@ -21,6 +22,20 @@ final class AndariumApp: UIResponder, UIApplicationDelegate {
         let configuration = UISceneConfiguration(name: "Andarium", sessionRole: session.role)
         configuration.delegateClass = AndariumSceneDelegate.self
         return configuration
+    }
+}
+
+enum StandardStreams {
+    /// Under a debugger standard output and error are pipes nobody reads once
+    /// the device locks or the debugger connection stalls, and a `print` on the
+    /// main thread then blocks in `write` until the watchdog ends the process.
+    /// A full pipe answers a non-blocking write with `EAGAIN`, which `fwrite`
+    /// reports as an error: the line is dropped and the buffer stays bounded.
+    static func dropWhenFull() {
+        for descriptor in [STDOUT_FILENO, STDERR_FILENO] {
+            let flags = fcntl(descriptor, F_GETFL)
+            if flags >= 0 { _ = fcntl(descriptor, F_SETFL, flags | O_NONBLOCK) }
+        }
     }
 }
 
