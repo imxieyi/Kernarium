@@ -1391,6 +1391,7 @@ final class AppModel {
     private var operationCancelled = false
     /// Looks after ADB over network while it is on.
     private var adbWatcher: Task<Void, Never>?
+    @ObservationIgnored private var adbKeeper: Task<Void, Never>?
     private var readingUsbDebugging = false
     private var readingStorage = false
     /// How often the watcher looks while ADB over network is on: the address
@@ -2149,6 +2150,34 @@ final class AppModel {
         }
     }
 
+    /// Whether ADB over network turns itself on at every boot of Android.
+    var keepsAdbOverNetwork: Bool { guest?.keepAdbOverNetwork ?? false }
+
+    func setKeepAdbOverNetwork(_ on: Bool) {
+        guard capabilities.adbOverNetwork else { return }
+        guest?.keepAdbOverNetwork = on
+        if on { adbOverNetworkBootFinished() } else { adbKeeper?.cancel() }
+    }
+
+    /// Android is up. With the keep-on switch set, waits for USB debugging to
+    /// be on in the guest, up to a minute, and then turns ADB over network on.
+    func adbOverNetworkBootFinished() {
+        adbKeeper?.cancel()
+        guard keepsAdbOverNetwork, driver != nil, capabilities.adbOverNetwork else { return }
+        adbKeeper = Task { [weak self] in
+            for _ in 0..<30 {
+                guard let self, !Task.isCancelled else { return }
+                if session.adb { return }
+                await refreshUsbDebugging()
+                if adbOverNetworkAvailable {
+                    setAdbOverNetwork(true)
+                    return
+                }
+                try? await Task.sleep(for: .seconds(2))
+            }
+        }
+    }
+
     /// Closes the listener and switches the toggle off.
     func stopAdbOverNetwork() {
         adbWatcher?.cancel()
@@ -2164,6 +2193,7 @@ final class AppModel {
     /// The run is over or starts again: nothing about the guest's settings
     /// holds for the next one.
     private func endAdbOverNetwork() {
+        adbKeeper?.cancel()
         stopAdbOverNetwork()
         session.usbDebugging = nil
         session.storageReady = nil
@@ -2881,6 +2911,7 @@ final class AppModel {
         androidAppsBootFinished(recovery: kind == .recovery)
         // The forwards bound with the network: what each does is read now.
         portForwardingBootFinished()
+        if kind != .recovery { adbOverNetworkBootFinished() }
     }
 
     func powerOff() {
