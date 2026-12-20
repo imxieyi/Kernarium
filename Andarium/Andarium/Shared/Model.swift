@@ -2113,6 +2113,9 @@ final class AppModel {
     func setAdbOverNetwork(_ on: Bool) {
         guard capabilities.adbOverNetwork else { return }
         guard on else {
+            // Switched off by hand, it stays off until the person turns it on.
+            guest?.keepAdbOverNetwork = false
+            adbKeeper?.cancel()
             stopAdbOverNetwork()
             return
         }

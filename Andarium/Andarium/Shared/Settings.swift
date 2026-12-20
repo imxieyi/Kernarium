@@ -388,9 +388,9 @@ struct SessionSettingsSheet: View {
                 }
             }
             .disabled(!session.adb && !model.adbOverNetworkAvailable)
-            Toggle("Keep ADB over network on", isOn: Binding(
-                get: { model.keepsAdbOverNetwork }, set: { model.setKeepAdbOverNetwork($0) }))
             if session.adb {
+                Toggle("Keep on at every start", isOn: Binding(
+                    get: { model.keepsAdbOverNetwork }, set: { model.setKeepAdbOverNetwork($0) }))
                 if let address = session.adbAddress {
                     connectCommand(
                         "adb connect \(address):\(AdbNetworkBridge.defaultPort)",
@@ -412,7 +412,7 @@ struct SessionSettingsSheet: View {
             if let problem = session.adbProblem {
                 Text(problem).foregroundStyle(.red)
             } else if session.adb {
-                Text("Android asks before a new computer or app connects. This turns off when Android stops or USB debugging goes off, and comes back on at the next start if Keep ADB over network on is set.")
+                Text("Android asks before a new computer or app connects. This turns off when Android stops or USB debugging goes off.")
             } else if !model.adbOverNetworkAvailable {
                 Text("Turn on USB debugging in Android\u{2019}s Developer options first.")
             } else {

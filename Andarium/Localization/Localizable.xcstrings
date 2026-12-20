@@ -12614,6 +12614,40 @@
         }
       }
     },
+    "Keep on at every start" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "‏إبقاء التشغيل عند كل بدء"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mantener activado en cada inicio"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "起動のたびにオンのままにする"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "每次启动时保持开启"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "每次啟動時保持開啟"
+          }
+        }
+      }
+    },
     "Kernel" : {
       "comment" : "The Linux kernel the virtual machine runs.",
       "localizations" : {
