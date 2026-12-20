@@ -4172,6 +4172,40 @@
         }
       }
     },
+    "Android asks before a new computer or app connects. This turns off when USB debugging goes off, and turns on again each time Android starts." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "‏يسأل Android قبل اتصال كمبيوتر أو تطبيق جديد. يتوقف هذا عند إيقاف تصحيح USB، ويعمل من جديد في كل مرة يبدأ فيها Android."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Android pregunta antes de que se conecte un ordenador o una app nuevos. Esto se desactiva cuando se desactiva la depuración USB y se vuelve a activar cada vez que se inicia Android."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "新しいコンピュータやアプリが接続する前にAndroidが確認します。USBデバッグがオフになるとオフになり、Androidが起動するたびに再びオンになります。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "新的电脑或应用连接前，Android 会先询问。USB 调试关闭时此功能会关闭，每次 Android 启动时会重新开启。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "新的電腦或 App 連線前，Android 會先詢問。USB 偵錯關閉時此功能會關閉，每次 Android 啟動時會重新開啟。"
+          }
+        }
+      }
+    },
     "Android can’t tell whether the message arrived. Check before you send it again." : {
       "localizations" : {
         "ar" : {

@@ -412,7 +412,11 @@ struct SessionSettingsSheet: View {
             if let problem = session.adbProblem {
                 Text(problem).foregroundStyle(.red)
             } else if session.adb {
-                Text("Android asks before a new computer or app connects. This turns off when Android stops or USB debugging goes off.")
+                if model.keepsAdbOverNetwork {
+                    Text("Android asks before a new computer or app connects. This turns off when USB debugging goes off, and turns on again each time Android starts.")
+                } else {
+                    Text("Android asks before a new computer or app connects. This turns off when Android stops or USB debugging goes off.")
+                }
             } else if !model.adbOverNetworkAvailable {
                 Text("Turn on USB debugging in Android\u{2019}s Developer options first.")
             } else {
