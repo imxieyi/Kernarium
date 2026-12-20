@@ -389,8 +389,6 @@ struct SessionSettingsSheet: View {
             }
             .disabled(!session.adb && !model.adbOverNetworkAvailable)
             if session.adb {
-                Toggle("Keep on at every start", isOn: Binding(
-                    get: { model.keepsAdbOverNetwork }, set: { model.setKeepAdbOverNetwork($0) }))
                 if let address = session.adbAddress {
                     connectCommand(
                         "adb connect \(address):\(AdbNetworkBridge.defaultPort)",
@@ -405,6 +403,8 @@ struct SessionSettingsSheet: View {
                 connectCommand(
                     "adb connect 127.0.0.1:\(AdbNetworkBridge.defaultPort)",
                     heading: "In an app on this device, run:")
+                Toggle("Enable at startup", isOn: Binding(
+                    get: { model.keepsAdbOverNetwork }, set: { model.setKeepAdbOverNetwork($0) }))
             }
         } header: {
             Text("Developer")

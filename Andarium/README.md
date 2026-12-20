@@ -572,7 +572,7 @@ authorized via `android_adb_public_key`.
   reports). Imports write to hidden `.andarium-*.part` files, atomically rename
   and trigger MediaStore indexing, with `PartialFileSweep` cleaning interrupted
   partials on later boots; transfers stop on backgrounding.
-- **ADB over network.** Off on every launch unless Keep on at every start
+- **ADB over network.** Off on every launch unless Enable at startup
   (the guest's `keepAdbOverNetwork`, off by default, shown while ADB over
   network is on) is set, which turns it on again at every boot once guest USB
   debugging is on; switching ADB over network off by hand clears it; requires guest
