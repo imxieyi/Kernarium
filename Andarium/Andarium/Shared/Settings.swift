@@ -63,7 +63,8 @@ struct SessionSettingsSheet: View {
                     background
                 }
                 .task {
-                    guard let target = model.sessionPreset.settingsScroll else { return }
+                    guard let target = model.settingsScrollRequest ?? model.sessionPreset.settingsScroll else { return }
+                    model.settingsScrollRequest = nil
                     try? await Task.sleep(for: .milliseconds(500))
                     proxy.scrollTo(target, anchor: .top)
                 }
@@ -403,9 +404,9 @@ struct SessionSettingsSheet: View {
                 connectCommand(
                     "adb connect 127.0.0.1:\(AdbNetworkBridge.defaultPort)",
                     heading: "In an app on this device, run:")
-                Toggle("Start with Android", isOn: Binding(
-                    get: { model.keepsAdbOverNetwork }, set: { model.setKeepAdbOverNetwork($0) }))
             }
+            Toggle("Start with Android", isOn: Binding(
+                get: { model.keepsAdbOverNetwork }, set: { model.setKeepAdbOverNetwork($0) }))
         } header: {
             Text("Developer")
         } footer: {
@@ -419,6 +420,8 @@ struct SessionSettingsSheet: View {
                 }
             } else if !model.adbOverNetworkAvailable {
                 Text("Turn on USB debugging in Android\u{2019}s Developer options first.")
+            } else if model.keepsAdbOverNetwork {
+                Text("Lets a computer on your network, or an app on this device, connect with adb. It turns on again each time Android starts.")
             } else {
                 Text("Lets a computer on your network, or an app on this device, connect with adb.")
             }

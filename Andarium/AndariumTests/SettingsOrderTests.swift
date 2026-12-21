@@ -184,6 +184,18 @@ struct SettingsOrderTests {
         #expect(!has(off, "In an app on this device, run:"))
     }
 
+    /// Start with Android is drawn, and can be changed, while ADB over network
+    /// is off, whether or not the setting is on.
+    @Test func startWithAndroidIsDrawnWhileAdbOverNetworkIsOff() async throws {
+        for keep in [false, true] {
+            let model = model()
+            model.guest?.keepAdbOverNetwork = keep
+            model.session.adb = false
+            let labels = try await settled(of: model).map(\.label)
+            #expect(labels.contains { $0.contains("Start with Android") }, "keep \(keep): \(labels)")
+        }
+    }
+
     /// Each command row has its own copy button: pressing one shows Copied on
     /// that row alone, and the other still offers Copy command. The buttons
     /// are told apart by the command each carries as its value.

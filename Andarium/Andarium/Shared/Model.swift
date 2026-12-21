@@ -1397,6 +1397,12 @@ final class AppModel {
     /// How often the watcher looks while ADB over network is on: the address
     /// every time, the USB debugging setting every fifth. A test shortens it.
     var adbWatchInterval = Duration.seconds(2)
+    /// The wait for USB debugging before ADB over network turns on at a boot:
+    /// the pause between readings and how many readings it makes.
+    @ObservationIgnored var adbKeepStep = Duration.seconds(2)
+    @ObservationIgnored var adbKeepAttempts = 30
+    /// Settings, opened by an alert, scrolls to this section when it appears.
+    var settingsScrollRequest: String?
     /// Whether VoiceOver is running; a test answers for it.
     @ObservationIgnored var voiceOverRunning: @MainActor () -> Bool = { UIAccessibility.isVoiceOverRunning }
     /// Whether Switch Control is running; a test answers for it.
@@ -2156,6 +2162,12 @@ final class AppModel {
     /// Whether ADB over network turns itself on at every boot of Android.
     var keepsAdbOverNetwork: Bool { guest?.keepAdbOverNetwork ?? false }
 
+    /// Opens Settings at the ADB over network section.
+    func openAdbSettings() {
+        settingsScrollRequest = "developer"
+        sessionSettingsOpen = true
+    }
+
     func setKeepAdbOverNetwork(_ on: Bool) {
         guard capabilities.adbOverNetwork else { return }
         guest?.keepAdbOverNetwork = on
@@ -2168,15 +2180,20 @@ final class AppModel {
         adbKeeper?.cancel()
         guard keepsAdbOverNetwork, driver != nil, capabilities.adbOverNetwork else { return }
         adbKeeper = Task { [weak self] in
-            for _ in 0..<30 {
+            for _ in 0..<(self?.adbKeepAttempts ?? 0) {
                 guard let self, !Task.isCancelled else { return }
                 if session.adb { return }
                 await refreshUsbDebugging()
+                // Switched off, or the run ended, while the setting was read.
+                guard !Task.isCancelled, keepsAdbOverNetwork, case .running(.normal) = phase, spacePause == nil
+                else { return }
                 if adbOverNetworkAvailable {
                     setAdbOverNetwork(true)
+                    if session.adb { alert = AppAlert(
+                        title: AdbStartupWords.title, message: AdbStartupWords.message, opensAdbSettings: true) }
                     return
                 }
-                try? await Task.sleep(for: .seconds(2))
+                try? await Task.sleep(for: adbKeepStep)
             }
         }
     }
@@ -2224,7 +2241,12 @@ final class AppModel {
         let value = await driver.usbDebugging()
         guard session === current, case .running(.normal) = phase, let value else { return }
         if current.usbDebugging != value { current.usbDebugging = value }
-        if !value, current.adb { stopAdbOverNetwork() }
+        if !value {
+            // ADB over network needs USB debugging: with it off, the switch that
+            // turns it on at a boot goes off too, until the person sets it.
+            guest?.keepAdbOverNetwork = false
+            if current.adb { stopAdbOverNetwork() }
+        }
     }
 
     /// Reads whether Android has its internal storage up, until it has: once

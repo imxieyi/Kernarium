@@ -199,6 +199,8 @@ public struct Guest: Equatable, Codable, Sendable {
         // The data held the screen reader the person installed: the choices
         // about it go with it.
         guest.screenReader = ScreenReaderChoices()
+        // USB debugging is off again in a new Android.
+        guest.keepAdbOverNetwork = false
         return guest
     }
 
