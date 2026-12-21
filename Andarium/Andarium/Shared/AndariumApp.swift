@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 
 import AndariumCore
+import GuestHostCore
 import SwiftUI
 import UIKit
 
@@ -11,8 +12,22 @@ final class AndariumApp: UIResponder, UIApplicationDelegate {
         // environment when the runtime thread creates the guest's screen.
         // Set them here, before any scene or runtime exists.
         MesaShaderCache.configureBeforeFirstUse()
-        StandardStreams.dropWhenFull()
+        Self.discardPipedOutputAtLaunch()
         return true
+    }
+
+    /// Stops a `print` from blocking the main thread when the pipe a debugger
+    /// gave standard output and error is no longer read: while the launch is
+    /// one that StikDebug started, their output is discarded. A launch that
+    /// reads it keeps it (`StandardStreams.discardsPipedOutput`), and so do the
+    /// Simulator preview and AltStore builds, which have no debugger launch.
+    static func discardPipedOutputAtLaunch(environment: [String: String] = ProcessInfo.processInfo.environment) {
+        #if !ANDARIUM_PREVIEW && !NO_JIT
+        guard StandardStreams.discardsPipedOutput(
+            environment: environment, isHosted: HostedRun.current, isiOSAppOnMac: ProcessInfo.processInfo.isiOSAppOnMac)
+        else { return }
+        for descriptor in [STDOUT_FILENO, STDERR_FILENO] { StandardStreams.discardIfPipe(descriptor) }
+        #endif
     }
 
     func application(
@@ -22,20 +37,6 @@ final class AndariumApp: UIResponder, UIApplicationDelegate {
         let configuration = UISceneConfiguration(name: "Andarium", sessionRole: session.role)
         configuration.delegateClass = AndariumSceneDelegate.self
         return configuration
-    }
-}
-
-enum StandardStreams {
-    /// Under a debugger standard output and error are pipes nobody reads once
-    /// the device locks or the debugger connection stalls, and a `print` on the
-    /// main thread then blocks in `write` until the watchdog ends the process.
-    /// A full pipe answers a non-blocking write with `EAGAIN`, which `fwrite`
-    /// reports as an error: the line is dropped and the buffer stays bounded.
-    static func dropWhenFull() {
-        for descriptor in [STDOUT_FILENO, STDERR_FILENO] {
-            let flags = fcntl(descriptor, F_GETFL)
-            if flags >= 0 { _ = fcntl(descriptor, F_SETFL, flags | O_NONBLOCK) }
-        }
     }
 }
 
