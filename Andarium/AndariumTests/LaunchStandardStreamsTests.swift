@@ -5,10 +5,10 @@ import Testing
 
 /// The launch hook in the test host, which reads its output and so keeps it.
 struct LaunchStandardStreamsTests {
-    private func identity(_ descriptor: Int32) -> [UInt64] {
+    private func identity(_ descriptor: Int32) -> [Int64] {
         var status = stat()
         fstat(descriptor, &status)
-        return [UInt64(status.st_dev), UInt64(status.st_ino), UInt64(status.st_mode)]
+        return [Int64(status.st_dev), Int64(bitPattern: status.st_ino), Int64(status.st_mode)]
     }
 
     @Test func theLaunchHookLeavesStandardOutputAndErrorAlone() {
