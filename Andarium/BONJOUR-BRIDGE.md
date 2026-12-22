@@ -9,6 +9,12 @@ which those checks succeed. Stop each request on Android cancellation,
 permission loss, or listener death. Neither the relay nor this host code
 changes those checks.
 
+The debug host connects to the guest on vsock port 5565 only when launched
+with `--enable-lan-discovery-bridge`, its signed bundle declares service
+types, and a normal Android boot is complete and in the foreground. The
+ordinary shipped configuration does not opt in or declare test types. There
+is no host TCP listener. A failed connect is harmless on an unmodified guest.
+
 A connection has a single policy owner: the caller opens it only after
 explicit iOS opt-in and closes it when that opt-in is withdrawn, the guest
 shuts down, the app suspends browsing, or the connection is lost. After

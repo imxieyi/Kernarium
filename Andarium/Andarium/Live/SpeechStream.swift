@@ -31,6 +31,8 @@ final class SpeechStream {
 
     private static let maximumPendingWrite = 64 * 1024
     private let opener: any GuestStreamOpener
+    private let headerSize: Int
+    private let frameSize: (Data) -> Int?
     private let event: (Event) -> Void
     private var reader: DispatchSourceRead?
     private var descriptor: Int32 = -1
@@ -48,8 +50,14 @@ final class SpeechStream {
     private var frameTimer: DispatchSourceTimer?
     private var writeTimer: DispatchSourceTimer?
 
-    init(opener: any GuestStreamOpener, event: @escaping (Event) -> Void) {
+    init(
+        opener: any GuestStreamOpener, headerSize: Int = SpeechProtocol.headerSize,
+        frameSize: @escaping (Data) -> Int? = { try? SpeechProtocol.frameSize($0) },
+        event: @escaping (Event) -> Void
+    ) {
         self.opener = opener
+        self.headerSize = headerSize
+        self.frameSize = frameSize
         self.event = event
     }
 
@@ -164,7 +172,7 @@ final class SpeechStream {
     private func read() {
         guard descriptor >= 0, !readerIsSuspended else { return }
         if let frameDue, now >= frameDue { lost(); return }
-        let remaining = (expected ?? SpeechProtocol.headerSize) - incoming.count
+        let remaining = (expected ?? headerSize) - incoming.count
         var bytes = [UInt8](repeating: 0, count: min(remaining, 4096))
         let count = bytes.withUnsafeMutableBytes {
             Darwin.recv(descriptor, $0.baseAddress, $0.count, MSG_DONTWAIT)
@@ -173,8 +181,8 @@ final class SpeechStream {
         guard count > 0 else { lost(); return }
         if incoming.isEmpty { startFrameDeadline() }
         incoming.append(contentsOf: bytes.prefix(count))
-        if expected == nil, incoming.count == SpeechProtocol.headerSize {
-            guard let size = try? SpeechProtocol.frameSize(incoming) else { lost(); return }
+        if expected == nil, incoming.count == headerSize {
+            guard let size = frameSize(incoming), size >= headerSize else { lost(); return }
             expected = size
         }
         if incoming.count == expected {

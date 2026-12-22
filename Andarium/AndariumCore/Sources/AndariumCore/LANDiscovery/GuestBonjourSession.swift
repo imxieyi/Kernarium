@@ -39,6 +39,14 @@ public final class GuestBonjourSession {
         }, send: send)
     }
 
+    public nonisolated static let guestPort: UInt32 = 5565
+    public static let headerSize = 12
+
+    /// A complete frame size, validating the untrusted header before I/O buffers its body.
+    public static func requestFrameSize(_ header: Data) -> Int? {
+        GuestBonjourWire.requestFrameSize(Array(header))
+    }
+
     isolated deinit { close() }
 
     /// The caller must pass the current user opt-in state on the first frame and
@@ -109,6 +117,15 @@ enum GuestBonjourWire {
     private static let headerSize = 12
     private static let maximumResponsePayload = 4_096
 
+    static func requestFrameSize(_ header: [UInt8]) -> Int? {
+        guard header.count == headerSize, header.prefix(prefix.count).elementsEqual(prefix),
+              header[8..<12].contains(where: { $0 != 0 }) else { return nil }
+        let length = Int(header[6]) << 8 | Int(header[7])
+        guard (header[5] == 1 && (1...24).contains(length)) || (header[5] == 2 && length == 0)
+        else { return nil }
+        return headerSize + length
+    }
+
     enum Request: Equatable {
         case start(UInt32, String)
         case stop(UInt32)
@@ -126,11 +143,8 @@ enum GuestBonjourWire {
             for byte in data {
                 frame.append(byte)
                 if frame.count == headerSize {
-                    let length = Int(frame[6]) << 8 | Int(frame[7])
-                    guard frame.prefix(prefix.count).elementsEqual(prefix),
-                          (frame[5] == 1 && (1...24).contains(length)) || (frame[5] == 2 && length == 0)
-                    else { throw Malformed.request }
-                    expected = headerSize + length
+                    guard let size = requestFrameSize(frame) else { throw Malformed.request }
+                    expected = size
                 }
                 guard frame.count == expected else { continue }
                 let id = frame[8..<12].reduce(UInt32(0)) { ($0 << 8) | UInt32($1) }

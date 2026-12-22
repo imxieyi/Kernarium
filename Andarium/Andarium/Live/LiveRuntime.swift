@@ -205,6 +205,9 @@ final class LiveRuntime: RuntimeDriver {
     /// Whether the Android release this copy carries offers the clipboard (`ReleaseBootOptions.clipboard`), set at launch.
     var clipboardOffered = false
     var speechOffered = false
+    #if DEBUG
+    private let bonjourGuestLink = BonjourGuestLink()
+    #endif
     private(set) var speech: SpeechBridge?
     var makeSpeech: @MainActor () -> SpeechBridge = { SpeechBridge(work: SpeechBridge.processResources) }
     private var speechCheck: SpeechCheckRunner?
@@ -485,6 +488,9 @@ final class LiveRuntime: RuntimeDriver {
         pause.onGuestCanBeAskedChanged = { [weak self] canBeAsked in
             self?.clipboard?.setGuestPaused(!canBeAsked)
             self?.speech?.setAskable(canBeAsked)
+            #if DEBUG
+            self?.updateBonjourGuestLink()
+            #endif
         }
         media.effects = mediaEffects
         // A listener that was lost while the guest slept is opened again once
@@ -1748,6 +1754,9 @@ final class LiveRuntime: RuntimeDriver {
             reachedBootCompleted = true
             androidIsGoingDown = false
             clipboard?.guestDidBoot()
+            #if DEBUG
+            updateBonjourGuestLink()
+            #endif
             writeSpeechDefaultIfEligible()
             // First, so that the command is on its way before a player makes a track.
             audioHardening?.guestBooted(shell: audioHardeningShell())
@@ -1798,6 +1807,9 @@ final class LiveRuntime: RuntimeDriver {
         let previousBootCompleted = reachedBootCompleted
         reachedBootCompleted = false
         androidIsGoingDown = false
+        #if DEBUG
+        bonjourGuestLink.update(allowed: false)
+        #endif
         // The boot that follows is told what Android held (`tellNextBoot`), so the guest keeps its area across it.
         edges.begin(told: toldToNextBoot)
         model.edgesBootToldAtStart = edges.link.outcome == .boot
@@ -1852,6 +1864,9 @@ final class LiveRuntime: RuntimeDriver {
         runActive = false
         inputRunReady = false
         endClipboard()
+        #if DEBUG
+        bonjourGuestLink.update(allowed: false)
+        #endif
         speech?.end()
         speech = nil
         cancelSpeechDefaultWrite()
@@ -2155,6 +2170,15 @@ final class LiveRuntime: RuntimeDriver {
             enabled: model.locationShownOn, authorization: model.locationAuthorization,
             foreground: active && !holdsGuestStill, running: normalRun)
     }
+
+    #if DEBUG
+    private func updateBonjourGuestLink() {
+        let optIn = ProcessInfo.processInfo.arguments.contains("--enable-lan-discovery-bridge")
+        let advertisedTypes = Bundle.main.object(forInfoDictionaryKey: "NSBonjourServices") as? [String] ?? []
+        bonjourGuestLink.update(allowed: optIn && !advertisedTypes.isEmpty && normalRun
+                                && reachedBootCompleted && active && pause.guestCanBeAsked)
+    }
+    #endif
 
     // MARK: Speech
 
@@ -2617,6 +2641,9 @@ final class LiveRuntime: RuntimeDriver {
                 $0.clipboard?.willResignActive()
                 print(ConsoleReport.application(active: false))
                 $0.active = false
+                #if DEBUG
+                $0.updateBonjourGuestLink()
+                #endif
                 $0.speechCheck?.cancel()
                 $0.model?.applicationActive = false
                 $0.stylus?.release()
@@ -2677,6 +2704,9 @@ final class LiveRuntime: RuntimeDriver {
         edges.foreground()
         // A Picture in Picture window that is still up has done its work.
         pause.didBecomeActive()
+        #if DEBUG
+        updateBonjourGuestLink()
+        #endif
         // Whether the guest is awake is the pause's to say, after its edges.
         updateKeyboardMouse()
         clipboard?.didBecomeActive()
