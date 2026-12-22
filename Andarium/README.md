@@ -454,8 +454,14 @@ show the end screen and require reopening the app.
   [GNSS device](../darwin/device/gnss/README.md) only while foregrounded and
   guest-powered, using a fresh `CLLocationManager` per reading
   (`HostLocation`, `LocationSession`) and showing an in-session prompt once per
-  run if the guest requests location while off. `andarium/location.txt` never
-  records coordinates, accuracies, timestamps or app names.
+  run if the guest requests location while off. A per-guest Location source
+  (`Guest.locationSource`, `customLocation`) can replace this device's position
+  with typed coordinates: iOS is then neither read nor asked, and
+  `LocationSession` reports the position as a precise, stationary fix dated now,
+  every second, as the GNSS device widens a precise fix older than 10 s. A
+  guest stored before, or with a stored position out of range, takes this
+  device's. `andarium/location.txt` names the source and never records
+  coordinates, accuracies, timestamps or app names.
 - **Camera.** Per-guest switch (off by default, read at boot for
   `android_camera_mode`, live vs blocked). Composes camera layout without
   permission, deducts live camera memory from the VRAM pool

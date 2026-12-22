@@ -2145,15 +2145,17 @@ final class LiveRuntime: RuntimeDriver {
     // MARK: Location
 
     /// Sets the location session to what is wanted now: the switch as the
-    /// screens show it, what iOS allows, whether Andarium is in front and not
-    /// holding the guest still, and whether a normal run goes on. The guest's
+    /// screens show it, what iOS allows, the custom position the guest takes
+    /// instead of this device's, whether Andarium is in front and not holding
+    /// the guest still, and whether a normal run goes on. The guest's
     /// own receiver decides the rest, and the session ends it all the moment
     /// a run does.
     private func updateLocation() {
         guard let model else { return }
         location.update(
             enabled: model.locationShownOn, authorization: model.locationAuthorization,
-            foreground: active && !holdsGuestStill, running: normalRun)
+            foreground: active && !holdsGuestStill, running: normalRun,
+            custom: model.guest?.activeCustomLocation)
     }
 
     // MARK: Speech

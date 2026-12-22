@@ -3226,7 +3226,36 @@ final class AppModel {
     /// Location Services off, shows it off, and the guest gets no position.
     var locationShownOn: Bool {
         guard guest?.location == true else { return false }
+        if locationUsesCustom { return true }
         return locationAuthorization.allowsLocating || locationAuthorization == .notDetermined
+    }
+
+    /// The guest takes the position the person typed rather than this
+    /// device's: iOS is neither read nor asked.
+    var locationUsesCustom: Bool { guest?.activeCustomLocation != nil }
+
+    /// iOS's access as the Location switch, its notice and its row weigh it:
+    /// a custom position needs none, so it counts as allowed.
+    var effectiveLocationAuthorization: LocationAuthorization {
+        locationUsesCustom ? .precise : locationAuthorization
+    }
+
+    /// The Location source: this device's position, or `custom` (kept only
+    /// when valid). Choosing this device while the switch is on asks iOS as
+    /// the switch does, the first time; a refusal turns the switch off with an
+    /// alert. It applies at once, in a run too.
+    func setLocationSource(_ source: LocationSource, custom: CustomLocation?) {
+        guard guest != nil else { return }
+        defer { refreshLocationNotice() }
+        if let custom, custom.isValid { guest?.customLocation = custom }
+        let usesCustom = source == .custom && guest?.customLocation?.isValid == true
+        guest?.locationSource = usesCustom ? .custom : .device
+        persistNow()
+        if !usesCustom, guest?.location == true {
+            locationAwaitsSettings = false
+            setLocation(true)
+        }
+        location?.refresh()
     }
 
     /// The Location switch. Turning it on asks iOS for access at once, the
@@ -3242,6 +3271,13 @@ final class AppModel {
             guest?.location = false
             persistNow()
             location?.setOn(false)
+            return
+        }
+        if locationUsesCustom {
+            // Nothing of iOS's is read: there is nothing to ask.
+            guest?.location = true
+            persistNow()
+            location?.refresh()
             return
         }
         switch locationAuthorization {
@@ -3268,7 +3304,9 @@ final class AppModel {
     /// on the switch they tapped.
     func locationAccessChanged(_ state: LocationAuthorization) {
         locationAuthorization = state
-        switch state {
+        // A custom position does not depend on iOS's access: the switch keeps
+        // the person's choice whatever iOS says.
+        switch locationUsesCustom ? nil : state {
         case .servicesOff, .restricted, .denied:
             if guest?.location == true {
                 guest?.location = false
@@ -3284,6 +3322,8 @@ final class AppModel {
                 guest?.location = false
                 persistNow()
             }
+        case nil:
+            break
         }
         if state != .notDetermined {
             locationAwaitsSettings = false

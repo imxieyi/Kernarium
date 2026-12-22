@@ -676,11 +676,14 @@ struct HapticsRow: View {
     }
 }
 
+/// The Location switch, and under it where the position comes from
+/// (`LocationSourceRow`). With custom coordinates iOS's access does not
+/// matter, so the row neither dims nor explains it.
 struct LocationRow: View {
     @Environment(AppModel.self) private var model
 
     var body: some View {
-        let access = model.locationAuthorization
+        let access = model.effectiveLocationAuthorization
         let shownOn = model.locationShownOn
         let approximate = access.isApproximate && shownOn
         OptionRow(
@@ -697,6 +700,8 @@ struct LocationRow: View {
             .accessibilityIdentifier("home-location-switch")
         }
         .accessibilityHint(LocationWords.hint(for: access, shownOn: shownOn))
+        RowDivider()
+        LocationSourceRow()
     }
 }
 
