@@ -17,6 +17,13 @@ using Clock = std::chrono::steady_clock;
 inline constexpr auto kDeadline = std::chrono::seconds(2);
 inline constexpr unsigned kMaxFrame = 44 + 4 + 393216;
 
+inline constexpr std::string_view kNsdMagic = "KNSD";
+inline constexpr unsigned kNsdPort = 5565;
+inline constexpr unsigned kNsdHeader = 12;
+inline constexpr unsigned kNsdMaximum = kNsdHeader + 4096;
+
+enum class FrameDirection { toGuest, toHost };
+
 struct Profile {
     unsigned port;
     std::string_view magic;
@@ -27,7 +34,8 @@ struct Profile {
 
 class Frame {
 public:
-    explicit Frame(const Profile& profile) : profile_(profile), bytes_(profile.maximum) {}
+    explicit Frame(const Profile& profile, FrameDirection direction = FrameDirection::toHost)
+        : profile_(profile), direction_(direction), bytes_(profile.maximum) {}
 
     bool ready() const { return received_ == size_; }
     Clock::time_point deadline() const { return deadline_; }
@@ -51,16 +59,22 @@ public:
         }
         received_ += static_cast<size_t>(count);
         if (received_ == profile_.header) {
-            uint32_t length = 0;
-            for (unsigned index = 0; index < 4; ++index) {
-                length |= static_cast<uint32_t>(bytes_[index]) << (8 * index);
+            if (profile_.magic == kNsdMagic) {
+                if (!readNsdHeader()) {
+                    return false;
+                }
+            } else {
+                uint32_t length = 0;
+                for (unsigned index = 0; index < 4; ++index) {
+                    length |= static_cast<uint32_t>(bytes_[index]) << (8 * index);
+                }
+                if (length < profile_.header - 4 || length > profile_.maximum - 4
+                        || !std::equal(profile_.magic.begin(), profile_.magic.end(), bytes_.begin() + 4)
+                        || bytes_[4 + profile_.magic.size()] != profile_.version) {
+                    return false;
+                }
+                size_ = length + 4;
             }
-            if (length < profile_.header - 4 || length > profile_.maximum - 4
-                    || !std::equal(profile_.magic.begin(), profile_.magic.end(), bytes_.begin() + 4)
-                    || bytes_[4 + profile_.magic.size()] != profile_.version) {
-                return false;
-            }
-            size_ = length + 4;
         }
         if (ready()) {
             deadline_ = Clock::now() + kDeadline;
@@ -83,7 +97,31 @@ public:
     }
 
 private:
+    bool readNsdHeader() {
+        if (profile_.header != kNsdHeader || profile_.maximum != kNsdMaximum
+                || !std::equal(kNsdMagic.begin(), kNsdMagic.end(), bytes_.begin())
+                || bytes_[4] != profile_.version
+                || std::all_of(bytes_.begin() + 8, bytes_.begin() + 12, [](auto byte) { return byte == 0; })) {
+            return false;
+        }
+        const unsigned length = static_cast<unsigned>(bytes_[6]) << 8 | bytes_[7];
+        const unsigned opcode = bytes_[5];
+        bool allowed;
+        if (direction_ == FrameDirection::toHost) {
+            allowed = (opcode == 1 && length >= 1 && length <= 24) || (opcode == 2 && length == 0);
+        } else {
+            allowed = (opcode == 3 && length >= 1 && length <= kNsdMaximum - kNsdHeader)
+                    || (opcode == 4 && length >= 2 && length <= 64)
+                    || (opcode == 5 && length == 0);
+        }
+        if (allowed) {
+            size_ = kNsdHeader + length;
+        }
+        return allowed;
+    }
+
     const Profile& profile_;
+    const FrameDirection direction_;
     std::vector<unsigned char> bytes_;
     size_t received_ = 0;
     size_t written_ = 0;

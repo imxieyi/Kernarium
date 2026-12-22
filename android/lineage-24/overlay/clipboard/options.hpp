@@ -83,6 +83,12 @@ inline std::optional<Arguments> parseArguments(int argc, const char* const* argv
     if ((options.peerApp && options.peerType.empty()) || (options.peerUserZero && !options.peerApp)) {
         return std::nullopt;
     }
+    if (magic == kNsdMagic && (port != kNsdPort || header != kNsdHeader || maximum != kNsdMaximum
+            || version != 1 || std::string_view(args.socketName) != "kernarium_nsd"
+            || options.peerApp || !options.peerType.empty() || !options.holdHost)) {
+        // Only the system_server UID and SELinux context can submit NSD frames.
+        return std::nullopt;
+    }
     return args;
 }
 

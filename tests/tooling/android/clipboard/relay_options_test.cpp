@@ -192,5 +192,16 @@ int main() {
     checkArguments();
     checkPeers();
     checkHostArrivals();
+    const std::array nsd{"relay", "5565", "kernarium_nsd", "KNSD", "1", "12", "4108", "--hold-host"};
+    const auto nsdProfile = parseArguments(nsd.size(), nsd.data());
+    require(nsdProfile && nsdProfile->profile.maximum == kNsdMaximum
+                    && acceptsPeer(nsdProfile->options, 1000, "u:r:system_server:s0")
+                    && !acceptsPeer(nsdProfile->options, 1000, "u:r:system_app:s0"),
+            "NSD accepts only the system-server profile");
+    require(!parseArguments(nsd.size() - 1, nsd.data()), "NSD must hold its host stream");
+    auto unsafeNsd = nsd;
+    unsafeNsd[7] = "--peer-type=system_app";
+    require(!parseArguments(unsafeNsd.size(), unsafeNsd.data()), "NSD does not allow an alternate peer");
+
     std::puts("PASS clipboard relay options, peer checks, and host arrivals");
 }

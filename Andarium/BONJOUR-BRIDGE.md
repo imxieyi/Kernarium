@@ -15,6 +15,14 @@ types, and a normal Android boot is complete and in the foreground. The
 ordinary shipped configuration does not opt in or declare test types. There
 is no host TCP listener. A failed connect is harmless on an unmodified guest.
 
+The Android relay's opt-in wire profile accepts this fixed port and frame
+format only from the `system_server` UID and SELinux context. The relay can
+hold the host socket before that private Android client becomes active. Its
+KNSD codec is exercised with local stream sockets; it has no init service
+registration or NSD client in this source yet. A matching guest image must add
+a labelled private socket and route requests after Android permission checks
+before any on-device discovery can be tested.
+
 A connection has a single policy owner: the caller opens it only after
 explicit iOS opt-in and closes it when that opt-in is withdrawn, the guest
 shuts down, the app suspends browsing, or the connection is lost. After

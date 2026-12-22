@@ -23,6 +23,7 @@ namespace {
 using android::base::unique_fd;
 using kernarium::relay::Clock;
 using kernarium::relay::Frame;
+using kernarium::relay::FrameDirection;
 using kernarium::relay::HostArrival;
 using kernarium::relay::Options;
 using kernarium::relay::Profile;
@@ -77,8 +78,8 @@ bool failed(short events) {
 void run(const Profile& profile, const Options& options, int unixListener, int hostListener) {
     unique_fd monitor;
     unique_fd host;
-    Frame toMonitor(profile);
-    Frame toHost(profile);
+    Frame toMonitor(profile, FrameDirection::toGuest);
+    Frame toHost(profile, FrameDirection::toHost);
     auto replacementDeadline = Clock::time_point::max();
     const auto reset = [&] {
         monitor.reset();
