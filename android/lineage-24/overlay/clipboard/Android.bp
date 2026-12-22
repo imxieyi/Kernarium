@@ -17,3 +17,13 @@ cc_binary {
     shared_libs: ["libbase", "libcutils", "libselinux"],
     cflags: ["-Wall", "-Wextra", "-Werror"],
 }
+
+cc_binary {
+    name: "kernarium_nsd_relay",
+    init_rc: ["kernarium_nsd.rc"],
+    system_ext_specific: true,
+    cpp_std: "c++20",
+    srcs: ["main.cpp"],
+    shared_libs: ["libbase", "libcutils", "libselinux"],
+    cflags: ["-Wall", "-Wextra", "-Werror"],
+}

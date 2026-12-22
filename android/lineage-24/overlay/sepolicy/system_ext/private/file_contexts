@@ -22,3 +22,6 @@
 
 /(system_ext|system/system_ext)/bin/kernarium_speech_relay  u:object_r:kernarium_speech_relay_exec:s0
 /dev/socket/kernarium_speech  u:object_r:kernarium_speech_socket:s0
+
+/(system_ext|system/system_ext)/bin/kernarium_nsd_relay  u:object_r:kernarium_nsd_relay_exec:s0
+/dev/socket/kernarium_nsd  u:object_r:kernarium_nsd_socket:s0

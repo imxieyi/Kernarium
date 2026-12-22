@@ -57,7 +57,7 @@ void everyBitIsOneBitOfItsOwn()
     require((knownBits() & KERNARIUM_RUNTIME_ANDROID_HOST_BLUETOOTH) != 0U);
     require(KERNARIUM_RUNTIME_ANDROID_HOST_CLIPBOARD == 32U);
     require((knownBits() & KERNARIUM_RUNTIME_ANDROID_HOST_CLIPBOARD) != 0U);
-    require(knownBits() == 63U);
+    require(knownBits() == 127U);
 }
 
 void aCollisionBetweenTwoRowsIsDetected()
@@ -267,6 +267,20 @@ void theClipboardBitBecomesTheArgumentTheImageStartsItsMonitorOn()
             prefixes.end());
 }
 
+void nsdRequiresItsOwnExplicitBootBit()
+{
+    require(KERNARIUM_RUNTIME_ANDROID_HOST_NSD == 64U);
+    require(kernelArguments(KERNARIUM_RUNTIME_ANDROID_HOST_NSD) ==
+            std::vector<std::string> {"androidboot.kernarium.nsd=1"});
+    const auto disabled = kernelArguments(knownBits() & ~KERNARIUM_RUNTIME_ANDROID_HOST_NSD);
+    require(std::none_of(disabled.begin(), disabled.end(), [](const auto& argument) {
+        return argument.starts_with("androidboot.kernarium.nsd=");
+    }));
+    const auto prefixes = launcherPrefixes();
+    require(std::find(prefixes.begin(), prefixes.end(),
+                      std::string_view {"androidboot.kernarium.nsd="}) != prefixes.end());
+}
+
 void everyKnownBitMakesOneArgumentInTableOrder()
 {
     const auto arguments = kernelArguments(knownBits());
@@ -351,6 +365,7 @@ int main()
          theBluetoothBitBecomesTheArgumentTheImageGatesItsStackOn},
         {"the-clipboard-bit-becomes-the-argument-the-image-starts-its-monitor-on",
          theClipboardBitBecomesTheArgumentTheImageStartsItsMonitorOn},
+        {"nsd-requires-its-own-explicit-boot-bit", nsdRequiresItsOwnExplicitBootBit},
         {"every-known-bit-makes-one-argument-in-table-order",
          everyKnownBitMakesOneArgumentInTableOrder},
         {"bits-the-runtime-has-no-row-for-are-reported-and-make-nothing",

@@ -1,7 +1,8 @@
 # Private guest Bonjour wire
 
-This is the host half of a discovery bridge. It does not enable discovery in
-the shipped Android guest or replace its DNS/multicast routing. The transport
+This is a debug-only discover/resolve/watch bridge with an opt-in Android
+guest implementation. It does not enable discovery in the shipped app
+configuration or replace the guest's DNS/multicast routing. The transport
 must be the host-initiated stream to a privileged guest relay; never expose it
 as a TCP listener. An app's NSD call first goes through Android's own
 permission/Network checks. Relay only standard local service-type requests for
@@ -15,13 +16,49 @@ types, and a normal Android boot is complete and in the foreground. The
 ordinary shipped configuration does not opt in or declare test types. There
 is no host TCP listener. A failed connect is harmless on an unmodified guest.
 
-The Android relay's opt-in wire profile accepts this fixed port and frame
-format only from the `system_server` UID and SELinux context. The relay can
-hold the host socket before that private Android client becomes active. Its
-KNSD codec is exercised with local stream sockets; it has no init service
-registration or NSD client in this source yet. A matching guest image must add
-a labelled private socket and route requests after Android permission checks
-before any on-device discovery can be tested.
+The same debug opt-in and service declaration select
+`androidboot.kernarium.nsd=1` for normal boots. Without it Android init
+does not start the separately labelled NSD relay. The relay accepts only
+host-CID vsock and the local UID/SELinux identity of `system_server`.
+It can hold a connected host before the first eligible Android request.
+It does not grant Android apps access to the private socket, vsock,
+multicast, or new framework APIs.
+
+The pinned Connectivity patch hooks ordinary Java NSD discovery, resolve,
+and service-info callbacks after Android's permission and request checks.
+It preserves Android's native discovery path, service/TXT filters, and
+requested network. Only a request using the calling UID's active
+non-VPN, unrestricted Wi-Fi or Ethernet network can add host results.
+Subtypes, permission-picker flows, prior-approval-only requests, legacy
+clients and nonmatching network/interface requests keep Android's normal
+path. Named callbacks only receive their requested instance. The bridge
+rechecks permission and network identity before delivery, and while active.
+It stops on stop/unregister, binder death, permission or network loss, and
+invalidates pending results on socket closure. No host-scoped IPv6 address
+is returned to the guest. Results from Android's original backend may
+still coexist with host results; validate that on a matching guest fixture.
+
+## Guest validation and installation
+
+The producer requires Linux x86_64, 64 GiB actual RAM and 400 GiB available
+on its work filesystem. Reuse an already prepared, matching source/output
+workspace if one is available. Verify the pinned source with
+`build/preflight.sh --source-only` and use the repository's patch-application
+and offline build scripts. Start by compiling Connectivity, the private relay
+and relevant SELinux modules; run `KernariumNsdWireTest` on that toolchain.
+Build and verify a local proof image with `build-aosp.sh` and
+`assemble-image.sh` before staging it in a new disposable instance.
+Verify an allowed fixture, undeclared type, denied permission, cancellation,
+host disconnect and VPN/mismatching Network. Compare unmodified boot behavior
+and check that normal app builds do not declare test Bonjour types.
+
+A lone Connectivity JAR/APEX swap is not a verified image: init registration
+and policy span the independently checked system_ext partition, and the
+release validates partition hashes and image identity. An unsigned proof
+always uses a disposable instance and cannot replace a populated Android
+guest. An in-place replacement requires the matching signed Android release
+identity and build/data layout checks, as well as compatible iOS app signing.
+Never uninstall the original app to work around an update rejection.
 
 A connection has a single policy owner: the caller opens it only after
 explicit iOS opt-in and closes it when that opt-in is withdrawn, the guest

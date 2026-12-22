@@ -1100,7 +1100,7 @@ final class LiveRuntime: RuntimeDriver {
         let hostFeatures = Self.hostFeatures(
             hapticsAvailable: hapticsAvailable, followsDeviceOrientation: model?.followsDeviceOrientation == true,
             compassAvailable: motion.compassAvailable, highRefresh: asksForHighRefresh, bluetooth: bluetoothRequested,
-            clipboard: clipboardRequested)
+            clipboard: clipboardRequested, nsd: run.mode == .normal && Self.bonjourBridgeRequested)
         let stylusRequested = stylus != nil
         let cameraMode = cameraBootMode()
         let cameraPath = cameraDirectory.map { Self.prepareCalibrationDirectory($0) }?.path
@@ -1273,7 +1273,7 @@ final class LiveRuntime: RuntimeDriver {
     /// carries it alike.
     nonisolated static func hostFeatures(
         hapticsAvailable: Bool, followsDeviceOrientation: Bool = false, compassAvailable: Bool = false,
-        highRefresh: Bool = false, bluetooth: Bool = false, clipboard: Bool = false
+        highRefresh: Bool = false, bluetooth: Bool = false, clipboard: Bool = false, nsd: Bool = false
     ) -> UInt32 {
         (hapticsAvailable ? UInt32(KERNARIUM_RUNTIME_ANDROID_HOST_HAPTICS) : 0)
             | (followsDeviceOrientation ? UInt32(KERNARIUM_RUNTIME_ANDROID_HOST_ORIENTATION) : 0)
@@ -1281,6 +1281,7 @@ final class LiveRuntime: RuntimeDriver {
             | (highRefresh ? UInt32(KERNARIUM_RUNTIME_ANDROID_HOST_HIGH_REFRESH) : 0)
             | (bluetooth ? UInt32(KERNARIUM_RUNTIME_ANDROID_HOST_BLUETOOTH) : 0)
             | (clipboard ? UInt32(KERNARIUM_RUNTIME_ANDROID_HOST_CLIPBOARD) : 0)
+            | (nsd ? UInt32(KERNARIUM_RUNTIME_ANDROID_HOST_NSD) : 0)
     }
 
     /// The camera mode the boot request states. iOS may have changed the
@@ -2171,11 +2172,19 @@ final class LiveRuntime: RuntimeDriver {
             foreground: active && !holdsGuestStill, running: normalRun)
     }
 
+    nonisolated private static var bonjourBridgeRequested: Bool {
+        #if DEBUG
+        let optedIn = ProcessInfo.processInfo.arguments.contains("--enable-lan-discovery-bridge")
+        let advertisedTypes = Bundle.main.object(forInfoDictionaryKey: "NSBonjourServices") as? [String] ?? []
+        return optedIn && !advertisedTypes.isEmpty
+        #else
+        return false
+        #endif
+    }
+
     #if DEBUG
     private func updateBonjourGuestLink() {
-        let optIn = ProcessInfo.processInfo.arguments.contains("--enable-lan-discovery-bridge")
-        let advertisedTypes = Bundle.main.object(forInfoDictionaryKey: "NSBonjourServices") as? [String] ?? []
-        bonjourGuestLink.update(allowed: optIn && !advertisedTypes.isEmpty && normalRun
+        bonjourGuestLink.update(allowed: Self.bonjourBridgeRequested && normalRun
                                 && reachedBootCompleted && active && pause.guestCanBeAsked)
     }
     #endif

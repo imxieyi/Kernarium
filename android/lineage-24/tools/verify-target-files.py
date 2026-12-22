@@ -5379,6 +5379,7 @@ def check_selinux_policy(
         read_small(archive, infos["SYSTEM_EXT/etc/selinux/system_ext_file_contexts"]),
         build_variant,
         speech_profile,
+        nsd_profile=NSD_INIT_RC in infos,
     )
     check_speech_policy(
         app_policies, seapp_files, check_speech_app(archive, infos, speech_profile), speech_profile
@@ -7030,6 +7031,12 @@ CLIP_SOCKET = "/dev/socket/kernarium_clipboard"
 CLIP_SOCKET_TYPE = "kernarium_clipboard_socket"
 CLIP_INIT_RC = "SYSTEM_EXT/etc/init/kernarium_clipboard.rc"
 CLIP_BOOT_PROP = "ro.boot.kernarium.clipboard"
+NSD_SERVICE = "kernarium_nsd"
+NSD_RELAY = "kernarium_nsd_relay"
+NSD_BINARY = "/system_ext/bin/kernarium_nsd_relay"
+NSD_SOCKET = "/dev/socket/kernarium_nsd"
+NSD_BOOT_PROP = "ro.boot.kernarium.nsd"
+NSD_INIT_RC = "SYSTEM_EXT/etc/init/kernarium_nsd.rc"
 CLIP_VSOCK_REQUIRED = frozenset(
     {"create", "bind", "listen", "accept", "read", "write", "shutdown", "getopt"}
 )
@@ -8161,6 +8168,7 @@ def check_sms_policy(
     file_contexts: bytes,
     build_variant: str,
     speech_profile: bool,
+    nsd_profile: bool = False,
 ) -> None:
     """Only the host can cause a text message to be delivered: of the types that may create, bind or listen
     on a vsock socket exactly the reviewed ones and the holder of port 5560 may, whatever attribute grants it;
@@ -8197,6 +8205,13 @@ def check_sms_policy(
         ]
 
     profile_relays = {SMS_LISTENER, CLIP_RELAY}
+    if nsd_profile:
+        profile_relays.add(NSD_RELAY)
+    elif (
+        NSD_RELAY in sets.members("coredomain")
+        or file_context_label(file_contexts, NSD_SOCKET) == "u:object_r:kernarium_nsd_socket:s0"
+    ):
+        fail("NSD relay policy is present without its service")
     if speech_profile:
         profile_relays.add(SPEECH_RELAY)
     elif (
@@ -8435,6 +8450,8 @@ def check_sms_policy(
         if other is None or other.get("domain") != "system_app":
             fail(f"seapp_contexts select {other} for {package}: it stays in system_app")
     check_clipboard_policy(contexts, policies, sets, rules_of, file_contexts, build_variant)
+    if nsd_profile:
+        check_nsd_policy(contexts, sets, rules_of, file_contexts, build_variant)
     if speech_profile:
         check_speech_relay_policy(policies, sets, rules_of, file_contexts, build_variant)
 
@@ -8534,6 +8551,69 @@ def check_clipboard_policy(
             )
 
     check_relay_grants(CLIP_RELAY, "clipboard", rules_of, build_variant)
+
+
+def check_nsd_policy(
+    contexts: list[str],
+    sets: CilSets,
+    rules_of: Callable[[str], list[SmsRule]],
+    file_contexts: bytes,
+    build_variant: str,
+) -> None:
+    socket_type = "kernarium_nsd_socket"
+    if file_context_label(file_contexts, NSD_BINARY) != f"u:object_r:{NSD_RELAY}_exec:s0":
+        fail("NSD relay executable must have its private entry point label")
+    if file_context_label(file_contexts, NSD_SOCKET) != f"u:object_r:{socket_type}:s0":
+        fail("NSD control socket must have its private label")
+    if (
+        NSD_RELAY not in sets.members("coredomain")
+        or NSD_RELAY not in sets.members("unconstrained_vsock_violators")
+        or NSD_RELAY in sets.members("appdomain")
+        or property_label(NSD_BOOT_PROP, contexts) != "bootloader_prop"
+    ):
+        fail("NSD relay has incorrect boot property or domain labels")
+    for key in (f"ctl.{NSD_SERVICE}", *(
+        f"ctl.{action}${NSD_SERVICE}"
+        for action in ("start", "stop", "restart", "oneshot_on", "oneshot_off")
+    )):
+        label = "ctl_kernarium_nsd_prop"
+        if property_label(key, contexts) != label or not property_entry_is_exact(key, contexts):
+            fail(f"NSD service control lacks its exact label for {key}")
+        for rule in rules_of("property_service"):
+            if rule.targets and label in rule.targets and "set" in rule.permissions and (
+                rule.sources - {"init"}
+            ):
+                fail(f"only init may control the NSD relay through {key}")
+    for object_class, target, permissions in (
+        ("sock_file", socket_type, {"write", "append"}),
+        ("unix_stream_socket", NSD_RELAY, {"connectto"}),
+    ):
+        sources = set().union(*(
+            rule.sources for rule in rules_of(object_class)
+            if rule.targets and target in rule.targets and rule.permissions & permissions
+        ))
+        if sources != {"system_server"}:
+            fail(f"NSD relay {object_class} client must be only system_server: {sorted(sources)}")
+    rights = set()
+    for rule in rules_of("vsock_socket"):
+        if NSD_RELAY in rule.sources:
+            if (
+                (rule.targets is not None and rule.targets != {NSD_RELAY})
+                or rule.permissions - CLIP_VSOCK_ALLOWED
+            ):
+                fail("NSD relay holds unexpected vsock rights")
+            rights.update(rule.permissions)
+        if (
+            rule.targets and NSD_RELAY in rule.targets and rule.sources - {NSD_RELAY}
+            and not (
+                rule.from_platform
+                and (rule.source, rule.target, rule.permissions) == SMS_PLATFORM_VSOCK_GRANT
+            )
+        ):
+            fail("another domain holds rights on the NSD relay's vsock socket")
+    if CLIP_VSOCK_REQUIRED - rights:
+        fail("NSD relay lacks required vsock rights")
+    check_relay_grants(NSD_RELAY, "NSD", rules_of, build_variant)
 
 
 def check_relay_grants(
@@ -8814,6 +8894,31 @@ def check_clipboard_service_files(
             )
             if CLIP_BINARY in fields or direct or control:
                 fail(f"{name} starts a second clipboard relay or bypasses its boot trigger")
+
+
+def check_nsd_service_files(
+    archive: zipfile.ZipFile, infos: dict[str, zipfile.ZipInfo]
+) -> None:
+    binary = f"SYSTEM_EXT/bin/{NSD_RELAY}"
+    # Older accepted images do not contain this optional feature.
+    if (NSD_INIT_RC in infos) != (binary in infos):
+        fail("NSD relay binary/init file must be installed as a pair")
+    expected = [
+        ["service", NSD_SERVICE, NSD_BINARY, "5565", NSD_SERVICE, "KNSD", "1",
+         "12", "4108", "--hold-host"],
+        ["class", "main"], ["user", "nobody"], ["group", "nobody"], ["disabled"],
+        ["socket", NSD_SERVICE, "stream", "0660", "system", "system", f"u:r:{NSD_RELAY}:s0"],
+        ["on", f"property:{NSD_BOOT_PROP}=1"], ["start", NSD_SERVICE],
+    ]
+    for name, info in infos.items():
+        if "/etc/init/" not in name or not name.endswith(".rc"):
+            continue
+        commands = init_commands(read_small(archive, info).decode("utf-8", errors="strict"))
+        if name == NSD_INIT_RC:
+            if commands != expected:
+                fail("NSD relay must use its opt-in init service and private socket")
+        elif any(NSD_BINARY in fields or NSD_SERVICE in fields for fields in commands):
+            fail(f"{name} declares or starts an alternate NSD relay")
 
 
 def check_sms_service_files(archive: zipfile.ZipFile, infos: dict[str, zipfile.ZipInfo]) -> None:
@@ -10126,6 +10231,7 @@ def main() -> None:
         check_edges_power_save(archive, infos)
         check_sms_service_files(archive, infos)
         check_clipboard_service_files(archive, infos)
+        check_nsd_service_files(archive, infos)
         check_speech_relay_init(archive, infos, speech_profile)
         check_cas_hal(archive, infos)
         check_wifi_hals(archive, infos)

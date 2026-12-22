@@ -67,6 +67,7 @@ inline constexpr Feature features[] = {
      * bit unset) runs an Android that opens no clipboard connection. */
     {"clipboard", KERNARIUM_RUNTIME_ANDROID_HOST_CLIPBOARD,
      "androidboot.kernarium.clipboard=", "1"},
+    {"nsd", KERNARIUM_RUNTIME_ANDROID_HOST_NSD, "androidboot.kernarium.nsd=", "1"},
 };
 
 [[nodiscard]] constexpr bool singleBit(std::uint32_t value) noexcept

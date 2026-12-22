@@ -54,3 +54,11 @@ ctl.stop$kernarium_clipboard  u:object_r:ctl_kernarium_clipboard_prop:s0 exact
 ctl.restart$kernarium_clipboard  u:object_r:ctl_kernarium_clipboard_prop:s0 exact
 ctl.oneshot_on$kernarium_clipboard  u:object_r:ctl_kernarium_clipboard_prop:s0 exact
 ctl.oneshot_off$kernarium_clipboard  u:object_r:ctl_kernarium_clipboard_prop:s0 exact
+
+ro.boot.kernarium.nsd  u:object_r:bootloader_prop:s0 exact bool
+ctl.kernarium_nsd  u:object_r:ctl_kernarium_nsd_prop:s0 exact
+ctl.start$kernarium_nsd  u:object_r:ctl_kernarium_nsd_prop:s0 exact
+ctl.stop$kernarium_nsd  u:object_r:ctl_kernarium_nsd_prop:s0 exact
+ctl.restart$kernarium_nsd  u:object_r:ctl_kernarium_nsd_prop:s0 exact
+ctl.oneshot_on$kernarium_nsd  u:object_r:ctl_kernarium_nsd_prop:s0 exact
+ctl.oneshot_off$kernarium_nsd  u:object_r:ctl_kernarium_nsd_prop:s0 exact

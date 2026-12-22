@@ -1,0 +1,10 @@
+# SPDX-License-Identifier: Apache-2.0
+service kernarium_nsd /system_ext/bin/kernarium_nsd_relay 5565 kernarium_nsd KNSD 1 12 4108 --hold-host
+    class main
+    user nobody
+    group nobody
+    disabled
+    socket kernarium_nsd stream 0660 system system u:r:kernarium_nsd_relay:s0
+
+on property:ro.boot.kernarium.nsd=1
+    start kernarium_nsd

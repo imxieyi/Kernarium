@@ -1,0 +1,705 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Angelo Cammalleri <angelo@cammalleri.dev>
+Date: Tue, 22 Dec 2026 16:54:12 +0100
+Subject: [PATCH] NSD: bridge filtered requests over the Andarium private
+ socket
+
+---
+ .../com/android/server/KernariumNsdRelay.java | 163 ++++++++++++++
+ .../com/android/server/KernariumNsdWire.java  | 115 ++++++++++
+ .../src/com/android/server/NsdService.java    | 200 ++++++++++++++++++
+ .../android/server/KernariumNsdWireTest.java  | 105 +++++++++
+ 4 files changed, 583 insertions(+)
+ create mode 100644 service-t/src/com/android/server/KernariumNsdRelay.java
+ create mode 100644 service-t/src/com/android/server/KernariumNsdWire.java
+ create mode 100644 tests/unit/java/com/android/server/KernariumNsdWireTest.java
+
+diff --git a/service-t/src/com/android/server/KernariumNsdRelay.java b/service-t/src/com/android/server/KernariumNsdRelay.java
+new file mode 100644
+index 0000000000000000000000000000000000000000..9f5f0594af06ad12bc006500ccbbb87edec668cd
+--- /dev/null
++++ b/service-t/src/com/android/server/KernariumNsdRelay.java
+@@ -0,0 +1,163 @@
++/*
++ * Copyright 2026 The Kernarium Authors
++ *
++ * Licensed under the Apache License, Version 2.0 (the "License");
++ * you may not use this file except in compliance with the License.
++ * You may obtain a copy of the License at
++ *
++ *      http://www.apache.org/licenses/LICENSE-2.0
++ *
++ * Unless required by applicable law or agreed to in writing, software
++ * distributed under the License is distributed on an "AS IS" BASIS,
++ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++ * See the License for the specific language governing permissions and
++ * limitations under the License.
++ */
++package com.android.server;
++
++import android.net.LocalSocket;
++import android.net.LocalSocketAddress;
++import android.os.Handler;
++import android.os.SystemClock;
++import android.os.SystemProperties;
++import android.util.SparseArray;
++
++import java.io.DataInputStream;
++import java.io.DataOutputStream;
++import java.io.IOException;
++import java.util.concurrent.ArrayBlockingQueue;
++import java.util.concurrent.Semaphore;
++
++/** system_server client for the private relay. Public NSD stays the only app entry point. */
++final class KernariumNsdRelay {
++    private static final LocalSocketAddress ADDRESS =
++            new LocalSocketAddress("kernarium_nsd", LocalSocketAddress.Namespace.RESERVED);
++    private final Handler mHandler;
++    private final SparseArray<Listener> mRequests = new SparseArray<>();
++    private Session mSession;
++    private long mRetryAfter;
++
++    interface Listener {
++        void onEvent(KernariumNsdWire.Event event);
++        void onClosed();
++        void onCancelled();
++    }
++
++    KernariumNsdRelay(Handler handler) {
++        mHandler = handler;
++    }
++
++    boolean isEnabled() {
++        return SystemProperties.getBoolean("ro.boot.kernarium.nsd", false);
++    }
++
++    // Called only on the owning NsdService handler, after request/permission checks.
++    boolean start(int id, String type, Listener listener) {
++        if (!isEnabled() || SystemClock.elapsedRealtime() < mRetryAfter
++                || !KernariumNsdWire.supportsType(type)
++                || id == 0 || mRequests.get(id) != null
++                || mRequests.size() >= KernariumNsdWire.MAX_REQUESTS) {
++            return false;
++        }
++        if (mSession == null) {
++            mSession = new Session();
++            mSession.reader.start();
++        }
++        Session session = mSession;
++        mRequests.put(id, listener);
++        if (!session.outgoing.offer(new KernariumNsdWire.Command(KernariumNsdWire.START, id, type))) {
++            // Leave all pending close notifications asynchronous, after Android request registration.
++            mHandler.post(() -> disconnect(session));
++        }
++        return true;
++    }
++
++    void stop(int id) {
++        Session session = mSession;
++        if (session == null || mRequests.get(id) == null) return;
++        final Listener listener = mRequests.get(id);
++        mRequests.remove(id);
++        listener.onCancelled();
++        if (!session.outgoing.offer(new KernariumNsdWire.Command(KernariumNsdWire.STOP, id, null))) {
++            mHandler.post(() -> disconnect(session));
++        }
++        // Keep this one private connection idle; a new local connection would require a
++        // new host session. Individual browser requests have all been stopped.
++    }
++
++    private void deliver(Session session, KernariumNsdWire.Event event) {
++        if (mSession != session) return;
++        Listener listener = mRequests.get(event.id());
++        if (listener == null) return; // stopped request / in-flight result
++        if (event.opcode() == KernariumNsdWire.REJECTED) {
++            mRequests.remove(event.id());
++            listener.onClosed();
++        } else {
++            listener.onEvent(event);
++        }
++    }
++
++    private void disconnect(Session session) {
++        if (mSession != session) return;
++        mSession = null;
++        mRetryAfter = SystemClock.elapsedRealtime() + 1000L;
++        final SparseArray<Listener> pending = mRequests.clone();
++        mRequests.clear();
++        // Closing a LocalSocket may block while the writer is inside write(); never
++        // perform Android socket IO on the NsdService handler.
++        new Thread(session::close, "KernariumNsdClose").start();
++        for (int i = 0; i < pending.size(); i++) pending.valueAt(i).onClosed();
++    }
++
++    private final class Session {
++        final LocalSocket socket = new LocalSocket();
++        final ArrayBlockingQueue<KernariumNsdWire.Command> outgoing = new ArrayBlockingQueue<>(32);
++        final Semaphore incoming = new Semaphore(32);
++        final Thread reader = new Thread(this::read, "KernariumNsdRead");
++        final Thread writer = new Thread(this::write, "KernariumNsdWrite");
++
++        void read() {
++            try {
++                socket.connect(ADDRESS);
++                writer.start();
++                DataInputStream in = new DataInputStream(socket.getInputStream());
++                while (!Thread.currentThread().isInterrupted()) {
++                    incoming.acquire();
++                    KernariumNsdWire.Event event = KernariumNsdWire.readEvent(in);
++                    if (!mHandler.post(() -> {
++                        try {
++                            deliver(this, event);
++                        } finally {
++                            incoming.release();
++                        }
++                    })) break;
++                }
++            } catch (IOException | InterruptedException ignored) {
++                // Disconnect invalidates the session and lets Android use its usual backend.
++            } finally {
++                mHandler.post(() -> disconnect(this));
++            }
++        }
++
++        void write() {
++            try {
++                DataOutputStream out = new DataOutputStream(socket.getOutputStream());
++                while (!Thread.currentThread().isInterrupted()) {
++                    outgoing.take().writeTo(out);
++                }
++            } catch (IOException | InterruptedException ignored) {
++                mHandler.post(() -> disconnect(this));
++            }
++        }
++
++        void close() {
++            reader.interrupt();
++            writer.interrupt();
++            try {
++                socket.close();
++            } catch (IOException ignored) {
++                // Already closed.
++            }
++        }
++    }
++}
+diff --git a/service-t/src/com/android/server/KernariumNsdWire.java b/service-t/src/com/android/server/KernariumNsdWire.java
+new file mode 100644
+index 0000000000000000000000000000000000000000..ad9a75dfcbb2751e0a0f921c250e66a9c3110106
+--- /dev/null
++++ b/service-t/src/com/android/server/KernariumNsdWire.java
+@@ -0,0 +1,115 @@
++/*
++ * Copyright 2026 The Kernarium Authors
++ *
++ * Licensed under the Apache License, Version 2.0 (the "License");
++ * you may not use this file except in compliance with the License.
++ * You may obtain a copy of the License at
++ *
++ *      http://www.apache.org/licenses/LICENSE-2.0
++ *
++ * Unless required by applicable law or agreed to in writing, software
++ * distributed under the License is distributed on an "AS IS" BASIS,
++ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++ * See the License for the specific language governing permissions and
++ * limitations under the License.
++ */
++package com.android.server;
++
++import java.io.DataInputStream;
++import java.io.DataOutputStream;
++import java.io.IOException;
++import java.nio.ByteBuffer;
++import java.nio.charset.StandardCharsets;
++import java.util.ArrayList;
++import java.util.List;
++import java.util.regex.Pattern;
++
++/** Bounded, network-independent KNSD wire parser. */
++final class KernariumNsdWire {
++    static final int MAGIC = 0x4b4e5344;
++    static final int START = 1;
++    static final int STOP = 2;
++    static final int FOUND = 3;
++    static final int LOST = 4;
++    static final int REJECTED = 5;
++    static final int MAX_REQUESTS = 8;
++    static final int MAX_PAYLOAD = 4096;
++    private static final Pattern TYPE = Pattern.compile("_[a-z0-9][a-z0-9-]{0,14}\\._(tcp|udp)\\.");
++
++    private KernariumNsdWire() {}
++
++    static boolean supportsType(String type) {
++        return type != null && TYPE.matcher(type).matches();
++    }
++
++    record Command(int opcode, int id, String type) {
++        void writeTo(DataOutputStream out) throws IOException {
++            byte[] data = type == null ? new byte[0] : type.getBytes(StandardCharsets.US_ASCII);
++            if (id == 0 || (opcode == START ? !supportsType(type) : opcode != STOP || type != null)) {
++                throw new IOException("Invalid NSD command");
++            }
++            out.writeInt(MAGIC);
++            out.writeByte(1);
++            out.writeByte(opcode);
++            out.writeShort(data.length);
++            out.writeInt(id);
++            out.write(data);
++            out.flush();
++        }
++    }
++
++    record Event(int opcode, int id, String name, int port, List<String> addresses, byte[] txt) {}
++
++    static Event readEvent(DataInputStream in) throws IOException {
++        if (in.readInt() != MAGIC || in.readUnsignedByte() != 1) {
++            throw new IOException("Invalid NSD preamble");
++        }
++        int opcode = in.readUnsignedByte();
++        int length = in.readUnsignedShort();
++        int id = in.readInt();
++        if (id == 0 || length > MAX_PAYLOAD || opcode < FOUND || opcode > REJECTED
++                || (opcode == REJECTED ? length != 0 : length < 2)) {
++            throw new IOException("Invalid NSD response header");
++        }
++        if (opcode == REJECTED) return new Event(opcode, id, null, 0, List.of(), new byte[0]);
++
++        byte[] body = new byte[length];
++        in.readFully(body);
++        ByteBuffer data = ByteBuffer.wrap(body);
++        String name = string(data, 63);
++        if (opcode == LOST) {
++            require(!data.hasRemaining());
++            return new Event(opcode, id, name, 0, List.of(), new byte[0]);
++        }
++
++        require(data.remaining() >= 5);
++        int port = Short.toUnsignedInt(data.getShort());
++        int count = Byte.toUnsignedInt(data.get());
++        require(port != 0 && count <= 16);
++        List<String> addresses = new ArrayList<>(count);
++        for (int i = 0; i < count; i++) {
++            addresses.add(string(data, 45));
++        }
++        require(data.remaining() >= 2);
++        int txtLength = Short.toUnsignedInt(data.getShort());
++        require(txtLength == data.remaining() && txtLength <= 1300);
++        byte[] txt = new byte[txtLength];
++        data.get(txt);
++        return new Event(opcode, id, name, port, List.copyOf(addresses), txt);
++    }
++
++    private static String string(ByteBuffer data, int maxLength) throws IOException {
++        require(data.hasRemaining());
++        int length = Byte.toUnsignedInt(data.get());
++        require(length >= 1 && length <= maxLength && length <= data.remaining());
++        byte[] bytes = new byte[length];
++        data.get(bytes);
++        String value = StandardCharsets.UTF_8.newDecoder().decode(ByteBuffer.wrap(bytes)).toString();
++        require(value.indexOf('\0') == -1);
++        return value;
++    }
++
++    private static void require(boolean valid) throws IOException {
++        if (!valid) throw new IOException("Malformed NSD payload");
++    }
++}
+diff --git a/service-t/src/com/android/server/NsdService.java b/service-t/src/com/android/server/NsdService.java
+index d94acb810de5b5ff5cf54f285556038c6c15f5f8..f1d6c639334932e6cb10480dc2ebbd9b8156a3fc 100644
+--- a/service-t/src/com/android/server/NsdService.java
++++ b/service-t/src/com/android/server/NsdService.java
+@@ -23,6 +23,7 @@ import static android.Manifest.permission.REGISTER_NSD_OFFLOAD_ENGINE;
+ import static android.content.pm.PackageManager.FEATURE_LEANBACK;
+ import static android.net.ConnectivityManager.NETID_UNSET;
+ import static android.net.NetworkCapabilities.NET_CAPABILITY_LOCAL_NETWORK;
++import static android.net.NetworkCapabilities.TRANSPORT_ETHERNET;
+ import static android.net.NetworkCapabilities.TRANSPORT_VPN;
+ import static android.net.NetworkCapabilities.TRANSPORT_WIFI;
+ import static android.net.NetworkStack.PERMISSION_MAINLINE_NETWORK_STACK;
+@@ -63,6 +64,7 @@ import static com.android.server.connectivity.mdns.MdnsAdvertiser.AdvertiserMetr
+ import static com.android.server.connectivity.mdns.MdnsConstants.NO_PACKET;
+ import static com.android.server.connectivity.mdns.MdnsConstants.NO_SERVICE_REMOVED;
+ import static com.android.server.connectivity.mdns.MdnsConstants.SERVICE_REMOVED_BY_GOODBYE_RECEIVED;
++import static com.android.server.connectivity.mdns.MdnsConstants.SERVICE_REMOVED_BY_SOCKET_DESTROYED;
+ import static com.android.server.connectivity.mdns.MdnsConstants.SERVICE_REMOVED_BY_TTL_EXPIRED;
+ import static com.android.server.connectivity.mdns.MdnsRecord.MAX_LABEL_LENGTH;
+ import static com.android.server.connectivity.mdns.MdnsSearchOptions.AGGRESSIVE_QUERY_MODE;
+@@ -89,6 +91,7 @@ import android.net.INetd;
+ import android.net.InetAddresses;
+ import android.net.LinkProperties;
+ import android.net.Network;
++import android.net.NetworkCapabilities;
+ import android.net.mdns.aidl.DiscoveryInfo;
+ import android.net.mdns.aidl.GetAddressInfo;
+ import android.net.mdns.aidl.IMDnsEventListener;
+@@ -167,6 +170,7 @@ import java.net.NetworkInterface;
+ import java.net.SocketException;
+ import java.net.UnknownHostException;
+ import java.time.Duration;
++import java.time.Instant;
+ import java.util.ArrayList;
+ import java.util.Arrays;
+ import java.util.Collection;
+@@ -174,6 +178,7 @@ import java.util.Collections;
+ import java.util.HashMap;
+ import java.util.LinkedHashMap;
+ import java.util.List;
++import java.util.Locale;
+ import java.util.Map;
+ import java.util.Objects;
+ import java.util.Set;
+@@ -267,6 +272,7 @@ public class NsdService extends INsdManager.Stub {
+     private final Context mContext;
+     @NonNull
+     private final NsdHandler mHandler;
++    private final KernariumNsdRelay mKernariumNsd;
+     // It can be null on V+ device since mdns native service provided by netd is removed.
+     private final @Nullable MDnsManager mMDnsManager;
+     private final MDnsEventCallback mMDnsEventCallback;
+@@ -1263,6 +1269,183 @@ public class NsdService extends INsdManager.Stub {
+         return MdnsUtils.truncateServiceName(originalName, MAX_LABEL_LENGTH);
+     }
+ 
++    // Never use the host to leave an app's selected network or to work around a
++    // VPN/restricted network. The guest has one ordinary LAN uplink through the host.
++    @Nullable
++    private Network kernariumLanNetwork(ClientInfo client, @Nullable Network requestedNetwork) {
++        final ConnectivityManager cm = mContext.getSystemService(ConnectivityManager.class);
++        if (cm == null) return null;
++        final Network active = cm.getActiveNetworkForUid(client.mUid);
++        if (active == null || (requestedNetwork != null && !requestedNetwork.equals(active))) {
++            return null;
++        }
++        final NetworkCapabilities capabilities = cm.getNetworkCapabilities(active);
++        if (capabilities == null || capabilities.hasTransport(TRANSPORT_VPN)
++                || !capabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_NOT_RESTRICTED)
++                || (!capabilities.hasTransport(TRANSPORT_WIFI)
++                        && !capabilities.hasTransport(TRANSPORT_ETHERNET))) {
++            return null;
++        }
++        return active;
++    }
++
++    private boolean kernariumCanDeliver(ClientInfo client) {
++        final String permission = getLocalNetworkPermission(client.mUid);
++        if (permission.isEmpty()) return true; // Matches the platform's feature-off behavior.
++        final AttributionSource source = getAttributionSource(client.mUid, client.mPid);
++        return source != null
++                && mPermissionManager.checkPermissionForPreflight(permission, source)
++                        == PERMISSION_GRANTED;
++    }
++
++    private void addKernariumNsdRequest(ClientInfo client, MdnsListener listener,
++            String serviceType, @Nullable Network requestedNetwork, @Nullable String instance,
++            int foundEvent) {
++        if (!mKernariumNsd.isEnabled()) return;
++        final String wireType = serviceType.toLowerCase(Locale.ROOT) + ".";
++        if (!KernariumNsdWire.supportsType(wireType) || !kernariumCanDeliver(client)) return;
++        final Network network = kernariumLanNetwork(client, requestedNetwork);
++        if (network == null) return;
++        final KernariumNsdRequest request =
++                new KernariumNsdRequest(client, listener, wireType, network, instance, foundEvent);
++        if (mKernariumNsd.start(listener.mTransactionId, wireType, request)) {
++            mHandler.postDelayed(request.mRecheck, 2000L);
++        }
++    }
++
++    private final class KernariumNsdRequest implements KernariumNsdRelay.Listener {
++        final ClientInfo mClient;
++        final MdnsListener mListener;
++        final String[] mType;
++        final Network mNetwork;
++        @Nullable final String mInstance;
++        final int mFoundEvent;
++        final Map<String, MdnsServiceInfo> mVisible = new LinkedHashMap<>();
++        final Runnable mRecheck = this::recheck;
++
++        KernariumNsdRequest(ClientInfo client, MdnsListener listener, String wireType,
++                Network network, @Nullable String instance, int foundEvent) {
++            mClient = client;
++            mListener = listener;
++            mType = (wireType + "local").split("\.");
++            mNetwork = network;
++            mInstance = instance;
++            mFoundEvent = foundEvent;
++        }
++
++        private boolean isCurrent() {
++            final ClientRequest current = mClient.mClientRequests.get(mListener.mClientRequestId);
++            return current instanceof DiscoveryManagerRequest
++                    && ((DiscoveryManagerRequest) current).mListener == mListener;
++        }
++
++        private boolean allowedNow() {
++            return isCurrent() && kernariumCanDeliver(mClient)
++                    && mNetwork.equals(kernariumLanNetwork(mClient, mNetwork));
++        }
++
++        void recheck() {
++            if (!allowedNow()) {
++                mKernariumNsd.stop(mListener.mTransactionId);
++                mVisible.clear(); // Never deliver names once permission/network has changed.
++            } else {
++                mHandler.postDelayed(mRecheck, 2000L);
++            }
++        }
++
++        void notify(int event, MdnsServiceInfo info, int reason) {
++            handleMdnsDiscoveryManagerEvent(mListener.mTransactionId, event,
++                    new MdnsEvent(mListener.mClientRequestId, info, reason));
++        }
++
++        @Override
++        public void onCancelled() {
++            mHandler.removeCallbacks(mRecheck);
++            mVisible.clear();
++        }
++
++        @Override
++        public void onClosed() {
++            mHandler.removeCallbacks(mRecheck);
++            if (mFoundEvent != NsdManager.RESOLVE_SERVICE_SUCCEEDED && allowedNow()) {
++                final int lost = mFoundEvent == NsdManager.SERVICE_UPDATED
++                        ? NsdManager.SERVICE_UPDATED_LOST : NsdManager.SERVICE_LOST;
++                for (MdnsServiceInfo info : mVisible.values()) {
++                    notify(lost, info, SERVICE_REMOVED_BY_SOCKET_DESTROYED);
++                }
++            }
++            mVisible.clear();
++        }
++
++        @Override
++        public void onEvent(KernariumNsdWire.Event event) {
++            if (!allowedNow()) {
++                recheck();
++                return;
++            }
++            if (mInstance != null && !toDnsUpperCase(mInstance).equals(toDnsUpperCase(event.name()))) {
++                return;
++            }
++            final String key = toDnsUpperCase(event.name());
++            if (event.opcode() == KernariumNsdWire.LOST) {
++                final MdnsServiceInfo info = mVisible.remove(key);
++                if (info != null) {
++                    notify(mFoundEvent == NsdManager.SERVICE_UPDATED
++                                    ? NsdManager.SERVICE_UPDATED_LOST : NsdManager.SERVICE_LOST,
++                            info, SERVICE_REMOVED_BY_GOODBYE_RECEIVED);
++                }
++                return;
++            }
++            if (!mVisible.containsKey(key) && mVisible.size() >= 128) return;
++
++            final ArrayList<String> v4 = new ArrayList<>();
++            final ArrayList<String> v6 = new ArrayList<>();
++            for (String address : event.addresses()) {
++                try {
++                    // Host interface-scoped IPv6 addresses cannot be scoped in the guest.
++                    final InetAddress ip = InetAddresses.parseNumericAddress(address);
++                    if (ip.isAnyLocalAddress() || ip.isLoopbackAddress() || ip.isMulticastAddress()
++                            || ip.isLinkLocalAddress() || address.contains("%")) continue;
++                    (ip instanceof Inet6Address ? v6 : v4).add(ip.getHostAddress());
++                } catch (IllegalArgumentException ignored) {
++                    // Never fall back to resolving arbitrary address strings via DNS.
++                }
++            }
++            if (v4.isEmpty() && v6.isEmpty()) return;
++
++            final ArrayList<MdnsServiceInfo.TextEntry> txt = new ArrayList<>();
++            final byte[] raw = event.txt();
++            for (int i = 0; i < raw.length;) {
++                final int length = Byte.toUnsignedInt(raw[i++]);
++                if (length > raw.length - i) return;
++                if (length != 0) {
++                    final MdnsServiceInfo.TextEntry entry = MdnsServiceInfo.TextEntry.fromBytes(
++                            Arrays.copyOfRange(raw, i, i + length));
++                    if (entry != null) txt.add(entry);
++                }
++                i += length;
++            }
++            final MdnsServiceInfo info = new MdnsServiceInfo(event.name(), mType, List.of(),
++                    new String[0], event.port(), v4, v6, txt, /* interfaceIndex= */0,
++                    mNetwork, Instant.MAX, /* creationCapabilitiesBits= */0);
++            final DiscoveryRequest filter = ((DiscoveryManagerRequest)
++                    mClient.mClientRequests.get(mListener.mClientRequestId)).mDiscoveryRequest;
++            if (filter != null && isServiceFilteredOut(info, filter)) {
++                final MdnsServiceInfo prior = mVisible.remove(key);
++                if (prior != null) {
++                    notify(mFoundEvent == NsdManager.SERVICE_UPDATED
++                                    ? NsdManager.SERVICE_UPDATED_LOST : NsdManager.SERVICE_LOST,
++                            prior, SERVICE_REMOVED_BY_GOODBYE_RECEIVED);
++                }
++                return;
++            }
++            final MdnsServiceInfo prior = mVisible.put(key, info);
++            if (mFoundEvent != NsdManager.SERVICE_FOUND || prior == null) {
++                notify(mFoundEvent, info, NO_SERVICE_REMOVED);
++            }
++        }
++    }
++
+     private void stopDiscoveryManagerRequest(ClientRequest request, int clientRequestId,
+             int transactionId, ClientInfo clientInfo) {
+         clientInfo.unregisterMdnsListenerFromRequest(request);
+@@ -1550,6 +1733,13 @@ public class NsdService extends INsdManager.Stub {
+                     discoveryRequest.getNetwork(), usingPermissionExemption,
+                     discoveryRequest);
+             clientInfo.onDiscoverServicesStarted(clientRequestId, discoveryRequest, clientRequest);
++            final long flags = discoveryRequest.getFlags();
++            if (!usePicker && usingLocalNetPermission && subtype == null
++                    && (flags & ~FLAG_NO_PICKER) == 0) {
++                addKernariumNsdRequest(clientInfo, listener, serviceType,
++                        discoveryRequest.getNetwork(), /* instance= */null,
++                        isServiceInfoCallback ? NsdManager.SERVICE_UPDATED : NsdManager.SERVICE_FOUND);
++            }
+         } else {
+             maybeStartDaemon();
+             if (discoverServices(transactionId, discoveryRequest)) {
+@@ -1910,6 +2100,10 @@ public class NsdService extends INsdManager.Stub {
+         storeDiscoveryManagerRequestMap(clientRequestId, transactionId,
+                 listener, clientInfo, info.getNetwork(), usingPermissionExemption,
+                 /* discoveryRequest= */null);
++        if (!usingPermissionExemption && info.getInterfaceIndex() == 0) {
++            addKernariumNsdRequest(clientInfo, listener, parsedServiceType, info.getNetwork(),
++                    info.getServiceName(), NsdManager.RESOLVE_SERVICE_SUCCEEDED);
++        }
+         clientInfo.log("Register a ResolutionListener " + transactionId
+                 + " for service type:" + resolveServiceType);
+     }
+@@ -2033,6 +2227,10 @@ public class NsdService extends INsdManager.Stub {
+                 clientInfo, info.getNetwork(), usingPermissionExemption,
+                 /* discoveryRequest= */null);
+         clientInfo.onServiceInfoCallbackRegistered(clientRequestId, transactionId);
++        if (!usingPermissionExemption && info.getInterfaceIndex() == 0) {
++            addKernariumNsdRequest(clientInfo, listener, parsedServiceType, info.getNetwork(),
++                    info.getServiceName(), NsdManager.SERVICE_UPDATED);
++        }
+         clientInfo.log("Register a ServiceInfoListener " + transactionId
+                 + " for service type:" + resolveServiceType);
+     }
+@@ -2825,6 +3023,7 @@ public class NsdService extends INsdManager.Stub {
+         mCleanupDelayMs = cleanupDelayMs;
+         mContext = ctx;
+         mHandler = new NsdHandler(looper);
++        mKernariumNsd = new KernariumNsdRelay(mHandler);
+         mHandler.post(() -> sendNsdStateChangeBroadcast(true));
+         // It can fail on V+ device since mdns native service provided by netd is removed.
+         mMDnsManager = SdkLevel.isAtLeastV() ? null : ctx.getSystemService(MDnsManager.class);
+@@ -4184,6 +4383,7 @@ public class NsdService extends INsdManager.Stub {
+         private MdnsListener unregisterMdnsListenerFromRequest(ClientRequest request) {
+             final MdnsListener listener =
+                     ((DiscoveryManagerRequest) request).mListener;
++            mKernariumNsd.stop(listener.mTransactionId);
+             mMdnsDiscoveryManager.unregisterListener(listener.getListenedServiceType(), listener);
+             listener.onUnregistered();
+             return listener;
+diff --git a/tests/unit/java/com/android/server/KernariumNsdWireTest.java b/tests/unit/java/com/android/server/KernariumNsdWireTest.java
+new file mode 100644
+index 0000000000000000000000000000000000000000..255e0beaf449a68264237809abf50b5569e202ba
+--- /dev/null
++++ b/tests/unit/java/com/android/server/KernariumNsdWireTest.java
+@@ -0,0 +1,105 @@
++/*
++ * Copyright 2026 The Kernarium Authors
++ *
++ * Licensed under the Apache License, Version 2.0 (the "License");
++ * you may not use this file except in compliance with the License.
++ * You may obtain a copy of the License at
++ *
++ *      http://www.apache.org/licenses/LICENSE-2.0
++ *
++ * Unless required by applicable law or agreed to in writing, software
++ * distributed under the License is distributed on an "AS IS" BASIS,
++ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++ * See the License for the specific language governing permissions and
++ * limitations under the License.
++ */
++package com.android.server;
++
++import static org.junit.Assert.assertArrayEquals;
++import static org.junit.Assert.assertEquals;
++import static org.junit.Assert.assertFalse;
++import static org.junit.Assert.assertThrows;
++import static org.junit.Assert.assertTrue;
++
++import org.junit.Test;
++
++import java.io.ByteArrayInputStream;
++import java.io.ByteArrayOutputStream;
++import java.io.DataInputStream;
++import java.io.DataOutputStream;
++import java.io.IOException;
++import java.nio.charset.StandardCharsets;
++import java.util.List;
++
++public final class KernariumNsdWireTest {
++    @Test
++    public void outgoingRequestsAreOnlyServiceTypeOrStop() throws IOException {
++        assertTrue(KernariumNsdWire.supportsType("_demo._tcp."));
++        assertTrue(KernariumNsdWire.supportsType("_demo._udp."));
++        assertFalse(KernariumNsdWire.supportsType("_demo._tcp.example.com"));
++        assertFalse(KernariumNsdWire.supportsType("_private._sub._demo._tcp."));
++        assertFalse(KernariumNsdWire.supportsType("10.0.0.1"));
++        final ByteArrayOutputStream raw = new ByteArrayOutputStream();
++        final DataOutputStream out = new DataOutputStream(raw);
++        new KernariumNsdWire.Command(1, 0x01020304, "_demo._tcp.").writeTo(out);
++        new KernariumNsdWire.Command(2, 0x01020304, null).writeTo(out);
++        assertArrayEquals(new byte[] {
++                'K', 'N', 'S', 'D', 1, 1, 0, 11, 1, 2, 3, 4,
++                '_', 'd', 'e', 'm', 'o', '.', '_', 't', 'c', 'p', '.',
++                'K', 'N', 'S', 'D', 1, 2, 0, 0, 1, 2, 3, 4
++        }, raw.toByteArray());
++        assertThrows(IOException.class, () -> new KernariumNsdWire.Command(
++                1, 7, "_demo._tcp.example.com").writeTo(out));
++    }
++
++    @Test
++    public void reportCarriesNamePortAddressAndTxt() throws IOException {
++        final ByteArrayOutputStream raw = new ByteArrayOutputStream();
++        final DataOutputStream body = new DataOutputStream(raw);
++        field(body, "Coffee");
++        body.writeShort(1234);
++        body.writeByte(2);
++        field(body, "192.168.0.7");
++        field(body, "fd00::7");
++        body.writeShort(4);
++        body.write(new byte[] {3, 'a', '=', 'b'});
++        final KernariumNsdWire.Event event = KernariumNsdWire.readEvent(
++                frame(3, 42, raw.size(), raw.toByteArray()));
++        assertEquals(42, event.id());
++        assertEquals("Coffee", event.name());
++        assertEquals(1234, event.port());
++        assertEquals(List.of("192.168.0.7", "fd00::7"), event.addresses());
++        assertArrayEquals(new byte[] {3, 'a', '=', 'b'}, event.txt());
++        assertEquals("A", KernariumNsdWire.readEvent(frame(4, 42, 2, new byte[] {1, 'A'})).name());
++        assertEquals(5, KernariumNsdWire.readEvent(frame(5, 42, 0, new byte[0])).opcode());
++    }
++
++    @Test
++    public void malformedAndWrongDirectionAreRejected() throws IOException {
++        assertThrows(IOException.class, () -> KernariumNsdWire.readEvent(frame(1, 1, 0, new byte[0])));
++        assertThrows(IOException.class, () -> KernariumNsdWire.readEvent(frame(5, 0, 0, new byte[0])));
++        assertThrows(IOException.class, () -> KernariumNsdWire.readEvent(frame(3, 1, 4097, new byte[0])));
++        assertThrows(IOException.class, () -> KernariumNsdWire.readEvent(frame(4, 1, 2, new byte[] {3, 'a'})));
++        assertThrows(IOException.class, () -> KernariumNsdWire.readEvent(frame(4, 1, 2, new byte[] {1, (byte) 0xff})));
++        assertThrows(IOException.class, () -> KernariumNsdWire.readEvent(frame(5, 1, 2, new byte[0])));
++    }
++
++    private static void field(DataOutputStream out, String value) throws IOException {
++        final byte[] bytes = value.getBytes(StandardCharsets.UTF_8);
++        out.writeByte(bytes.length);
++        out.write(bytes);
++    }
++
++    private static DataInputStream frame(int op, int id, int length, byte[] payload)
++            throws IOException {
++        final ByteArrayOutputStream raw = new ByteArrayOutputStream();
++        final DataOutputStream out = new DataOutputStream(raw);
++        out.writeInt(KernariumNsdWire.MAGIC);
++        out.writeByte(1);
++        out.writeByte(op);
++        out.writeShort(length);
++        out.writeInt(id);
++        out.write(payload);
++        return new DataInputStream(new ByteArrayInputStream(raw.toByteArray()));
++    }
++}

@@ -3,3 +3,4 @@
 # export again; never edit this directory by hand.
 patch	netbpfload-allow-UML-interpreter-mode.patch
 patch	connectivity-leave-restricted-networks-without-allowed-UID-ranges.patch
+patch	NSD-bridge-filtered-requests-over-the-Andarium-private-socket.patch

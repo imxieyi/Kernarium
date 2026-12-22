@@ -115,6 +115,9 @@ enum {
      * without the bit it starts neither, as an image that has none does. The
      * bit is the run's: every boot of a run states it alike. */
     KERNARIUM_RUNTIME_ANDROID_HOST_CLIPBOARD = 1u << 5,
+    /* The debug host offers filtered, native iOS Bonjour via a private
+     * request stream. Without this bit the guest starts no NSD relay. */
+    KERNARIUM_RUNTIME_ANDROID_HOST_NSD = 1u << 6,
 };
 
 /* What the camera does for an Android guest this run (runtime API 37), the
