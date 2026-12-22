@@ -64,6 +64,8 @@ public final class HostBonjourBrowse: NSObject {
         self.onEvent = onEvent
         super.init()
         browser.delegate = self
+        // The first allowed foreground browse requests Local Network access
+        // through iOS. No separate permission API or probe is needed.
         browser.searchForServices(ofType: type + ".", inDomain: "local.")
     }
 

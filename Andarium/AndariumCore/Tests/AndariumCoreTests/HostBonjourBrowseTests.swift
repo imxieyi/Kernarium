@@ -9,16 +9,16 @@ import Testing
 @MainActor
 struct HostBonjourBrowseTests {
     @Test func requiresOptInAndADeclaredType() {
-        let declared = ["_coca-link._tcp"]
-        #expect(HostBonjourBrowse.allowedType("_coca-link._tcp", enabled: false, declaredTypes: declared) == nil)
+        let declared = ["_demo._tcp"]
+        #expect(HostBonjourBrowse.allowedType("_demo._tcp", enabled: false, declaredTypes: declared) == nil)
         #expect(HostBonjourBrowse.allowedType("_ssh._tcp", enabled: true, declaredTypes: declared) == nil)
         #expect(
-            HostBonjourBrowse.allowedType("_COCA-LINK._TCP.", enabled: true, declaredTypes: declared) == "_coca-link._tcp"
+            HostBonjourBrowse.allowedType("_DEMO._TCP.", enabled: true, declaredTypes: declared) == "_demo._tcp"
         )
     }
 
     @Test(arguments: [
-        "_services._dns-sd._udp", "_coca-link._tcp.local.", "\u{0}_coca-link._tcp",
+        "_services._dns-sd._udp", "_demo._tcp.local.", "\u{0}_demo._tcp",
         "_looooooong-service._tcp", "_-ssh._tcp", "_123._tcp", "_foo._icmp", "*",
     ])
     func refusesMetaQueriesAndMalformedTypes(_ type: String) {

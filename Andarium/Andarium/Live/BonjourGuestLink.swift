@@ -12,8 +12,8 @@ private nonisolated struct BonjourGuestConnector: GuestStreamOpener {
     }
 }
 
-/// Developer proof only, until an Android image provides the privileged relay
-/// and the host has a user-facing, default-off opt-in.
+/// Developer proof only, until an accepted rebuilt Android image contains
+/// the privileged relay and the host has a user-facing, default-off opt-in.
 @MainActor
 final class BonjourGuestLink {
     private var allowed = false

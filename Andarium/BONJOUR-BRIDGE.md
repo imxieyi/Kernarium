@@ -16,6 +16,21 @@ types, and a normal Android boot is complete and in the foreground. The
 ordinary shipped configuration does not opt in or declare test types. There
 is no host TCP listener. A failed connect is harmless on an unmodified guest.
 
+For a local proof, build Andarium in Debug with a local Info.plist
+configuration. Keep a user-facing `NSLocalNetworkUsageDescription` and add
+only the exact types used by the test to the `NSBonjourServices` array
+(for example, `_demo._tcp`). Launch that signed build with the opt-in above
+and request discovery for the declared type from an eligible Android app.
+The first foreground system browse prompts for Local Network access if
+undetermined. If the browse fails or access is denied, the bridge stops
+that request. After granting access in iOS Settings, retry discovery from
+the Android app. The launch argument cannot add types to the signed
+bundle. The host uses Foundation's `NetServiceBrowser` and
+`NetService` for declared types in `local.`; it does not transmit raw
+multicast or broadcast or browse arbitrary types. This does not require the
+multicast entitlement, but still requires Local Network permission. See
+[Apple TN3179](https://developer.apple.com/documentation/technotes/tn3179-understanding-local-network-privacy).
+
 The same debug opt-in and service declaration select
 `androidboot.kernarium.nsd=1` for normal boots. Without it Android init
 does not start the separately labelled NSD relay. The relay accepts only

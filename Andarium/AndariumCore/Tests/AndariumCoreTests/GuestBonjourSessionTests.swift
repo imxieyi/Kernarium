@@ -74,6 +74,31 @@ struct GuestBonjourSessionTests {
         }
     }
 
+    @Test func systemBrowseFailureStopsRequestAndAllowsExplicitRetry() {
+        var callbacks: [(HostBonjourBrowse.Event) -> Void] = []
+        var stopped = 0
+        var replies: [Data] = []
+        let session = GuestBonjourSession(declaredTypes: [Self.serviceType], browse: { _, event in
+            callbacks.append(event)
+            return { stopped += 1 }
+        }, send: { replies.append($0) })
+
+        session.receive(request(1, Self.serviceType), enabled: true)
+        callbacks[0](.failed)
+        #expect(stopped == 1)
+        #expect(replies == [Data([75, 78, 83, 68, 1, 5, 0, 0, 0, 0, 0, 1])])
+        #expect(callbacks.count == 1) // No automatic permission retry.
+
+        session.receive(request(1, Self.serviceType), enabled: true)
+        #expect(callbacks.count == 2 && !session.closed)
+        callbacks[0](.lost(name: "Outdated"))
+        #expect(replies.count == 1)
+        callbacks[1](.lost(name: "Available"))
+        #expect(replies.count == 2)
+        session.close()
+        #expect(stopped == 2)
+    }
+
     @Test func synchronousBrowserFailureCannotLeakAnActiveRequest() {
         var stops = 0
         var replies = 0
